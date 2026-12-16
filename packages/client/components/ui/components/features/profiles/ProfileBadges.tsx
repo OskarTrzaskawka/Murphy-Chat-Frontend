@@ -3,6 +3,7 @@ import { Show } from "solid-js";
 
 import { useLingui } from "@lingui/solid/macro";
 import { User, UserBadges } from "@murphy/lib";
+import { Symbol } from "@murphy/ui/components/utils/Symbol";
 import { styled } from "styled-system/jsx";
 
 import badgeJoke1 from "../../../../../public/assets/badges/amog.svg";
@@ -53,6 +54,18 @@ export function ProfileBadges(props: { user: User }) {
             }}
             src={badgeSupporter}
           />
+        </Show>
+        <Show when={props.user.badges & UserBadges.ActiveSupporter}>
+          <span
+            data-premium
+            use:floating={{
+              tooltip: { placement: "top", content: "Murphy Premium" },
+            }}
+          >
+            <Symbol size={18} fill>
+              workspace_premium
+            </Symbol>
+          </span>
         </Show>
         <Show when={props.user.badges & UserBadges.Translator}>
           <img
@@ -149,6 +162,16 @@ const BadgeRow = styled("div", {
       width: "28px",
       height: "28px",
       aspectRatio: "1/1",
+    },
+
+    "& [data-premium]": {
+      display: "grid",
+      placeItems: "center",
+      width: "28px",
+      height: "28px",
+      borderRadius: "50%",
+      color: "#ffd34d",
+      background: "#0b0709",
     },
   },
 });

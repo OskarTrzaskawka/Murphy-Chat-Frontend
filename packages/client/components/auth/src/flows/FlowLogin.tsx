@@ -11,6 +11,7 @@ import { A, Navigate } from "@murphy/routing";
 import { useState } from "@murphy/state";
 import { Button, Column, Row, Symbol, Text } from "@murphy/ui";
 
+import { DiscordLogin } from "../DiscordLogin";
 import { CodeStep } from "./CodeStep";
 import { FlowTitle } from "./Flow";
 import { Fields, Form } from "./Form";
@@ -82,6 +83,7 @@ export default function FlowLogin() {
               <Button type="submit" size="md">
                 <Trans>Log in</Trans>
               </Button>
+              <DiscordLogin />
             </Form>
           </>
         }

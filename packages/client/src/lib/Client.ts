@@ -6,6 +6,7 @@ import {
   RE_MENTIONS,
   RE_SPOILER,
 } from "./lib/regex.js";
+import { hasPremium } from "./premium";
 export { type ClientOptions, type Events, type Session } from "./clientTypes";
 
 /**
@@ -200,6 +201,9 @@ export class Client extends ClientBase {
    * Backend enforced limits for the logged in user
    */
   get limits(): UserLimits | undefined {
-    if (this.configured() && this.user) return this.user.limits;
+    if (!this.configured() || !this.user) return;
+    return hasPremium(this)
+      ? (this.configuration?.features.limits.premium ?? this.user.limits)
+      : this.user.limits;
   }
 }

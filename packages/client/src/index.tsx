@@ -49,6 +49,7 @@ const AuthPage = auth("AuthPage");
 const FlowConfirmReset = auth("FlowConfirmReset");
 const FlowCreate = auth("FlowCreate");
 const FlowDeleteAccount = auth("FlowDeleteAccount");
+const FlowDiscord = auth("FlowDiscord");
 const FlowLogin = auth("FlowLogin");
 const FlowReset = auth("FlowReset");
 const FlowVerify = auth("FlowVerify");
@@ -167,6 +168,7 @@ const routes = () => (
       <Route path="/create" component={FlowCreate} />
       <Route path="/create/:code" component={FlowCreate} />
       <Route path="/auth" component={FlowLogin} />
+      <Route path="/discord" component={FlowDiscord} />
       <Route path="/reset" component={FlowReset} />
       <Route path="/verify/:token" component={FlowVerify} />
       <Route path="/reset/:token" component={FlowConfirmReset} />

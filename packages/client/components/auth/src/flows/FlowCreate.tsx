@@ -9,6 +9,7 @@ import { A, useNavigate, useParams } from "@murphy/routing";
 import { Button } from "@murphy/ui";
 import { Symbol } from "@murphy/ui/components/utils/Symbol";
 
+import { DiscordLogin } from "../DiscordLogin";
 import { CodeStep } from "./CodeStep";
 import { FlowTitle } from "./Flow";
 import { Fields, Form } from "./Form";
@@ -131,6 +132,7 @@ export default function FlowCreate() {
         <Button type="submit" size="md">
           <Trans>Create account</Trans>
         </Button>
+        <DiscordLogin />
         <BackAction>
           <A href="..">
             <Button variant="text">

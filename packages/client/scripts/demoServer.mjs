@@ -321,6 +321,16 @@ const config = {
       },
       new_user: limits,
       default: limits,
+      premium: {
+        ...limits,
+        message_length: 4000,
+        message_attachments: 10,
+        servers: 200,
+        file_upload_size_limits: {
+          ...limits.file_upload_size_limits,
+          attachments: 50_000_000,
+        },
+      },
     },
     legal_links: { terms_of_service: "", privacy_policy: "", guidelines: "" },
     assets: "",
@@ -341,7 +351,7 @@ function publish(message) {
 }
 
 // ---- Murphy Premium, normally answered by premium-bridge
-const PREMIUM_KEY = "01M4RAYY7V89HXNNNNJNN7003CE";
+const PREMIUM_KEY = "01M4RAYY7V89HXNNNJNN7003CE";
 let premium = { linked: null, plan: null, expiresAt: null };
 const PLANS = [
   { id: "personal", label: "Personal", priceCents: 200, currency: "USD" },
@@ -360,6 +370,11 @@ const entitlements = () =>
         },
       ]
     : [];
+const DEMO_PREMIUM = () => ({
+  linked: { name: "Kuba" },
+  plan: "personal",
+  expiresAt: Date.now() + 30 * DAY,
+});
 function setPremium(next) {
   premium = next;
   emit({ type: "EntitlementsUpdate", entitlements: entitlements() });
@@ -572,6 +587,15 @@ const routes = [
   ],
   ["PUT", "/servers/:id/ack", () => null],
   ["GET", "/premium/status", () => ({ ...premium, plans: PLANS })],
+  ["GET", "/premium/health", () => ({ ok: true, login: true })],
+  [
+    "POST",
+    "/premium/session",
+    () => {
+      setPremium(DEMO_PREMIUM());
+      return { result: "Success", ...session };
+    },
+  ],
   ["POST", "/premium/link", () => ({ url: `${BASE}/premium/demo` })],
   ["POST", "/premium/sync", () => premium],
   [
@@ -789,12 +813,11 @@ const server = createServer(async (req, res) => {
   res.setHeader("Access-Control-Allow-Credentials", "true");
 
   const url = new URL(req.url, BASE);
+  // Discord itself is skipped in the demo
+  if (url.pathname === "/premium/login")
+    return res.writeHead(303, { Location: `${APP}/login/discord#demo` }).end();
   if (url.pathname === "/premium/demo") {
-    setPremium({
-      linked: { name: "Kuba" },
-      plan: "personal",
-      expiresAt: Date.now() + 30 * DAY,
-    });
+    setPremium(DEMO_PREMIUM());
     return res
       .writeHead(200, { "Content-Type": "text/html; charset=utf-8" })
       .end("<h1>Demo: Discord connected</h1><p>You can close this window.</p>");

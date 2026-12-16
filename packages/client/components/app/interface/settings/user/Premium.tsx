@@ -17,17 +17,13 @@ import { useClient } from "@murphy/client";
 import { BRAND } from "@murphy/common/lib/brand";
 import { type PremiumPlan, PremiumApi } from "@murphy/common/lib/premium";
 import { useTime } from "@murphy/i18n";
+import { activePremium } from "@murphy/lib/premium";
 import { Button, CategoryButton, Symbol, useSnackbar } from "@murphy/ui";
 
 import contours from "../../../../../public/assets/brand/contours.svg";
 
 import { Section } from "../_layout/Section";
 
-/**
- * Entitlement that stands for Murphy Premium. The backend accepts it from the
- * services listed under `api.entitlements.issuers`.
- */
-const PREMIUM_KEY = "01M4RAYY7V89HXNNNNJNN7003CE";
 const QUERY_KEY = ["murphy-premium"];
 
 /**
@@ -60,14 +56,41 @@ export function Premium() {
     onCleanup(() => window.removeEventListener("focus", onFocus));
   });
 
-  const active = () =>
-    client()
-      .entitlements()
-      .find(
-        (entitlement) =>
-          entitlement.key === PREMIUM_KEY &&
-          +new Date(entitlement.expires_at) > Date.now(),
-      );
+  const active = () => activePremium(client());
+
+  /** Numbers come from the server, so this always says what really applies */
+  const perks = () => {
+    const limits = client().configuration?.features.limits;
+    if (!limits?.premium) return [];
+    const { premium, default: free } = limits;
+    const number = (value: number) =>
+      new Intl.NumberFormat(i18n().locale).format(value);
+    const size = (of: typeof free) =>
+      Math.round(of.file_upload_size_limits.attachments / 1_000_000);
+
+    return [
+      {
+        icon: "notes",
+        text: t`Messages of up to ${number(premium.message_length)} characters instead of ${number(free.message_length)}`,
+      },
+      {
+        icon: "upload_file",
+        text: t`Files of up to ${size(premium)} MB instead of ${size(free)} MB`,
+      },
+      {
+        icon: "attach_file",
+        text: t`${premium.message_attachments} files in one message instead of ${free.message_attachments}`,
+      },
+      {
+        icon: "groups",
+        text: t`Up to ${premium.servers} servers instead of ${free.servers}`,
+      },
+      {
+        icon: "workspace_premium",
+        text: t`A Premium badge on your profile`,
+      },
+    ];
+  };
 
   const planName = () =>
     query.data?.plans?.find((plan) => plan.id === query.data?.plan)?.label;
@@ -162,6 +185,19 @@ export function Premium() {
           </Button>
         </Show>
       </Hero>
+
+      <Section title={<Trans>What you get in Murphy Chat</Trans>} plain>
+        <Perks>
+          <For each={perks()}>
+            {(perk) => (
+              <li>
+                <Symbol size={22}>{perk.icon}</Symbol>
+                <span>{perk.text}</span>
+              </li>
+            )}
+          </For>
+        </Perks>
+      </Section>
 
       <Switch>
         <Match when={query.isError}>
@@ -313,6 +349,20 @@ const Hero = styled("div", {
     },
     "& p": { margin: "8px 0 0", maxWidth: "48ch", color: "#ffd0c2" },
     "& button": { gap: "8px", marginTop: "18px" },
+  },
+});
+
+const Perks = styled("ul", {
+  base: {
+    display: "grid",
+    gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))",
+    gap: "10px 18px",
+    margin: 0,
+    padding: 0,
+    listStyle: "none",
+
+    "& li": { display: "flex", gap: "10px", alignItems: "center" },
+    "& li > span:first-child": { color: "var(--md-sys-color-primary)" },
   },
 });
 

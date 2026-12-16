@@ -559,6 +559,8 @@ export interface components {
             new_user: components["schemas"]["UserLimits"];
             /** @description Default User Limits */
             default: components["schemas"]["UserLimits"];
+            /** @description Limits with Murphy Premium */
+            premium: components["schemas"]["UserLimits"];
         };
         /** Global limits */
         GlobalLimits: {
