@@ -15,6 +15,8 @@ export const BRAND: Readonly<{
   website: string;
   /** Where people can ask for help */
   supportUrl?: string;
+  /** Code of the permanent invite to our own server */
+  supportInvite?: string;
   /** Page that sells Murphy Premium */
   premiumUrl?: string;
   /** Public repository with the source of this modified version (AGPL-3.0) */
@@ -31,6 +33,7 @@ export const BRAND: Readonly<{
   host: "chat.themurphybot.com",
   website: "https://themurphybot.com",
   supportUrl: "https://themurphybot.com/support",
+  supportInvite: "support",
   premiumUrl: "https://themurphybot.com/premium",
 };
 

@@ -1,13 +1,13 @@
-import HCaptcha, { HCaptchaFunctions } from "solid-hcaptcha";
 import { createSignal, For, JSX, Show } from "solid-js";
 
 import { useLingui } from "@lingui/solid/macro";
 
-import { Checkbox, Column, Symbol, Text, TextField } from "@murphy/ui";
+import { Column, Symbol, Text, TextField } from "@murphy/ui";
 import { styled } from "styled-system/jsx";
 
 import { TranslatedError } from "@murphy/i18n/errors";
 
+import { createCaptcha } from "./captcha";
 import { useFlowBubble } from "./Flow";
 
 const ErrorContainer = styled("span", {
@@ -26,8 +26,7 @@ const ErrorContainer = styled("span", {
 /**
  * Available field types
  */
-type Field =
-  "email" | "password" | "new-password" | "log-out" | "username" | "invite";
+type Field = "email" | "password" | "new-password" | "username" | "invite";
 
 /**
  * Properties to apply to fields
@@ -61,9 +60,6 @@ const useFieldConfiguration = () => {
       hidePasswordIcon: "visibility_off",
       name: () => t`New Password`,
       placeholder: () => t`At least 8 characters.`,
-    },
-    "log-out": {
-      name: () => t`Log out of all other sessions`,
     },
     username: {
       minLength: 2,
@@ -206,14 +202,6 @@ export function Fields(props: FieldProps) {
         const preset: FieldPreset =
           typeof field === "string" ? { field } : field;
 
-        if (preset.field === "log-out") {
-          return (
-            <Checkbox name={preset.field}>
-              {fieldConfiguration[preset.field].name()}
-            </Checkbox>
-          );
-        }
-
         const input = (
           <TextField
             required
@@ -261,7 +249,11 @@ interface Props {
 export function Form(props: Props) {
   const [error, setError] = createSignal();
   const bubble = useFlowBubble();
-  let hcaptcha: HCaptchaFunctions | undefined;
+  let challenge!: HTMLDivElement;
+  // the key is part of the server configuration and stays the same
+  const solveCaptcha = props.captcha
+    ? createCaptcha(() => challenge, props.captcha)
+    : undefined;
 
   /**
    * Handle submission
@@ -289,16 +281,8 @@ export function Form(props: Props) {
     const finishSubmit = bubble?.beginSubmit();
 
     try {
-      if (props.captcha) {
-        if (!hcaptcha) {
-          setError({ type: "CaptchaNotLoaded" });
-          return;
-        }
-        const response = await hcaptcha.execute();
-        formData.set("captcha", response!.response);
-      }
-
       try {
+        if (solveCaptcha) formData.set("captcha", await solveCaptcha());
         if ((await props.onSubmit(formData)) !== false) bubble?.flashSuccess();
       } catch (err) {
         console.error(err);
@@ -325,13 +309,7 @@ export function Form(props: Props) {
           </ErrorContainer>
         </Show>
       </Column>
-      <Show when={props.captcha}>
-        <HCaptcha
-          sitekey={props.captcha!}
-          onLoad={(instance) => (hcaptcha = instance)}
-          size="invisible"
-        />
-      </Show>
+      <div ref={challenge} />
     </form>
   );
 }

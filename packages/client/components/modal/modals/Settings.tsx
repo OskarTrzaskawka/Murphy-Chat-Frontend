@@ -29,7 +29,12 @@ export function SettingsModal(
   createEffect(
     on(contRef, (cont) => {
       if (!cont || sDrawer) return;
-      sDrawer = new SlideDrawer(cont, rootRef!);
+      sDrawer = new SlideDrawer(
+        cont,
+        rootRef!,
+        // phones start with the list, unless a certain page was asked for
+        !!props.context?.page,
+      );
       setDiagDrawer(sDrawer);
     }),
   );

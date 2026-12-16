@@ -4,15 +4,30 @@ import { Trans } from "@lingui/solid/macro";
 import { styled } from "styled-system/jsx";
 
 import { BRAND } from "@murphy/common/lib/brand";
+import { useSupportServer } from "@murphy/modal/supportServer";
 import { CategoryButton, Column, Symbol } from "@murphy/ui";
 
 /**
  * Feedback
  */
 export function Feedback() {
+  const openSupportServer = useSupportServer();
+
   return (
     <Column gap="lg">
       <CategoryButton.Group>
+        <Show when={BRAND.supportInvite}>
+          <CategoryButton
+            action="chevron"
+            icon={<Symbol size={22}>forum</Symbol>}
+            onClick={openSupportServer}
+            description={
+              <Trans>Get help, report a bug and meet other people.</Trans>
+            }
+          >
+            <Trans>Murphy Chat server</Trans>
+          </CategoryButton>
+        </Show>
         <Show when={BRAND.feedbackUrl}>
           <Link
             href={BRAND.feedbackUrl}

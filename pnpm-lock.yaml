@@ -307,9 +307,6 @@ importers:
       solid-forms:
         specifier: ^0.5.2
         version: 0.5.2(solid-js@1.9.21)
-      solid-hcaptcha:
-        specifier: ^1.1.0
-        version: 1.1.0(solid-js@1.9.21)
       solid-icons:
         specifier: ^2.0.0
         version: 2.0.0(solid-js@1.9.21)
@@ -1401,12 +1398,6 @@ packages:
 
   '@fontsource/unbounded@5.3.1':
     resolution: {integrity: sha512-X1xvgcIEPHZ3CdsDlp/s7F8LNNg6IzuIuGKqd8QU6MHcrD9J2+AL3kcb/KO8M+4mS4aS9fEnKrEGWDt4sSK0Ew==}
-
-  '@hcaptcha/loader@2.4.2':
-    resolution: {integrity: sha512-+Pf0Vin6iJlJj5u/mq6XMgbJT1mi/Sg5LWHxxqO4YHt2YvdZgecp5V2sbC6vRaNPJUqQGk2HOu1K/i12mqs5vw==}
-
-  '@hcaptcha/types@1.2.0':
-    resolution: {integrity: sha512-lyeAbHCsrPS/uf5bwKr1WmhVduEHMe+2yUg5TnpDeKAgP+Nr/GyiZjp7zgSwm0ECD9e/r0OJFo/hz4DIYQUOQw==}
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -4595,11 +4586,6 @@ packages:
     peerDependencies:
       solid-js: 1.9.21
 
-  solid-hcaptcha@1.1.0:
-    resolution: {integrity: sha512-IH4qBF5qSa777yjf3AatRJrEtiMWsEPZUWvW2bKOm+gIHqrxl12ueKXHoCAQsinzhFQDNUTFZpvqKt6aFmsODg==}
-    peerDependencies:
-      solid-js: 1.9.21
-
   solid-icons@2.0.0:
     resolution: {integrity: sha512-18EVoC5hM3aC9FJ/5H+3DTymRNiRjpMYbbdgok4G+L3/aWTyWZ4IoKcOfF3Um4v0I0CdnlI2t4lP8hqU6ENS+Q==}
     peerDependencies:
@@ -6256,10 +6242,6 @@ snapshots:
   '@fontsource/ubuntu@5.3.1': {}
 
   '@fontsource/unbounded@5.3.1': {}
-
-  '@hcaptcha/loader@2.4.2': {}
-
-  '@hcaptcha/types@1.2.0': {}
 
   '@humanfs/core@0.19.2':
     dependencies:
@@ -9702,12 +9684,6 @@ snapshots:
   solid-forms@0.5.2(solid-js@1.9.21):
     dependencies:
       fast-deep-equal: 3.1.3
-      solid-js: 1.9.21
-
-  solid-hcaptcha@1.1.0(solid-js@1.9.21):
-    dependencies:
-      '@hcaptcha/loader': 2.4.2
-      '@hcaptcha/types': 1.2.0
       solid-js: 1.9.21
 
   solid-icons@2.0.0(solid-js@1.9.21):

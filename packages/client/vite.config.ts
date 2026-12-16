@@ -28,6 +28,18 @@ export default defineConfig({
     linguiSolidPlugin(),
     solidSvg({
       defaultAsComponent: false,
+      svgo: {
+        enabled: true,
+        // without it pictures are cut off instead of getting smaller
+        svgoConfig: {
+          plugins: [
+            {
+              name: "preset-default",
+              params: { overrides: { removeViewBox: false } },
+            },
+          ],
+        },
+      },
     }),
     addFontPreload(),
     legacy({

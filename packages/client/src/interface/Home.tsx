@@ -1,8 +1,10 @@
 import { Plural, Trans } from "@lingui/solid/macro";
 import { useClient, useUser } from "@murphy/client";
+import { BRAND } from "@murphy/common/lib/brand";
 import { Channel } from "@murphy/lib";
 import { TextWithEmoji } from "@murphy/markdown";
 import { useModals } from "@murphy/modal";
+import { useSupportServer } from "@murphy/modal/supportServer";
 import { useNavigate } from "@murphy/routing";
 import { useVoice } from "@murphy/rtc";
 import { useState } from "@murphy/state";
@@ -35,6 +37,7 @@ export function HomePage() {
   const user = useUser();
   const state = useState();
   const voice = useVoice();
+  const openSupportServer = useSupportServer();
 
   /** Voice channel with the most people in it, ignoring one you're already in */
   const liveChannel = createMemo(() => {
@@ -150,6 +153,12 @@ export function HomePage() {
                 <Symbol size={20}>group</Symbol>
                 <Trans>Friends</Trans>
               </Button>
+              <Show when={BRAND.supportInvite}>
+                <Button variant="tonal" onPress={openSupportServer}>
+                  <Symbol size={20}>support</Symbol>
+                  <Trans>Murphy Chat server</Trans>
+                </Button>
+              </Show>
             </Actions>
           </Hero>
 

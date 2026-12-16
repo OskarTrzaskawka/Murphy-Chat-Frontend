@@ -67,7 +67,10 @@ export class SlideDrawer {
   constructor(
     private drawer: HTMLElement,
     private root: HTMLElement,
+    /** Whether the pane covers what is behind it from the start */
+    shown = true,
   ) {
+    this.lShow = shown;
     this.start = this.start.bind(this);
     this.move = this.move.bind(this);
     this.onHide = this.onHide.bind(this);

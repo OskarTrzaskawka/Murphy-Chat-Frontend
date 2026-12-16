@@ -363,11 +363,12 @@ const Config: SettingsConfiguration<{ server: Server }> = {
             },
             {
               id: "feedback",
-              hidden: !BRAND.feedbackUrl && !BRAND.supportUrl,
+              hidden:
+                !BRAND.feedbackUrl && !BRAND.supportUrl && !BRAND.supportInvite,
               icon: <Symbol size={20}>support</Symbol>,
               title: <Trans>Help</Trans>,
               description: <Trans>Ask a question or share an idea.</Trans>,
-              search: t`Help support contact feedback`,
+              search: t`Help support server contact feedback`,
             },
           ],
         },

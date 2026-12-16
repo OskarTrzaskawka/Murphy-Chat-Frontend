@@ -21,12 +21,11 @@ export default function FlowConfirmReset() {
    */
   async function reset(data: FormData) {
     const password = data.get("new-password") as string;
-    const remove_sessions = !!(data.get("log-out") as "on" | undefined);
 
     await api.patch("/auth/account/reset_password", {
       password,
       token: token!,
-      remove_sessions,
+      remove_sessions: true,
     });
 
     navigate("/login/auth", { replace: true });
@@ -36,13 +35,15 @@ export default function FlowConfirmReset() {
     <>
       <FlowTitle
         subtitle={
-          <Trans>Choose a new password for your Murphy Chat account.</Trans>
+          <Trans>
+            Choose a new password. All your devices will be logged out.
+          </Trans>
         }
       >
         <Trans>Reset password</Trans>
       </FlowTitle>
       <Form onSubmit={reset}>
-        <Fields fields={["new-password", "log-out"]} />
+        <Fields fields={["new-password"]} />
         <Button type="submit" size="md">
           <Trans>Reset</Trans>
         </Button>

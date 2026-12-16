@@ -4,6 +4,8 @@ import { Motion, Presence } from "solid-motionone";
 import { css } from "styled-system/css";
 import { styled } from "styled-system/jsx";
 
+import { useLingui } from "@lingui/solid/macro";
+import { useState } from "@murphy/state";
 import { Breadcrumbs, IconButton, Symbol } from "@murphy/ui";
 
 import { SettingsList } from "..";
@@ -22,6 +24,8 @@ export function SettingsContent(props: {
   action: Accessor<(() => JSX.Element) | undefined>;
 }) {
   const { navigate } = useSettingsNavigation();
+  const { diagDrawer } = useState();
+  const { t } = useLingui();
   const description = () =>
     props
       .list()
@@ -38,6 +42,14 @@ export function SettingsContent(props: {
         <InnerContent class="settings_cont">
           <InnerColumn>
             <PageHeader>
+              <BackToList>
+                <IconButton
+                  aria-label={t`Back`}
+                  onPress={() => diagDrawer()?.setShown(false)}
+                >
+                  <Symbol>arrow_back</Symbol>
+                </IconButton>
+              </BackToList>
               <PageTitle>
                 <Breadcrumbs
                   elements={props.page()!.split("/")}
@@ -122,6 +134,16 @@ const base = css({
 
 const PageHeader = styled("header", {
   base: { marginBlockEnd: "12px" },
+});
+
+/**
+ * Phones show either the list or a page, so there has to be a way back
+ */
+const BackToList = styled("div", {
+  base: {
+    display: "none",
+    _phone: { display: "block", marginInlineStart: "-8px" },
+  },
 });
 
 const PageTitle = styled("h1", {
