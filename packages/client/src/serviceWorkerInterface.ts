@@ -1,6 +1,6 @@
 import { registerSW } from "virtual:pwa-register";
 
-import { setPendingUpdate, setUpdateCheck } from "@murphy/common/lib/updates";
+import { setPendingUpdate } from "@murphy/common/lib/updates";
 
 const CHECK_EVERY = 15 * 60_000;
 
@@ -18,7 +18,6 @@ const updateSW = registerSW({
       await registration.update().catch(() => {});
     };
 
-    setUpdateCheck(() => check);
     setInterval(check, CHECK_EVERY);
     // computers pause timers while they sleep
     document.addEventListener("visibilitychange", () => {

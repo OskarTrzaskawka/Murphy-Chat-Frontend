@@ -6,11 +6,13 @@ import { styled } from "styled-system/jsx";
 
 import { useClient } from "@murphy/client";
 import { createOwnProfileResource } from "@murphy/client/resources";
+import type { UserLook } from "@murphy/lib";
 import { useModals } from "@murphy/modal";
-import { Avatar, CategoryButton, Profile } from "@murphy/ui";
+import { Avatar, CategoryButton, Profile, ProfileArt } from "@murphy/ui";
 
 import { Section } from "../../_layout/Section";
 
+import { LookEditor } from "./LookEditor";
 import { UserProfileEditor } from "./UserProfileEditor";
 
 /**
@@ -21,6 +23,7 @@ export function EditProfile() {
   const { openModal } = useModals();
   const profile = createOwnProfileResource();
   const [form, setForm] = createSignal<IFormGroup>();
+  const [look, setLook] = createSignal<UserLook>(client().user?.look ?? {});
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const value = (name: string) => (form()?.controls as any)?.[name]?.value;
@@ -49,12 +52,16 @@ export function EditProfile() {
                 avatar: avatar(),
                 displayName: value("displayName"),
                 pronouns: value("pronouns"),
+                look: look(),
               }}
             />
             <Profile.Bio content={value("bio")} full />
+            <ProfileArt look={look()} />
           </PreviewCard>
         </Preview>
       </Columns>
+
+      <LookEditor look={look()} onChange={setLook} />
 
       <Show when={client().servers.size()}>
         <Section
@@ -149,6 +156,7 @@ const Preview = styled("div", {
 
 const PreviewCard = styled("div", {
   base: {
+    position: "relative",
     display: "flex",
     flexDirection: "column",
     gap: "10px",

@@ -103,6 +103,8 @@ export function useError() {
       case "OperationFailed":
       case "InvalidRole":
         return t`This can't be done here.`;
+      case "PremiumRequired":
+        return t`This needs Murphy Premium. Moving pictures and emoji from other servers are part of it.`;
       case "IsBot":
         return t`Bots can't do this.`;
       case "IsNotBot":

@@ -1,9 +1,10 @@
 import { createSignal, JSX, Show } from "solid-js";
 
 import { useLingui } from "@lingui/solid/macro";
-import { ServerMember, User } from "@murphy/lib";
+import { type UserLook, ServerMember, User } from "@murphy/lib";
 import { styled } from "styled-system/jsx";
 
+import { lookColours } from "@murphy/common/lib/look";
 import { Tooltip } from "@murphy/ui";
 
 import contours from "../../../../../public/assets/brand/contours.svg";
@@ -12,6 +13,7 @@ import { Avatar, UserStatus } from "../../design";
 
 import { ProfileBadges } from "./ProfileBadges";
 import { ProfileStatus } from "./ProfileStatus";
+import { StyledName } from "./StyledName";
 
 /**
  * Top of every profile: banner, picture, names, badges and status
@@ -25,7 +27,12 @@ export function ProfileBanner(props: {
   /** Buttons next to the picture */
   children?: JSX.Element;
   /** Unsaved values while editing */
-  preview?: { avatar?: string; displayName?: string; pronouns?: string };
+  preview?: {
+    avatar?: string;
+    displayName?: string;
+    pronouns?: string;
+    look?: UserLook;
+  };
 }) {
   const { t } = useLingui();
   const [isCopied, setIsCopied] = createSignal(false);
@@ -40,6 +47,14 @@ export function ProfileBanner(props: {
       ? props.preview.pronouns
       : (props.member?.pronouns ?? props.user.pronouns);
 
+  const look = () => (props.preview ? props.preview.look : props.user.look);
+  const background = () => {
+    const [first, second] = lookColours(look());
+    return look()?.colours?.length
+      ? `linear-gradient(115deg, ${first}, ${second})`
+      : "linear-gradient(115deg, #d9443a, #7a1d15 45%, #1c1014)";
+  };
+
   function copyHandle(e: MouseEvent) {
     e.stopPropagation();
     void navigator.clipboard.writeText(handle());
@@ -53,7 +68,7 @@ export function ProfileBanner(props: {
         style={{
           "background-image": props.bannerUrl
             ? `url("${props.bannerUrl}")`
-            : `url("${contours}"), linear-gradient(115deg, #d9443a, #7a1d15 45%, #1c1014)`,
+            : `url("${contours}"), ${background()}`,
         }}
         isLink={!!props.onClick}
         onClick={props.onClick}
@@ -68,6 +83,8 @@ export function ProfileBanner(props: {
                   props.user.animatedAvatarURL)
             }
             size={84}
+            look={look()}
+            live
             holepunch="bottom-right"
             onClick={props.onClickAvatar}
             interactive={!!props.user.avatar && !!props.onClickAvatar}
@@ -77,7 +94,11 @@ export function ProfileBanner(props: {
         {props.children}
       </Top>
       <Names>
-        <strong>{name()}</strong>
+        <strong>
+          <StyledName look={look()} live>
+            {name()}
+          </StyledName>
+        </strong>
         <span>
           <Tooltip
             content={isCopied() ? t`Copied!` : t`Click to copy username`}

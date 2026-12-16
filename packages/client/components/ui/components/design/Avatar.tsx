@@ -5,7 +5,10 @@ import { styled } from "styled-system/jsx";
 
 import { Initials } from "../utils";
 
+import type { UserLook } from "@murphy/lib";
 import { useState } from "@murphy/state";
+
+import { AvatarFrame } from "./AvatarFrame";
 import { Ripple } from "./Ripple";
 
 export type Props = {
@@ -55,6 +58,16 @@ export type Props = {
    * Specify overlay component
    */
   overlay?: JSXElement;
+
+  /**
+   * Look of the user, for the frame around the avatar
+   */
+  look?: UserLook;
+
+  /**
+   * Let the frame move
+   */
+  live?: boolean;
 
   /**
    * Whether this icon is interactive
@@ -188,6 +201,13 @@ export function Avatar(props: Props) {
           </Shape>
         </foreignObject>
       </g>
+      <Show when={props.look?.frame}>
+        <AvatarFrame
+          look={props.look!}
+          radius={state.theme.avatarRadius}
+          live={props.live}
+        />
+      </Show>
       {props.overlay}
     </ParentBase>
   );
@@ -201,6 +221,8 @@ const ParentBase = styled("svg", {
     flexShrink: 0,
     userSelect: "none",
     cursor: "inherit",
+    // frames are a little larger than the picture
+    overflow: "visible",
   },
   variants: {
     interactive: {

@@ -9,7 +9,6 @@ import { AddMembersToGroupModal } from "./modals/AddMembersToGroup";
 import { AvatarRadiusModal } from "./modals/AvatarRadius";
 import { BanMemberModal } from "./modals/BanMember";
 import { BanNonMemberModal } from "./modals/BanNonMember";
-import { ChangelogModal } from "./modals/Changelog";
 import { ChannelInfoModal } from "./modals/ChannelInfo";
 import { ChannelToggleMatureModal } from "./modals/ChannelToggleMature";
 import { CreateBotModal } from "./modals/CreateBot";
@@ -102,8 +101,6 @@ export function RenderModal(props: ActiveModal & { onClose: () => void }) {
       return <BanMemberModal {...modalProps} />;
     case "ban_non_member":
       return <BanNonMemberModal {...modalProps} />;
-    case "changelog":
-      return <ChangelogModal {...modalProps} />;
     case "add_members_to_group":
       return <AddMembersToGroupModal {...modalProps} />;
     case "channel_info":

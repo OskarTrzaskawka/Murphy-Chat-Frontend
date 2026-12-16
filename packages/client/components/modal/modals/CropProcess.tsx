@@ -22,6 +22,8 @@ export interface CropProcessOptions {
   allowModeToggle?: boolean;
   circularMask?: boolean;
   dialogTitle?: JSX.Element;
+  /** Return false to turn moving pictures into still ones. They are kept by default. */
+  allowAnimated?: () => boolean;
 }
 
 /**
@@ -45,6 +47,11 @@ export function cropProcess(options: CropProcessOptions) {
       return;
     }
     const file = files[0];
+
+    if (options.allowAnimated?.() === false) {
+      options.openModal({ type: "crop", options, files, resolve, maxSize });
+      return;
+    }
 
     if (file && file.type === "image/gif") {
       resolve([file]);

@@ -35,7 +35,9 @@ export default function ServerOverview(props: ServerSettingsProps) {
     icon: createFormControl<string | File[] | null>(
       props.server.animatedIconURL,
     ),
-    banner: createFormControl<string | File[] | null>(props.server.bannerURL),
+    banner: createFormControl<string | File[] | null>(
+      props.server.animatedBannerURL,
+    ),
     sys_user_joined: createFormControl(
       props.server.systemMessages?.user_joined ?? "none",
     ),
@@ -91,7 +93,7 @@ export default function ServerOverview(props: ServerSettingsProps) {
 
   createEffect(
     on(
-      () => props.server.bannerURL,
+      () => props.server.animatedBannerURL,
       (banner) =>
         !editGroup.controls.banner.isDirty &&
         editGroup.controls.banner.setValue(banner ?? null),
@@ -103,7 +105,7 @@ export default function ServerOverview(props: ServerSettingsProps) {
     editGroup.controls.name.setValue(props.server.name);
     editGroup.controls.description.setValue(props.server.description || "");
     editGroup.controls.icon.setValue(props.server.animatedIconURL ?? null);
-    editGroup.controls.banner.setValue(props.server.bannerURL ?? null);
+    editGroup.controls.banner.setValue(props.server.animatedBannerURL ?? null);
     editGroup.controls.sys_user_joined.setValue(
       props.server.systemMessages?.user_joined ?? "none",
     );
@@ -235,6 +237,7 @@ export default function ServerOverview(props: ServerSettingsProps) {
               circularMask: true,
               allowModeToggle: false,
               dialogTitle: t`Crop Server Icon`,
+              allowAnimated: () => props.server.hasPremium,
             })}
           />
           <Form2.FileInput
@@ -251,8 +254,25 @@ export default function ServerOverview(props: ServerSettingsProps) {
               openModal,
               allowModeToggle: false,
               dialogTitle: t`Crop Server Banner`,
+              allowAnimated: () => props.server.hasPremium,
             })}
           />
+          <Text class="label">
+            <Show
+              when={props.server.hasPremium}
+              fallback={
+                <Trans>
+                  A moving icon and banner come with the owner's Murphy Premium.
+                  Without it, a GIF is saved as a still picture.
+                </Trans>
+              }
+            >
+              <Trans>
+                This server has Premium from its owner. It ends if somebody
+                without Premium becomes the owner.
+              </Trans>
+            </Show>
+          </Text>
           <Form2.TextField
             minlength={1}
             maxlength={32}

@@ -1,10 +1,13 @@
 import { BiSolidShield } from "solid-icons/bi";
-import { Show } from "solid-js";
+import { For, Show } from "solid-js";
 
 import { useLingui } from "@lingui/solid/macro";
+import { type AwardId, isAward } from "@murphy/common/lib/awards";
 import { User, UserBadges } from "@murphy/lib";
 import { Symbol } from "@murphy/ui/components/utils/Symbol";
 import { styled } from "styled-system/jsx";
+
+import { AwardBadge, useAwardText } from "./AwardBadge";
 
 import badgeJoke1 from "../../../../../public/assets/badges/amog.svg";
 import badgeJoke2 from "../../../../../public/assets/badges/amorbus.svg";
@@ -18,9 +21,17 @@ import badgeTranslator from "../../../../../public/assets/badges/translator.svg"
 
 export function ProfileBadges(props: { user: User }) {
   const { t } = useLingui();
+  const text = useAwardText();
+
+  // a newer server may have badges that this version can't draw yet
+  const awards = () =>
+    props.user.awards.filter((award) => isAward(award.id)) as {
+      id: AwardId;
+      level: number;
+    }[];
 
   return (
-    <Show when={props.user.badges}>
+    <Show when={props.user.badges || awards().length}>
       <BadgeRow>
         <Show when={props.user.badges & UserBadges.Founder}>
           <img
@@ -55,7 +66,12 @@ export function ProfileBadges(props: { user: User }) {
             src={badgeSupporter}
           />
         </Show>
-        <Show when={props.user.badges & UserBadges.ActiveSupporter}>
+        <Show
+          when={
+            props.user.badges & UserBadges.ActiveSupporter &&
+            !awards().some((award) => award.id === "premium")
+          }
+        >
           <span
             data-premium
             use:floating={{
@@ -146,6 +162,20 @@ export function ProfileBadges(props: { user: User }) {
             src={badgePaw}
           />
         </Show>
+        <For each={awards()}>
+          {(award) => (
+            <span
+              use:floating={{
+                tooltip: {
+                  placement: "top",
+                  content: `${text.name(award.id)} · ${text.step(award.id, award.level)}`,
+                },
+              }}
+            >
+              <AwardBadge id={award.id} level={award.level} size={28} />
+            </span>
+          )}
+        </For>
       </BadgeRow>
     </Show>
   );

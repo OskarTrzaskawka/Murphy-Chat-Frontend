@@ -11,6 +11,7 @@ export type HydratedEmoji = {
   name: string;
   animated: boolean;
   nsfw: boolean;
+  sticker: boolean;
 };
 
 export const emojiHydration: Hydrate<Merge<APIEmoji>, HydratedEmoji> = {
@@ -25,6 +26,7 @@ export const emojiHydration: Hydrate<Merge<APIEmoji>, HydratedEmoji> = {
     name: (emoji) => emoji.name,
     animated: (emoji) => emoji.animated || false,
     nsfw: (emoji) => emoji.nsfw || false,
+    sticker: (emoji) => emoji.sticker || false,
   },
   initialHydration: () => ({}),
 };

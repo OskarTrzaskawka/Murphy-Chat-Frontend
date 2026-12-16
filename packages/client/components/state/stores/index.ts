@@ -13,7 +13,6 @@ import { TypeLinkSafety } from "./LinkSafety";
 import { TypeLocale } from "./Locale";
 import { TypeNotificationOptions } from "./NotificationOptions";
 import { TypeOrdering } from "./Ordering";
-import { TypeReleaseNotes } from "./ReleaseNotes";
 import { TypeServerFolders } from "./ServerFolders";
 import { TypeSettings } from "./Settings";
 import { TypeSounds } from "./Sounds";
@@ -42,7 +41,6 @@ export type SyncedStore = {
   favourites: TypeFavourites;
   notifications: TypeNotificationOptions;
   ordering: TypeOrdering;
-  "release-notes": TypeReleaseNotes;
   "server-folders": TypeServerFolders;
 };
 
@@ -54,7 +52,6 @@ export const SYNCED_KEYS: (keyof SyncedStore)[] = [
   "favourites",
   "notifications",
   "ordering",
-  "release-notes",
   "server-folders",
 ];
 

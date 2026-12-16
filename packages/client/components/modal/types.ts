@@ -52,9 +52,6 @@ export type Modals =
       server: Server;
     }
   | {
-      type: "changelog";
-    }
-  | {
       type: "channel_info";
       channel: Channel;
     }

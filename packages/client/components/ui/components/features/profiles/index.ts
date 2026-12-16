@@ -21,4 +21,7 @@ export const Profile = {
   Status: ProfileStatus,
   Owner: ProfileOwner,
 };
+export * from "./AwardBadge";
+export * from "./ProfileArt";
+export * from "./StyledName";
 export * from "./Username";

@@ -248,7 +248,10 @@ export class ServerMember {
    * URL to the member's animated avatar
    */
   get animatedAvatarURL(): string | undefined {
-    return this.avatar?.createFileURL(true) ?? this.user?.animatedAvatarURL;
+    return (
+      this.avatar?.createFileURL(this.user?.canAnimate) ??
+      this.user?.animatedAvatarURL
+    );
   }
 
   /**

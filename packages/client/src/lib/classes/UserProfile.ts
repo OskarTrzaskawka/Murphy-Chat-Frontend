@@ -10,13 +10,16 @@ import { File } from "./File.js";
 export class UserProfile {
   readonly content?: string;
   readonly banner?: File;
+  readonly #canAnimate: boolean;
 
   /**
    * Construct Public Bot
    * @param client Client
    * @param data Data
+   * @param canAnimate Whether the banner may move
    */
-  constructor(client: Client, data: APIUserProfile) {
+  constructor(client: Client, data: APIUserProfile, canAnimate: boolean) {
+    this.#canAnimate = canAnimate;
     this.content = data.content!;
     this.banner = data.background
       ? new File(client, data.background)
@@ -31,9 +34,9 @@ export class UserProfile {
   }
 
   /**
-   * URL to the user's animated banner
+   * URL to the user's banner, animated if they have Premium
    */
   get animatedBannerURL(): string | undefined {
-    return this.banner?.createFileURL(true);
+    return this.banner?.createFileURL(this.#canAnimate);
   }
 }

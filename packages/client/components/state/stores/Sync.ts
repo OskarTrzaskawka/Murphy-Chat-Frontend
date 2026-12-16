@@ -49,7 +49,6 @@ export class Sync extends AbstractStore<"sync", TypeSynchronisation> {
         favourites: 0,
         ordering: 0,
         notifications: 0,
-        "release-notes": 0,
         "server-folders": 0,
       },
     };

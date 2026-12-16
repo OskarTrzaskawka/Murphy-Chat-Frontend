@@ -30,6 +30,10 @@ const GifPicker = lazy(async () => ({
   default: (await import("./GifPicker")).GifPicker,
 }));
 
+const StickerPicker = lazy(async () => ({
+  default: (await import("./StickerPicker")).StickerPicker,
+}));
+
 export type MediaPickerProps = {
   ref: Setter<HTMLElement | undefined>;
   onClickGif: (_: unknown, ref?: HTMLDivElement) => void;
@@ -57,6 +61,11 @@ interface Props {
    * Channel to pick emoji for
    */
   channel?: Channel;
+
+  /**
+   * Whether stickers can be sent from here
+   */
+  stickers?: boolean;
 }
 
 export const CompositionMediaPickerContext = createContext(
@@ -65,7 +74,7 @@ export const CompositionMediaPickerContext = createContext(
 
 export function CompositionMediaPicker(props: Props) {
   const [anchor, setAnchor] = createSignal<HTMLElement>();
-  const [show, setShow] = createSignal<"gif" | "emoji">();
+  const [show, setShow] = createSignal<"gif" | "emoji" | "sticker">();
   let altRef: HTMLDivElement | undefined;
 
   return (
@@ -102,6 +111,7 @@ export function CompositionMediaPicker(props: Props) {
             >
               <Picker
                 channel={props.channel}
+                stickers={props.stickers}
                 anchor={() => altRef || anchor()}
                 show={show}
                 setShow={setShow}
@@ -117,10 +127,13 @@ export function CompositionMediaPicker(props: Props) {
 }
 
 function Picker(
-  props: Pick<Props, "onMessage" | "onTextReplacement" | "channel"> & {
+  props: Pick<
+    Props,
+    "onMessage" | "onTextReplacement" | "channel" | "stickers"
+  > & {
     anchor: Accessor<HTMLElement | undefined>;
-    show: Accessor<"gif" | "emoji" | undefined>;
-    setShow: Setter<"gif" | "emoji" | undefined>;
+    show: Accessor<"gif" | "emoji" | "sticker" | undefined>;
+    setShow: Setter<"gif" | "emoji" | "sticker" | undefined>;
   },
 ) {
   const { t } = useLingui();
@@ -192,6 +205,11 @@ function Picker(
             emoji: {
               title: "Emoji",
               children: () => <EmojiPicker channel={props.channel} />,
+            },
+            sticker: {
+              title: t`Stickers`,
+              hidden: !props.stickers,
+              children: () => <StickerPicker channel={props.channel} />,
             },
           }}
         />

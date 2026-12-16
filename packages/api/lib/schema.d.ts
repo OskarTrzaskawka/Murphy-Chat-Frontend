@@ -561,6 +561,19 @@ export interface components {
             default: components["schemas"]["UserLimits"];
             /** @description Limits with Murphy Premium */
             premium: components["schemas"]["UserLimits"];
+            /** @description Limits of servers whose owner has Murphy Premium */
+            premium_server: components["schemas"]["ServerLimits"];
+        };
+        /** Server limits */
+        ServerLimits: {
+            /** Format: int64 */
+            server_emoji: number;
+            /** Format: int64 */
+            server_stickers: number;
+            /** Format: int64 */
+            server_roles: number;
+            /** Format: int64 */
+            server_channels: number;
         };
         /** Global limits */
         GlobalLimits: {
@@ -589,6 +602,8 @@ export interface components {
              * @description max server emoji
              */
             server_emoji: number;
+            /** Format: int64 */
+            server_stickers: number;
             /**
              * Format: int64
              * @description max server roles
@@ -1028,6 +1043,10 @@ export interface components {
             privileged?: boolean;
             /** @description Bot information */
             bot?: components["schemas"]["BotInformation"] | null;
+            /** @description Badges earned by using the chat */
+            awards?: components["schemas"]["UserAward"][];
+            /** @description Colours and effects, only present with Murphy Premium */
+            look?: components["schemas"]["UserLook"] | null;
             /** @description Current session user's relationship with this user */
             relationship: components["schemas"]["RelationshipStatus"];
             /** @description Whether this user is currently online */
@@ -1135,6 +1154,8 @@ export interface components {
              * This is applied as a partial.
              */
             profile?: components["schemas"]["DataUserProfile"] | null;
+            /** @description New colours and effects, needs Murphy Premium */
+            look?: components["schemas"]["UserLook"] | null;
             /**
              * Format: int32
              * @description Bitfield of user badges
@@ -1159,7 +1180,7 @@ export interface components {
             background?: string | null;
         };
         /** @description Optional fields on user object */
-        FieldsUser: ("Avatar" | "StatusText" | "StatusPresence" | "ProfileContent" | "ProfileBackground" | "DisplayName" | "Pronouns") | "Internal";
+        FieldsUser: ("Avatar" | "StatusText" | "StatusPresence" | "ProfileContent" | "ProfileBackground" | "DisplayName" | "Pronouns" | "Look") | "Internal";
         /** Username Information */
         DataChangeUsername: {
             /** @description New username */
@@ -2161,6 +2182,8 @@ export interface components {
             analytics?: boolean;
             /** @description Whether this server should be publicly discoverable */
             discoverable?: boolean;
+            /** @description Until when the owner shares their Murphy Premium with this server */
+            premium_until?: components["schemas"]["ISO8601 Timestamp"] | null;
             /**
              * Format: uint
              * @description Approximate amount of members in the server
@@ -2263,6 +2286,8 @@ export interface components {
             analytics?: boolean;
             /** @description Whether this server should be publicly discoverable */
             discoverable?: boolean;
+            /** @description Until when the owner shares their Murphy Premium with this server */
+            premium_until?: components["schemas"]["ISO8601 Timestamp"] | null;
             /**
              * Format: uint
              * @description Approximate amount of members in the server
@@ -2489,6 +2514,8 @@ export interface components {
             animated?: boolean;
             /** @description Whether the emoji is marked as nsfw */
             nsfw?: boolean;
+            /** @description Whether this is a sticker, which is shown large and sent on its own */
+            sticker?: boolean;
         };
         /** @description Parent Id of the emoji */
         EmojiParent: {
@@ -2791,6 +2818,33 @@ export interface components {
             users: components["schemas"]["User"][];
         };
         /** @description Create a new emoji */
+        UserAward: {
+            /** @description What it is for */
+            id: string;
+            /**
+             * Format: uint32
+             * @description How far it has grown, starting at 1
+             */
+            level: number;
+        };
+        /** @description Colours and effects of a user */
+        UserLook: {
+            /** @description One or two colours, such as #ff6b5e */
+            colours?: string[];
+            /** @description Frame around the avatar */
+            frame?: string | null;
+            /** @description Effect on the name */
+            name?: string | null;
+            /** @description Font of the name */
+            font?: string | null;
+            /** @description Animation on the profile */
+            effect?: string | null;
+            /** @description Frame around the profile */
+            border?: string | null;
+            /** @description Background in lists of people */
+            plate?: string | null;
+        };
+        /** @description Create a new emoji */
         DataCreateEmoji: {
             /** @description Server name */
             name: string;
@@ -2801,6 +2855,8 @@ export interface components {
              * @default false
              */
             nsfw?: boolean;
+            /** @description Whether to make a sticker */
+            sticker?: boolean;
         };
         /** @description Edit emoji information */
         DataEditEmoji: {

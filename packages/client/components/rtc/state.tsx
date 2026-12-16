@@ -92,11 +92,21 @@ export class Voice extends VoiceCall {
         contentHint: "motion",
         encoding: ScreenSharePresets.h1080fps30.encoding,
       };
+      // Murphy Premium
+      if (limit[0] >= 2560 && limit[1] >= 1440) {
+        qualities.ultra = {
+          name: "ultra",
+          resolution: { width: 2560, height: 1440, frameRate: 60 },
+          fullName: `1440p 60FPS`,
+          contentHint: "motion",
+          encoding: { maxBitrate: 9_000_000, maxFramerate: 60 },
+        };
+      }
+
       const originalResolution = ScreenSharePresets.original.resolution;
       originalResolution.frameRate = 5;
       originalResolution.aspectRatio = 0;
 
-      const limit = this.limits().video_resolution;
       originalResolution.width = limit[0];
       originalResolution.height = limit[1];
       // If both resolutions are limited, set aspect ratio

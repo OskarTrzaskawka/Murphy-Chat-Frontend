@@ -295,10 +295,18 @@ export class ServerData {
   }
 
   /**
-   * URL to the server's animated icon
+   * Whether the owner shares their Murphy Premium with this server
+   */
+  get hasPremium(): boolean {
+    const until = this._collection.getUnderlyingObject(this.id).premiumUntil;
+    return until !== undefined && +until > Date.now();
+  }
+
+  /**
+   * URL to the server's icon, animated if the server has Premium
    */
   get animatedIconURL(): string | undefined {
-    return this.icon?.createFileURL(true);
+    return this.icon?.createFileURL(this.hasPremium);
   }
 
   /**
@@ -306,6 +314,13 @@ export class ServerData {
    */
   get bannerURL(): string | undefined {
     return this.banner?.createFileURL();
+  }
+
+  /**
+   * URL to the server's banner, animated if the server has Premium
+   */
+  get animatedBannerURL(): string | undefined {
+    return this.banner?.createFileURL(this.hasPremium);
   }
 
   /**
@@ -415,7 +430,22 @@ export class ServerData {
    */
   get emojis(): Emoji[] {
     return this._collection.client.emojis.filter(
-      (emoji) => emoji.parent.type === "Server" && emoji.parent.id === this.id,
+      (emoji) =>
+        !emoji.sticker &&
+        emoji.parent.type === "Server" &&
+        emoji.parent.id === this.id,
+    );
+  }
+
+  /**
+   * All stickers tied to this server
+   */
+  get stickers(): Emoji[] {
+    return this._collection.client.emojis.filter(
+      (emoji) =>
+        emoji.sticker &&
+        emoji.parent.type === "Server" &&
+        emoji.parent.id === this.id,
     );
   }
 

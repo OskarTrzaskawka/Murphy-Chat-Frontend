@@ -421,6 +421,7 @@ export function MessageComposition(props: Props) {
                 onMessage={sendMessage}
                 onTextReplacement={(text) => setNodeReplacement([text])}
                 channel={props.channel}
+                stickers
               >
                 {(triggerProps) => (
                   <>

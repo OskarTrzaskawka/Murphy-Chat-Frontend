@@ -4,7 +4,7 @@ Strona i aplikacja czatu Murphy (Solid.js). Serwer jest w repozytorium `murphy-c
 
 ## Wydanie nowej wersji
 
-1. Zmień `version` w `package.json` i dopisz zmiany na początku [`packages/client/whatsNew.json`](packages/client/whatsNew.json), po angielsku. Pokażą się w ustawieniach, w zakładce „Co nowego”.
+1. Zmień `version` w `package.json`.
 2. Wyślij zmiany na GitHuba i poczekaj na zielony znaczek w **Actions**.
 3. Na serwerze, w folderze `murphy-chat-backend/server`: `sudo bash update.sh web`. Samo się to nigdy nie dzieje.
 

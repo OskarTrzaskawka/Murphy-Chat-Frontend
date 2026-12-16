@@ -49,6 +49,9 @@ export async function handleUserEvent(
               case "DisplayName":
                 changes["displayName"] = undefined;
                 break;
+              case "Look":
+                changes["look"] = undefined;
+                break;
             }
           }
         }

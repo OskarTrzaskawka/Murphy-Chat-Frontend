@@ -19,6 +19,7 @@ import Accessibility from "./user/Accessibility";
 import { MyAccount } from "./user/Account";
 import AdvancedSettings from "./user/Advanced";
 import { AppearanceMenu } from "./user/appearance";
+import { Badges } from "./user/Badges";
 import { MyBots, ViewBot } from "./user/bots";
 import { Feedback } from "./user/Feedback";
 import { KeybindSettings } from "./user/keybinds/Keybinds";
@@ -30,7 +31,6 @@ import { Premium } from "./user/Premium";
 import { Privacy } from "./user/Privacy";
 import { EditProfile } from "./user/profile";
 import { VoiceSettings } from "./user/voice/VoiceSettings";
-import { WhatsNew } from "./user/WhatsNew";
 
 const Config: SettingsConfiguration<{ server: Server }> = {
   /**
@@ -72,6 +72,8 @@ const Config: SettingsConfiguration<{ server: Server }> = {
         return <AdvancedSettings />;
       case "accessibility":
         return <Accessibility />;
+      case "badges":
+        return <Badges />;
       case "profile":
         return <EditProfile />;
       case "privacy":
@@ -94,8 +96,6 @@ const Config: SettingsConfiguration<{ server: Server }> = {
         return <Notifications isDesktop={!!window.native} />;
       case "keybinds":
         return <KeybindSettings />;
-      case "whats-new":
-        return <WhatsNew />;
       default:
         return null;
     }
@@ -212,6 +212,15 @@ const Config: SettingsConfiguration<{ server: Server }> = {
                 </Trans>
               ),
               search: t`Profile name picture avatar banner pronouns about me bio server`,
+            },
+            {
+              id: "badges",
+              icon: <Symbol size={20}>military_tech</Symbol>,
+              title: <Trans>Badges</Trans>,
+              description: (
+                <Trans>What you have earned and what comes next.</Trans>
+              ),
+              search: t`Badges levels account age voice messages pioneer`,
             },
             {
               id: "account",
@@ -351,15 +360,6 @@ const Config: SettingsConfiguration<{ server: Server }> = {
                 <Trans>Tools for bot makers and for finding problems.</Trans>
               ),
               search: t`Advanced developer mode copy ID details support reload`,
-            },
-            {
-              id: "whats-new",
-              icon: <Symbol size={20}>campaign</Symbol>,
-              title: <Trans>What's new</Trans>,
-              description: (
-                <Trans>Your version of the app and what changed in it.</Trans>
-              ),
-              search: t`What's new version update changes release notes`,
             },
             {
               id: "feedback",

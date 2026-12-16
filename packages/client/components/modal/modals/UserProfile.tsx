@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/solid-query";
 import { styled } from "styled-system/jsx";
 
-import { Dialog, DialogProps, Profile } from "@murphy/ui";
+import { Dialog, DialogProps, Profile, ProfileArt } from "@murphy/ui";
 
 import { useModals } from "..";
 import { Modals } from "../types";
@@ -52,6 +52,7 @@ export function UserProfileModal(
         <Profile.Roles member={props.member} />
         <Profile.Mutuals user={props.user} member={props.member} />
         <Profile.Joined user={props.user} member={props.member} />
+        <ProfileArt look={{ effect: props.user.look?.effect }} />
       </Stack>
     </Dialog>
   );
@@ -59,6 +60,7 @@ export function UserProfileModal(
 
 const Stack = styled("div", {
   base: {
+    position: "relative",
     display: "flex",
     flexDirection: "column",
     gap: "10px",

@@ -1,5 +1,5 @@
 import { createFormControl, createFormGroup } from "solid-forms";
-import { For, Match, Switch } from "solid-js";
+import { For, Match, Show, Switch } from "solid-js";
 
 import { Trans, useLingui } from "@lingui/solid/macro";
 import { Server } from "@murphy/lib";
@@ -25,15 +25,26 @@ import {
 /**
  * Emoji list
  */
-export function EmojiList(props: { server: Server }) {
+export function EmojiList(props: { server: Server; sticker?: boolean }) {
   const err = useError();
   const { t } = useLingui();
   const client = useClient();
   const { openModal } = useModals();
   const instance = useInstance();
 
+  const list = () =>
+    props.sticker ? props.server.stickers : props.server.emojis;
+
+  const slots = () => {
+    const limits =
+      (props.server.hasPremium &&
+        instance.config.features.limits.premium_server) ||
+      instance.globalLimits;
+    return props.sticker ? limits.server_stickers : limits.server_emoji;
+  };
+
   function isDisabled() {
-    return props.server.emojis.length >= instance.globalLimits.server_emoji;
+    return list().length >= slots();
   }
 
   const editGroup = createFormGroup(
@@ -63,6 +74,7 @@ export function EmojiList(props: { server: Server }) {
 
     await props.server.createEmoji(data.id, {
       name: editGroup.controls.name.value,
+      sticker: props.sticker,
     });
   }
 
@@ -82,7 +94,7 @@ export function EmojiList(props: { server: Server }) {
               <Form2.FileInput
                 control={editGroup.controls.file}
                 accept="image/*"
-                label={t`Emoji`}
+                label={props.sticker ? t`Sticker` : t`Emoji`}
                 imageJustify={false}
                 allowRemoval={false}
                 hideErrors={true}
@@ -91,7 +103,7 @@ export function EmojiList(props: { server: Server }) {
                   ratio: 1,
                   ratioLabel: t`Square`,
                   openModal,
-                  dialogTitle: t`Crop Emoji`,
+                  dialogTitle: props.sticker ? t`Crop Sticker` : t`Crop Emoji`,
                 })}
               />
             </Column>
@@ -102,7 +114,7 @@ export function EmojiList(props: { server: Server }) {
                 counter
                 name="name"
                 control={editGroup.controls.name}
-                label={t`Emoji Name`}
+                label={props.sticker ? t`Sticker Name` : t`Emoji Name`}
                 pattern="[a-z0-9_]{1,32}"
                 helper={t`Lowercase letters, numbers and underscores only.`}
                 helper-on-focus={true}
@@ -115,11 +127,18 @@ export function EmojiList(props: { server: Server }) {
                 </Form2.Submit>
                 <Switch
                   fallback={
-                    <Trans>
-                      {instance.globalLimits.server_emoji -
-                        props.server.emojis.length}{" "}
-                      emoji slots remaining
-                    </Trans>
+                    <Show
+                      when={props.sticker}
+                      fallback={
+                        <Trans>
+                          {slots() - list().length} emoji slots remaining
+                        </Trans>
+                      }
+                    >
+                      <Trans>
+                        {slots() - list().length} sticker slots remaining
+                      </Trans>
+                    </Show>
                   }
                 >
                   <Match when={editGroup.errors?.error}>
@@ -136,11 +155,7 @@ export function EmojiList(props: { server: Server }) {
       </form>
 
       <List>
-        <For
-          each={props.server.emojis.toSorted((b, a) =>
-            a.id.localeCompare(b.id),
-          )}
-        >
+        <For each={list().toSorted((b, a) => a.id.localeCompare(b.id))}>
           {(emoji) => (
             <List.Item
               onClick={() => openModal({ type: "emoji_preview", emoji })}

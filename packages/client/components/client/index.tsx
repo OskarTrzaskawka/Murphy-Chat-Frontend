@@ -11,7 +11,6 @@ import {
 
 import type { Client, User } from "@murphy/lib";
 
-import { RELEASES } from "@murphy/common/lib/changelog";
 import { useInstance } from "@murphy/instance";
 import { useModals } from "@murphy/modal";
 import { useState } from "@murphy/state";
@@ -39,21 +38,6 @@ export function ClientContext(props: {
 
   const controller = new ClientController(state, instance, setReady);
   onCleanup(() => controller.dispose());
-
-  let checkedRelease = false;
-  createEffect(() => {
-    if (!controller.isLoggedIn() || checkedRelease) return;
-    checkedRelease = true;
-
-    const [latest] = RELEASES;
-    const notes = state["release-notes"];
-    const seen = notes.lastSeenId;
-    if (seen === latest.version) return;
-
-    notes.markSeen(latest.version, latest.date);
-    // nothing is new to somebody who has only just joined
-    if (seen) openModal({ type: "changelog" });
-  });
 
   createEffect(() => {
     const policy = controller.lifecycle.policyAttentionRequired();

@@ -3,6 +3,7 @@ import { createEffect, createSignal, JSX, on, Show } from "solid-js";
 
 import { Trans, useLingui } from "@lingui/solid/macro";
 import { API, User, UserProfile } from "@murphy/lib";
+import { hasPremium } from "@murphy/lib/premium";
 import { useQueryClient } from "@tanstack/solid-query";
 
 import { useClient } from "@murphy/client";
@@ -157,7 +158,8 @@ export function UserProfileEditor(props: Props) {
           instance.mediaUrl,
         );
 
-        newBannerUrl = `${instance.mediaUrl}/backgrounds/${changes.profile.background}`;
+        const moving = /gif|webp/.test(editGroup.controls.banner.value[0].type);
+        newBannerUrl = `${instance.mediaUrl}/backgrounds/${changes.profile.background}${moving ? "/original" : ""}`;
       } else {
         newBannerUrl = editGroup.controls.banner.value;
       }
@@ -200,6 +202,7 @@ export function UserProfileEditor(props: Props) {
             allowModeToggle: false,
             dialogTitle: t`Crop Avatar`,
             circularMask: true,
+            allowAnimated: () => hasPremium(client()),
           })}
         />
         <Form2.FileInput
@@ -215,8 +218,17 @@ export function UserProfileEditor(props: Props) {
             ratioLabel: t`Banner`,
             openModal,
             dialogTitle: t`Crop Banner`,
+            allowAnimated: () => hasPremium(client()),
           })}
         />
+        <Show when={!hasPremium(client())}>
+          <Text class="label">
+            <Trans>
+              Moving avatars and banners come with Murphy Premium. Without it, a
+              GIF is saved as a still picture.
+            </Trans>
+          </Text>
+        </Show>
         <Form2.TextField
           minlength={2}
           maxlength={32}

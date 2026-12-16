@@ -15,9 +15,16 @@ export function ServerInfo(
     canManageServer: boolean;
   },
 ) {
+  const { t } = useLingui();
+
   return (
     <Row align grow minWidth={0}>
       <ServerBadge flags={props.server.flags} />
+      <Show when={props.server.hasPremium}>
+        <Tooltip content={t`Premium server`} placement="top">
+          <Symbol size={16}>workspace_premium</Symbol>
+        </Tooltip>
+      </Show>
       <ServerName onClick={props.openServerInfo}>
         <TextWithEmoji content={props.server.name} />
       </ServerName>

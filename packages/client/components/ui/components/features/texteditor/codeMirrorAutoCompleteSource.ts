@@ -55,13 +55,15 @@ export function codeMirrorAutoCompleteSource(
           emoji.apply as string,
         ),
       })),
-      (searchSpace()?.emojis ?? client().emojis.toList()).map((emoji) => ({
-        type: "emoji",
-        label: `:${emoji.name}:`,
-        apply: `:${emoji.id}: `,
-        url: emoji.url,
-        id: emoji.id,
-      })),
+      (searchSpace()?.emojis ?? client().emojis.toList())
+        .filter((emoji) => !emoji.sticker)
+        .map((emoji) => ({
+          type: "emoji",
+          label: `:${emoji.name}:`,
+          apply: `:${emoji.id}: `,
+          url: emoji.url,
+          id: emoji.id,
+        })),
     );
   });
 

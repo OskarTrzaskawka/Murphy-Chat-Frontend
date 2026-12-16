@@ -3,6 +3,7 @@ import { Show } from "solid-js";
 
 import { Trans, useLingui } from "@lingui/solid/macro";
 import { API } from "@murphy/lib";
+import { hasPremium } from "@murphy/lib/premium";
 
 import { useClient } from "@murphy/client";
 import { useInstance } from "@murphy/instance";
@@ -10,6 +11,7 @@ import { Column, Dialog, DialogProps, Form2 } from "@murphy/ui";
 
 import { useModals } from "..";
 import { Modals } from "../types";
+import { cropProcess } from "./CropProcess";
 
 /**
  * Modal to update the user's server identity
@@ -19,7 +21,7 @@ export function ServerIdentityModal(
 ) {
   const { t } = useLingui();
   const client = useClient();
-  const { showError } = useModals();
+  const { openModal, showError } = useModals();
   const instance = useInstance();
 
   /* eslint-disable solid/reactivity */
@@ -119,6 +121,15 @@ export function ServerIdentityModal(
               label={t`Server Avatar`}
               imageJustify={false}
               maxSize={instance.limits().file_upload_size_limits["avatars"]}
+              process={cropProcess({
+                ratio: 1,
+                ratioLabel: t`Square`,
+                openModal,
+                allowModeToggle: false,
+                dialogTitle: t`Crop Avatar`,
+                circularMask: true,
+                allowAnimated: () => hasPremium(client()),
+              })}
             />
           </Show>
           <Form2.TextField

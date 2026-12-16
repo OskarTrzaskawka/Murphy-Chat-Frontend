@@ -8,6 +8,7 @@ import {
   ServerRole,
   User,
 } from "@murphy/lib";
+import { hasPremium } from "@murphy/lib/premium";
 import { Accessor, createMemo } from "solid-js";
 
 export interface AutoCompleteSearchSpace {
@@ -28,15 +29,17 @@ function generateSearchSpaceFrom(
     if (object.server) {
       return {
         ...generateSearchSpaceFrom(object.server, client),
-        // without the permission only this server's emoji can be used
-        emojis: object.havePermission("UseExternalEmojis")
-          ? undefined
-          : object.server.emojis,
+        // without the permission or Premium only this server's emoji can be used
+        emojis:
+          object.havePermission("UseExternalEmojis") && hasPremium(client)
+            ? undefined
+            : object.server.emojis,
       };
     }
     if (object.type === "Group" || object.type === "DirectMessage") {
       return {
         users: object.recipients,
+        emojis: hasPremium(client) ? undefined : [],
       };
     }
   } else if (object instanceof Server) {

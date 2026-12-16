@@ -2,6 +2,7 @@ import { Trans, useLingui } from "@lingui/solid/macro";
 import { useClient } from "@murphy/client";
 import { useDevice } from "@murphy/common";
 import type { Channel, Server } from "@murphy/lib";
+import { hasPremium } from "@murphy/lib/premium";
 import { UnicodeEmoji } from "@murphy/markdown/emoji/UnicodeEmoji";
 import { useState } from "@murphy/state";
 import { Avatar, TextField } from "@murphy/ui/components/design";
@@ -80,8 +81,28 @@ export function EmojiPicker(props: { channel?: Channel }) {
     ),
   );
 
+  /** Emoji from other servers are part of Premium */
+  const onlyOwnEmoji = () => Boolean(props.channel) && !hasPremium(client());
+
+  /** Whether this emoji can be sent here */
+  const usable = (id: string) => {
+    if (!isCustomEmoji(id)) return true;
+    // If the emoji doesn't exist anymore just ignore it, it'll go away eventually.
+    const emoji = client().emojis.get(id);
+    if (!emoji) return false;
+    return (
+      !onlyOwnEmoji() ||
+      (emoji.parent.type === "Server" &&
+        emoji.parent.id === props.channel!.server?.id)
+    );
+  };
+
   // emoji from other servers need permission
   const servers = createMemo(() => {
+    if (onlyOwnEmoji()) {
+      return props.channel!.server ? [props.channel!.server] : [];
+    }
+
     if (
       props.channel?.server &&
       !props.channel.havePermission("UseExternalEmojis")
@@ -99,32 +120,12 @@ export function EmojiPicker(props: { channel?: Channel }) {
     return ordered;
   });
 
-  const favouriteEmojis = () =>
-    favourites.emojis().filter((id) => {
-      if (isCustomEmoji(id)) {
-        const emoji = client().emojis.get(id);
-        if (!emoji) {
-          // If the emoji doesn't exist anymore just ignore it, it'll go away eventually.
-          return false;
-        }
-      }
-      return true;
-    });
+  const favouriteEmojis = () => favourites.emojis().filter(usable);
 
   // faster lookups for items below (expensive operation)
   const favSet = createMemo(() => new Set(favouriteEmojis()));
 
-  const topEmoji = () =>
-    favourites.topEmoji(colCount() * 3).filter((id) => {
-      if (isCustomEmoji(id)) {
-        const emoji = client().emojis.get(id);
-        if (!emoji) {
-          // If the emoji doesn't exist anymore just ignore it, it'll go away eventually.
-          return false;
-        }
-      }
-      return true;
-    });
+  const topEmoji = () => favourites.topEmoji(colCount() * 3).filter(usable);
 
   const items = createMemo(() => {
     const cols = colCount();
@@ -302,6 +303,13 @@ export function EmojiPicker(props: { channel?: Channel }) {
         onInput={(e) => setFilter(e.currentTarget.value)}
         class={searchBar}
       />
+      <Show when={onlyOwnEmoji()}>
+        <small style={{ padding: "0 12px 8px", opacity: 0.75 }}>
+          <Trans>
+            With Murphy Premium you can use emoji from your servers everywhere.
+          </Trans>
+        </small>
+      </Show>
       <Row gap={"none"} class={compositionContent()}>
         <div
           ref={serverScrollTargetElement}

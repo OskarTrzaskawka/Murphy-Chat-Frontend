@@ -192,7 +192,7 @@ export const ServerSidebar = (props: Props) => {
             image
             placement="secondary"
             style={{
-              background: `url('${props.server.bannerURL}')`,
+              background: `url('${props.server.animatedBannerURL}')`,
             }}
           >
             <ServerInfo

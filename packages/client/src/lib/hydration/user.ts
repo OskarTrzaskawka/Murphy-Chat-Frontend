@@ -2,6 +2,8 @@ import type {
   User as APIUser,
   BotInformation,
   RelationshipStatus,
+  UserAward,
+  UserLook,
   UserStatus,
 } from "@murphy/api";
 
@@ -28,6 +30,9 @@ export type HydratedUser = {
   pronouns?: string;
   status?: UserStatus;
   bot?: BotInformation;
+
+  awards: UserAward[];
+  look?: UserLook;
 };
 
 export const userHydration: Hydrate<APIUser, HydratedUser> = {
@@ -53,9 +58,13 @@ export const userHydration: Hydrate<APIUser, HydratedUser> = {
     pronouns: (user) => user.pronouns,
     status: (user) => user.status!,
     bot: (user) => user.bot!,
+
+    awards: (user) => user.awards ?? [],
+    look: (user) => user.look ?? undefined,
   },
   initialHydration: () => ({
     relationship: "None",
+    awards: [],
   }),
 };
 

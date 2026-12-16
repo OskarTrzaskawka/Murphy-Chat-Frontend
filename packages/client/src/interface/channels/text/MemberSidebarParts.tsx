@@ -120,8 +120,11 @@ export function Member(props: {
               : t`Offline`,
     );
 
+  const plate = () => (props.user ?? props.member?.user)?.look?.plate;
+
   return (
     <div
+      class={plate() ? `name-plate name-plate-${plate()}` : undefined}
       use:floating={floatingUserMenus(
         (props.user ?? props.member?.user)!,
         props.member,
@@ -144,6 +147,7 @@ export function Member(props: {
             <Avatar
               src={user().avatar}
               size={32}
+              look={(props.user ?? props.member?.user)?.look}
               holepunch="bottom-right"
               overlay={
                 <UserStatus.Graphic
@@ -157,7 +161,11 @@ export function Member(props: {
         <NameStatusStack>
           <OverflowingText>
             <Row align gap="xs">
-              <Username username={user().username} colour={user().colour!} />
+              <Username
+                username={user().username}
+                colour={user().colour!}
+                look={(props.user ?? props.member?.user)?.look}
+              />
               <Show when={timedOut() && moderationPerms()}>
                 <Tooltip
                   content={t`Timed out until ${props.member!.timeout!.toLocaleString()}`}

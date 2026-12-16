@@ -86,8 +86,58 @@ export function Premium() {
         text: t`Up to ${premium.servers} servers instead of ${free.servers}`,
       },
       {
+        icon: "gif_box",
+        text: t`A moving avatar and banner on your profile`,
+      },
+      {
+        icon: "palette",
+        text: t`Profile effects and frames, nameplates, avatar decorations, name styles and fonts`,
+      },
+      {
+        icon: "mood",
+        text: t`Emoji and stickers from your servers everywhere, also in private messages`,
+      },
+      ...(premium.video_resolution[1] > free.video_resolution[1]
+        ? [
+            {
+              icon: "screen_share",
+              text: t`Screen sharing in up to ${premium.video_resolution[1]}p and 60 FPS instead of ${free.video_resolution[1]}p`,
+            },
+          ]
+        : []),
+      {
+        icon: "smart_toy",
+        text: t`Up to ${premium.bots} bots of your own instead of ${free.bots}`,
+      },
+      {
         icon: "workspace_premium",
         text: t`A Premium badge on your profile`,
+      },
+    ];
+  };
+
+  /** What servers get while their owner has Premium */
+  const serverPerks = () => {
+    const limits = client().configuration?.features.limits;
+    if (!limits?.premium_server) return [];
+    const { premium_server: premium, global: free } = limits;
+
+    return [
+      {
+        icon: "gif_box",
+        text: t`A moving server icon and banner`,
+      },
+      {
+        icon: "sentiment_satisfied",
+        text: t`${premium.server_emoji} emoji and ${premium.server_stickers} stickers instead of ${free.server_emoji} and ${free.server_stickers}`,
+      },
+      {
+        icon: "tag",
+        text: t`${premium.server_channels} channels and ${premium.server_roles} roles instead of ${free.server_channels} and ${free.server_roles}`,
+      },
+      {
+        icon: "workspace_premium",
+        text: t`A Premium badge next to the server name`,
       },
     ];
   };
@@ -198,6 +248,29 @@ export function Premium() {
           </For>
         </Perks>
       </Section>
+
+      <Show when={serverPerks().length}>
+        <Section
+          title={<Trans>Servers you own</Trans>}
+          description={
+            <Trans>
+              They keep these as long as you are the owner and have Premium.
+            </Trans>
+          }
+          plain
+        >
+          <Perks>
+            <For each={serverPerks()}>
+              {(perk) => (
+                <li>
+                  <Symbol size={22}>{perk.icon}</Symbol>
+                  <span>{perk.text}</span>
+                </li>
+              )}
+            </For>
+          </Perks>
+        </Section>
+      </Show>
 
       <Switch>
         <Match when={query.isError}>

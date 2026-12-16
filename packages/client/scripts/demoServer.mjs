@@ -55,9 +55,34 @@ function addUser(name, display, relationship, extra = {}) {
 const me = addUser("kuba", "Kuba", "User", {
   // every badge, so they can all be checked on one profile
   badges: 1 | 2 | 4 | 16 | 32 | 128 | 256 | 512 | 1024,
+  awards: [
+    { id: "pioneer", level: 3 },
+    { id: "age", level: 4 },
+    { id: "messages", level: 5 },
+    { id: "voice", level: 2 },
+  ],
+  look: {
+    colours: ["#ff6b5e", "#7c5cff"],
+    frame: "blossom",
+    name: "shine",
+    font: "wide",
+    effect: "embers",
+    border: "vines",
+    plate: "night",
+  },
 });
-const ola = addUser("ola", "Ola", "Friend");
-const nina = addUser("nina", "Nina", "Friend");
+const ola = addUser("ola", "Ola", "Friend", {
+  look: {
+    plate: "aurora",
+    name: "neon",
+    font: "script",
+    frame: "wings",
+    colours: ["#36e0c8", "#2f8df0"],
+  },
+});
+const nina = addUser("nina", "Nina", "Friend", {
+  look: { plate: "sunset", name: "toon", font: "comic", frame: "crown" },
+});
 const zuza = addUser("zuza", "Zuza", "Friend", {
   status: { presence: "Focus", text: "Projektuje mapę" },
 });
@@ -312,6 +337,7 @@ const config = {
         message_replies: 5,
         message_reactions: 20,
         server_emoji: 100,
+        server_stickers: 15,
         server_roles: 200,
         server_channels: 200,
         body_limit_size: 20_000_000,
@@ -330,6 +356,12 @@ const config = {
           ...limits.file_upload_size_limits,
           attachments: 50_000_000,
         },
+      },
+      premium_server: {
+        server_emoji: 250,
+        server_stickers: 60,
+        server_roles: 250,
+        server_channels: 300,
       },
     },
     legal_links: { terms_of_service: "", privacy_policy: "", guidelines: "" },

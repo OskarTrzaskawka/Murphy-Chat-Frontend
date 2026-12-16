@@ -3,6 +3,8 @@ import type {
   UserLimits as APIUserLimits,
   DataEditUser,
   Presence,
+  UserAward,
+  UserLook,
 } from "@murphy/api";
 import { decodeTime } from "ulid";
 
@@ -15,6 +17,10 @@ import type { File } from "./File.js";
 import { UserProfile } from "./UserProfile.js";
 
 export type UserLimits = APIUserLimits;
+export type { UserAward, UserLook };
+
+/** UserBadges.ActiveSupporter, which everyone with Murphy Premium has */
+const PREMIUM_BADGE = 64;
 
 /**
  * User Class
@@ -108,6 +114,20 @@ export class User {
   }
 
   /**
+   * Badges earned by using the chat
+   */
+  get awards(): UserAward[] {
+    return this.#collection.getUnderlyingObject(this.id).awards ?? [];
+  }
+
+  /**
+   * Colours and effects, only there if they have Murphy Premium
+   */
+  get look(): UserLook | undefined {
+    return this.#collection.getUnderlyingObject(this.id).look;
+  }
+
+  /**
    * User Status
    */
   get status():
@@ -177,10 +197,17 @@ export class User {
   }
 
   /**
-   * URL to the user's animated avatar
+   * Whether the avatar and banner may move, which is part of Murphy Premium
+   */
+  get canAnimate(): boolean {
+    return Boolean(this.bot) || (this.badges & PREMIUM_BADGE) !== 0;
+  }
+
+  /**
+   * URL to the user's avatar, animated if they have Premium
    */
   get animatedAvatarURL(): string {
-    return this.avatar?.createFileURL(true) ?? this.defaultAvatarURL;
+    return this.avatar?.createFileURL(this.canAnimate) ?? this.defaultAvatarURL;
   }
 
   /**
@@ -342,6 +369,7 @@ export class User {
     return new UserProfile(
       this.#collection.client,
       await this.#collection.client.api.get(`/users/${this.id as ""}/profile`),
+      this.canAnimate,
     );
   }
 

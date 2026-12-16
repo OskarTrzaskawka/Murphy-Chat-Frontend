@@ -33,6 +33,7 @@ export type HydratedServer = {
   analytics: boolean;
   discoverable: boolean;
   nsfw: boolean;
+  premiumUntil?: Date;
   approximateMemberCount: number;
 };
 
@@ -43,6 +44,7 @@ export const serverHydration: Hydrate<APIServer, HydratedServer> = {
     channels: "channelIds",
     system_messages: "systemMessages",
     default_permissions: "defaultPermissions",
+    premium_until: "premiumUntil",
     approximate_member_count: "approximateMemberCount",
   },
   functions: {
@@ -67,6 +69,7 @@ export const serverHydration: Hydrate<APIServer, HydratedServer> = {
     analytics: (server) => server.analytics || false,
     discoverable: (server) => server.discoverable || false,
     nsfw: (server) => server.nsfw || false,
+    premiumUntil: (server) => new Date(server.premium_until as string),
     approximateMemberCount: (server) => server.approximate_member_count ?? 0,
   },
   initialHydration: () => ({

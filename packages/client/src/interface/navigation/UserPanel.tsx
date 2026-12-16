@@ -13,6 +13,7 @@ import {
   Avatar,
   IconButton,
   OverflowingText,
+  StyledName,
   Symbol,
   UserStatus,
 } from "@murphy/ui";
@@ -115,11 +116,14 @@ export function UserPanel() {
           <Avatar
             size={36}
             src={user()?.avatarURL}
+            look={user()?.look}
             holepunch="bottom-right"
             overlay={<UserStatus.Graphic status={user()?.presence} />}
           />
           <div>
-            <strong>{user()?.displayName}</strong>
+            <strong>
+              <StyledName look={user()?.look}>{user()?.displayName}</StyledName>
+            </strong>
             <span>
               <Show when={user()?.status?.text} fallback={presence()}>
                 {(text) => <TextWithEmoji content={text()} />}

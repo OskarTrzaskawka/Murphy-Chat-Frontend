@@ -98,7 +98,7 @@ export function ServerEntry(props: {
         >
           <Avatar
             size={42}
-            src={props.server.iconURL}
+            src={props.server.animatedIconURL}
             shape="circle"
             holepunch={
               mentions()

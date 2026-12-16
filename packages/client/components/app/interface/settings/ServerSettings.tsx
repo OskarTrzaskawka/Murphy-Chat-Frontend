@@ -63,6 +63,8 @@ const Config: SettingsConfiguration<Server> = {
         return <Overview server={server} />;
       case "emojis":
         return <EmojiList server={server} />;
+      case "stickers":
+        return <EmojiList server={server} sticker />;
       case "roles":
         return <ServerRoleOverview context={server} />;
       case "invites":
@@ -105,6 +107,11 @@ const Config: SettingsConfiguration<Server> = {
               id: "emojis",
               icon: <Symbol size={20}>mood</Symbol>,
               title: <Trans>Emojis</Trans>,
+            },
+            {
+              id: "stickers",
+              icon: <Symbol size={20}>sticky_note_2</Symbol>,
+              title: <Trans>Stickers</Trans>,
             },
           ],
         },

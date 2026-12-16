@@ -11,7 +11,10 @@ import { Avatar, Column, Row } from "@murphy/ui";
 
 import { Trans, useLingui } from "@lingui/solid/macro";
 import { useState } from "@murphy/state";
-import { CustomEmoji, Emoji } from "../emoji";
+import { CustomEmoji, Emoji, EmojiBase } from "../emoji";
+
+/** Emoji that the server has been asked about */
+const asked = new Set<string>();
 
 /**
  * Render a custom emoji
@@ -38,8 +41,29 @@ export function RenderCustomEmoji(props: { id: string }) {
       (emoji()!.parent as { type: "Server"; id: string }).id,
     )!;
 
+  // What it looks like depends on whether it is a sticker, which is only known
+  // for servers we are in
+  onMount(() => {
+    if (emoji() || asked.has(props.id)) return;
+    asked.add(props.id);
+    client()!
+      .emojis.fetch(props.id)
+      .catch(() => {});
+  });
+
   return (
     <Switch fallback={<span>{`:${emoji()?.name ?? props.id}:`}</span>}>
+      <Match when={exists() && emoji()?.sticker}>
+        <EmojiBase
+          loading="lazy"
+          draggable={false}
+          src={emoji()!.originalUrl}
+          alt={emoji()!.name}
+          title={emoji()!.name}
+          style={{ "--emoji-size": "160px" }}
+          onError={() => setExists(false)}
+        />
+      </Match>
       <Match when={exists()}>
         <div
           onClick={(e) => {

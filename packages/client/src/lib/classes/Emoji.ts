@@ -91,6 +91,20 @@ export class Emoji {
     }`;
   }
 
+  /**
+   * URL to the picture in its full size, which also moves
+   */
+  get originalUrl() {
+    return `${this.url}/original`;
+  }
+
+  /**
+   * Whether this is a sticker, which is shown large and sent on its own
+   */
+  get sticker(): boolean {
+    return this.#collection.getUnderlyingObject(this.id).sticker;
+  }
+
   async edit(data: DataEditEmoji): Promise<void> {
     this.#collection.updateUnderlyingObject(
       this.id,

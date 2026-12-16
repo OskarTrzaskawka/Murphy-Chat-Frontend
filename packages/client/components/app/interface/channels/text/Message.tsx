@@ -133,6 +133,10 @@ export function Message(props: Props) {
     ),
   );
 
+  /** Bots may write under another name, which has no look */
+  const look = () =>
+    props.message.masquerade ? undefined : props.message.author?.look;
+
   return (
     <MessageContext message={props.message} reactPicker={reactPicker}>
       <MessageContainer
@@ -149,6 +153,7 @@ export function Message(props: Props) {
                 props.message.username
               }
               colour={props.message.roleColour!}
+              look={look()}
             />
           </div>
         }
@@ -164,6 +169,8 @@ export function Message(props: Props) {
                   ? props.message.animatedAvatarURL
                   : props.message.avatarURL
               }
+              look={look()}
+              live={isHovering()}
             />
           </div>
         }
