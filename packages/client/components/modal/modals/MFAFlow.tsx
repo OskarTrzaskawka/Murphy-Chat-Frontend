@@ -3,6 +3,7 @@ import { BiRegularArchive, BiSolidKey, BiSolidKeyboard } from "solid-icons/bi";
 import {
   For,
   Match,
+  Show,
   Switch,
   createEffect,
   createSignal,
@@ -10,9 +11,11 @@ import {
 } from "solid-js";
 
 import { Trans, useLingui } from "@lingui/solid/macro";
+import { useClient } from "@murphy/client";
 import type { API } from "@murphy/lib";
 
 import {
+  Button,
   CategoryButton,
   CircularProgress,
   Column,
@@ -33,6 +36,25 @@ export function MFAFlowModal(
 ) {
   const { t } = useLingui();
   const { showError } = useModals();
+
+  const client = useClient();
+
+  // Whether the link to set a password has been sent
+  const [linkSent, setLinkSent] = createSignal(false);
+
+  /**
+   * Accounts made through Discord have no password until one is set by email
+   */
+  async function sendPasswordLink() {
+    setLinkSent(true);
+    try {
+      const { account } = client();
+      await account.resetPassword(await account.fetchEmail());
+    } catch (error) {
+      setLinkSent(false);
+      showError(error);
+    }
+  }
 
   // Keep track of available methods
   const [methods, setMethods] = createSignal<API.MFAMethod[] | undefined>(
@@ -208,6 +230,33 @@ export function MFAFlowModal(
                     type="password"
                     label={t`Password`}
                   />
+                  <Show when={props.state === "known"}>
+                    <Text>
+                      <Show
+                        when={linkSent()}
+                        fallback={
+                          <Trans>
+                            You log in with Discord and have no password yet?
+                            Set one first.
+                          </Trans>
+                        }
+                      >
+                        <Trans>
+                          Check your email. Open the link, set a password and
+                          come back here.
+                        </Trans>
+                      </Show>
+                    </Text>
+                    <Button
+                      variant="text"
+                      size="sm"
+                      type="button"
+                      isDisabled={linkSent()}
+                      onPress={sendPasswordLink}
+                    >
+                      <Trans>Email me a link</Trans>
+                    </Button>
+                  </Show>
                 </Match>
                 <Match when={selectedMethod() === "Totp"}>
                   <Form2.TextField

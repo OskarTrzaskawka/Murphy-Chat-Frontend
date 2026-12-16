@@ -21,7 +21,7 @@ export function MultiFactorAuth() {
   async function showRecoveryCodes() {
     const ticket = await mfaFlow(mfa.data!);
 
-    ticket!.fetchRecoveryCodes().then((codes) =>
+    ticket?.fetchRecoveryCodes().then((codes) =>
       openModal({
         type: "mfa_recovery",
         mfa: mfa.data!,
@@ -36,7 +36,7 @@ export function MultiFactorAuth() {
   async function generateRecoveryCodes() {
     const ticket = await mfaFlow(mfa.data!);
 
-    ticket!.generateRecoveryCodes().then((codes) =>
+    ticket?.generateRecoveryCodes().then((codes) =>
       openModal({
         type: "mfa_recovery",
         mfa: mfa.data!,
@@ -80,7 +80,7 @@ export function MultiFactorAuth() {
    * Disable authenticator app
    */
   function disableAuthenticatorApp() {
-    mfaFlow(mfa.data!).then((ticket) => ticket!.disableAuthenticator());
+    mfaFlow(mfa.data!).then((ticket) => ticket?.disableAuthenticator());
   }
 
   return (
