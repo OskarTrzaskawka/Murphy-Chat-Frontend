@@ -1,0 +1,22 @@
+{
+  "name": "murphy-chat",
+  "version": "1.0.0",
+  "description": "Murphy Chat web client",
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "eslint-plugin-prettier": "^5.5.7",
+    "eslint-plugin-solid": "^0.20.1",
+    "prettier": "^3.10.3",
+    "prettier-plugin-organize-imports": "^4.3.0",
+    "typescript-eslint": "^8.76.0"
+  },
+  "keywords": [],
+  "engines": {
+    "node": ">=16",
+    "pnpm": ">=6"
+  },
+  "private": true,
+  "packageManager": "pnpm@11.3.0+sha512.2c403d6594527287672b1f7056343a1f7c3634036a67ffabfcc2b3d7595d843768f8787148d1b57cf7956c90606bbd192857c363af19e96d2d0ec9ec5741d215"
+}

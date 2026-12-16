@@ -1,0 +1,111 @@
+import { JSXElement, Match, Switch } from "solid-js";
+
+import { Trans } from "@lingui/solid/macro";
+import { styled } from "styled-system/jsx";
+
+import { useState } from "@murphy/state";
+import { LAYOUT_SECTIONS } from "@murphy/state/stores/Layout";
+import { Button, Checkbox, Symbol, Text } from "@murphy/ui";
+
+/**
+ * Age gate filter for any content
+ */
+export function AgeGate(props: {
+  enabled: boolean;
+  contentId: string;
+  contentName: string;
+  contentType: "channel";
+  children: JSXElement;
+}) {
+  const state = useState();
+
+  const confirmed = () =>
+    state.layout.getSectionState(LAYOUT_SECTIONS.MATURE, false);
+  const allowed = () =>
+    state.layout.getSectionState(props.contentId + "-nsfw", false);
+
+  return (
+    <Switch fallback={props.children}>
+      <Match when={props.enabled && (!confirmed() || !allowed())}>
+        <Base>
+          <Symbol size={128}>warning</Symbol>
+          <Text class="headline" size="large">
+            {props.contentName}
+          </Text>
+
+          <Text class="body" size="large">
+            <Trans>This channel is marked as mature.</Trans>
+          </Text>
+
+          <Confirmation>
+            <Checkbox
+              checked={state.layout.getSectionState(
+                LAYOUT_SECTIONS.MATURE,
+                false,
+              )}
+              onChange={() =>
+                state.layout.toggleSectionState(LAYOUT_SECTIONS.MATURE, false)
+              }
+            />
+            <Text class="body" size="large">
+              <Trans>I confirm that I am at least 18 years old.</Trans>
+            </Text>
+          </Confirmation>
+
+          <Actions>
+            <Button variant="text" onPress={() => history.back()}>
+              <Trans>Back</Trans>
+            </Button>
+            <Button
+              variant="filled"
+              onPress={() =>
+                confirmed() &&
+                state.layout.setSectionState(props.contentId + "-nsfw", true)
+              }
+            >
+              <Trans>Enter Channel</Trans>
+            </Button>
+          </Actions>
+        </Base>
+      </Match>
+    </Switch>
+  );
+}
+
+const Base = styled("div", {
+  base: {
+    height: "100%",
+
+    display: "flex",
+    flexDirection: "column",
+    alignItems: "center",
+    justifyContent: "center",
+    padding: "var(--gap-lg)",
+    userSelect: "none",
+    overflowY: "auto",
+    color: "var(--md-sys-color-on-surface)",
+
+    "& svg": {
+      // TODO
+      fill: "orange",
+    },
+
+    gap: "var(--gap-md)",
+  },
+});
+
+const Confirmation = styled("label", {
+  base: {
+    display: "flex",
+    gap: "var(--gap-sm)",
+    alignItems: "center",
+  },
+});
+
+const Actions = styled("div", {
+  base: {
+    display: "flex",
+    marginTop: "var(--gap-lg)",
+    gap: "var(--gap-lg)",
+  },
+});

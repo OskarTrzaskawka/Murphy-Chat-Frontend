@@ -1,0 +1,352 @@
+import {
+  createMemo,
+  createSignal,
+  For,
+  Match,
+  onCleanup,
+  onMount,
+  Show,
+  Switch,
+} from "solid-js";
+
+import { Trans, useLingui } from "@lingui/solid/macro";
+import { useQuery, useQueryClient } from "@tanstack/solid-query";
+import { styled } from "styled-system/jsx";
+
+import { useClient } from "@murphy/client";
+import { BRAND } from "@murphy/common/lib/brand";
+import { type PremiumPlan, PremiumApi } from "@murphy/common/lib/premium";
+import { useTime } from "@murphy/i18n";
+import { Button, CategoryButton, Symbol, useSnackbar } from "@murphy/ui";
+
+import contours from "../../../../../public/assets/brand/contours.svg";
+
+import { Section } from "../_layout/Section";
+
+/**
+ * Entitlement that stands for Murphy Premium. The backend accepts it from the
+ * services listed under `api.entitlements.issuers`.
+ */
+const PREMIUM_KEY = "01M4RAYY7V89HXNNNNJNN7003CE";
+const QUERY_KEY = ["murphy-premium"];
+
+/**
+ * Murphy Premium: current status, the Discord connection and plans
+ */
+export function Premium() {
+  const { t, i18n } = useLingui();
+  const client = useClient();
+  const queryClient = useQueryClient();
+  const snackbar = useSnackbar();
+  const dayjs = useTime();
+  const api = createMemo(() => new PremiumApi(client()));
+  const [busy, setBusy] = createSignal(false);
+  const [waiting, setWaiting] = createSignal(false);
+
+  const query = useQuery(() => ({
+    queryKey: QUERY_KEY,
+    queryFn: () => api().status(),
+    retry: false,
+  }));
+
+  // Discord opens in its own window, so look again when people come back
+  onMount(() => {
+    const onFocus = () => {
+      if (!waiting()) return;
+      setWaiting(false);
+      void query.refetch();
+    };
+    window.addEventListener("focus", onFocus);
+    onCleanup(() => window.removeEventListener("focus", onFocus));
+  });
+
+  const active = () =>
+    client()
+      .entitlements()
+      .find(
+        (entitlement) =>
+          entitlement.key === PREMIUM_KEY &&
+          +new Date(entitlement.expires_at) > Date.now(),
+      );
+
+  const planName = () =>
+    query.data?.plans?.find((plan) => plan.id === query.data?.plan)?.label;
+
+  async function run(action: () => Promise<void>) {
+    setBusy(true);
+    try {
+      await action();
+    } catch (error) {
+      console.error(error);
+      snackbar.show({
+        message: t`Premium can't be reached right now. Try again in a moment.`,
+        closeable: true,
+      });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function connect() {
+    // opened right away, as browsers block windows that open later
+    const popup = window.open("", "murphy-premium", "width=520,height=760");
+    void run(async () => {
+      try {
+        const { url } = await api().connect();
+        if (popup) popup.location.href = url;
+        else location.href = url;
+        setWaiting(true);
+      } catch (error) {
+        popup?.close();
+        throw error;
+      }
+    });
+  }
+
+  const price = (plan: PremiumPlan) =>
+    new Intl.NumberFormat(i18n().locale, {
+      style: "currency",
+      currency: plan.currency,
+    }).format(plan.priceCents / 100);
+
+  return (
+    <div>
+      <Hero style={{ "background-image": `url("${contours}")` }}>
+        <Symbol size={40} fill>
+          workspace_premium
+        </Symbol>
+        <Show
+          when={active()}
+          fallback={
+            <>
+              <h2>
+                <Trans>One Premium for everything Murphy</Trans>
+              </h2>
+              <p>
+                <Trans>
+                  Already have Premium for the Murphy bot? Connect Discord and
+                  it counts here too, at no extra cost.
+                </Trans>
+              </p>
+            </>
+          }
+        >
+          {(premium) => (
+            <>
+              <h2>
+                <Trans>You have Murphy Premium</Trans>
+              </h2>
+              <p>
+                <Show
+                  when={query.data?.linked && !query.data.expiresAt}
+                  fallback={
+                    <Trans>
+                      Active until{" "}
+                      {dayjs(
+                        query.data?.expiresAt ??
+                          +new Date(premium().expires_at),
+                      ).format("LL")}
+                    </Trans>
+                  }
+                >
+                  <Trans>Active without an end date</Trans>
+                </Show>
+              </p>
+            </>
+          )}
+        </Show>
+        <Show when={query.data && !query.data.linked}>
+          <Button isDisabled={busy()} onPress={connect}>
+            <Symbol size={20}>link</Symbol>
+            <Trans>Connect Discord</Trans>
+          </Button>
+        </Show>
+      </Hero>
+
+      <Switch>
+        <Match when={query.isError}>
+          <Section>
+            <CategoryButton
+              icon={<Symbol>cloud_off</Symbol>}
+              description={<Trans>Your Premium itself isn't affected.</Trans>}
+              action={
+                <Button
+                  size="sm"
+                  variant="tonal"
+                  onPress={() => void query.refetch()}
+                >
+                  <Trans>Try again</Trans>
+                </Button>
+              }
+            >
+              <Trans>Can't check the Discord connection</Trans>
+            </CategoryButton>
+          </Section>
+        </Match>
+        <Match when={query.data?.linked}>
+          {(linked) => (
+            <Section title={<Trans>Connection</Trans>}>
+              <CategoryButton
+                icon={<Symbol>link</Symbol>}
+                description={
+                  <Show
+                    when={planName()}
+                    fallback={<Trans>No active plan on this account</Trans>}
+                  >
+                    <Trans>Plan: {planName()}</Trans>
+                  </Show>
+                }
+                action={
+                  <Button
+                    size="sm"
+                    variant="tonal"
+                    isDisabled={busy()}
+                    onPress={() =>
+                      void run(async () => {
+                        const status = await api().sync();
+                        queryClient.setQueryData(QUERY_KEY, {
+                          ...query.data,
+                          ...status,
+                        });
+                      })
+                    }
+                  >
+                    <Trans>Refresh</Trans>
+                  </Button>
+                }
+              >
+                <Trans>Discord: {linked().name}</Trans>
+              </CategoryButton>
+              <CategoryButton
+                icon={<Symbol>link_off</Symbol>}
+                description={
+                  <Trans>Premium from this account stops working here.</Trans>
+                }
+                disabled={busy()}
+                action="chevron"
+                onClick={() =>
+                  void run(async () => {
+                    const status = await api().disconnect();
+                    queryClient.setQueryData(QUERY_KEY, {
+                      ...query.data,
+                      ...status,
+                    });
+                  })
+                }
+              >
+                <Trans>Disconnect Discord</Trans>
+              </CategoryButton>
+            </Section>
+          )}
+        </Match>
+      </Switch>
+
+      <Show when={query.data?.plans?.length}>
+        <Section
+          title={<Trans>Plans</Trans>}
+          description={
+            <Trans>
+              You buy plans on the Murphy website. What each one includes for
+              the bot is described there.
+            </Trans>
+          }
+          plain
+        >
+          <Plans>
+            <For each={query.data!.plans}>
+              {(plan) => (
+                <Plan data-current={plan.id === query.data?.plan || undefined}>
+                  <span>{plan.label}</span>
+                  <strong>{price(plan)}</strong>
+                  <small>
+                    <Show
+                      when={plan.id === query.data?.plan}
+                      fallback={<Trans>per month</Trans>}
+                    >
+                      <Trans>Your plan</Trans>
+                    </Show>
+                  </small>
+                </Plan>
+              )}
+            </For>
+          </Plans>
+        </Section>
+      </Show>
+
+      <Show when={BRAND.premiumUrl}>
+        <Section>
+          <CategoryButton
+            action="external"
+            icon={<Symbol>storefront</Symbol>}
+            onClick={() =>
+              window.open(BRAND.premiumUrl, "_blank", "noopener,noreferrer")
+            }
+            description={<Trans>Opens the Murphy website</Trans>}
+          >
+            <Trans>Compare or change plans</Trans>
+          </CategoryButton>
+        </Section>
+      </Show>
+    </div>
+  );
+}
+
+const Hero = styled("div", {
+  base: {
+    marginBlockEnd: "22px",
+    padding: "clamp(20px, 4vw, 34px)",
+    color: "#fff1e8",
+    backgroundColor: "#0b0709",
+    backgroundSize: "cover",
+    backgroundPosition: "70% 40%",
+    border: "1px solid var(--md-sys-color-outline-variant)",
+    borderRadius: "var(--borderRadius-xl)",
+
+    "& > span:first-child": { color: "#ffd34d" },
+    "& h2": {
+      margin: "10px 0 0",
+      fontSize: "clamp(1.5rem, 3vw, 2rem)",
+      fontWeight: 800,
+      letterSpacing: "-0.025em",
+      lineHeight: 1.1,
+      textWrap: "balance",
+    },
+    "& p": { margin: "8px 0 0", maxWidth: "48ch", color: "#ffd0c2" },
+    "& button": { gap: "8px", marginTop: "18px" },
+  },
+});
+
+const Plans = styled("div", {
+  base: {
+    display: "grid",
+    gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))",
+    gap: "10px",
+  },
+});
+
+const Plan = styled("div", {
+  base: {
+    display: "flex",
+    flexDirection: "column",
+    padding: "16px",
+    border: "1px solid var(--md-sys-color-outline-variant)",
+    borderRadius: "var(--borderRadius-li)",
+    background: "var(--md-sys-color-surface-container)",
+
+    "& span": { fontWeight: 700 },
+    "& strong": {
+      fontSize: "1.7rem",
+      fontWeight: 800,
+      letterSpacing: "-0.02em",
+    },
+    "& small": {
+      fontSize: "0.85rem",
+      color: "var(--md-sys-color-on-surface-variant)",
+    },
+
+    "&[data-current]": {
+      borderColor: "var(--md-sys-color-primary)",
+      background: "var(--md-sys-color-primary-container)",
+    },
+  },
+});

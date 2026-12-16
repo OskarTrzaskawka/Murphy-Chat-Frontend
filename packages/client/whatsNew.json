@@ -1,0 +1,16 @@
+[
+  {
+    "version": "1.0.0",
+    "date": "2026-12-16",
+    "title": "Hello, Murphy Chat",
+    "changes": [
+      "A new look for the whole app: login, home, friends, profiles and settings.",
+      "Sign up on one page: your name is checked while you type, and a code from your email finishes it.",
+      "Your panel sits in the bottom left corner, with your status, microphone and settings.",
+      "New sounds, so you know who joined without looking. Names can also be read out loud.",
+      "Polish and every variant of English.",
+      "Connect Discord to use your Murphy Premium here too.",
+      "The app starts much faster: it downloads about 15 times less than before."
+    ]
+  }
+]

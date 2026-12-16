@@ -1,0 +1,123 @@
+import { Trans } from "@lingui/solid/macro";
+import { For, Show } from "solid-js";
+
+import { ServerMember, User } from "@murphy/lib";
+import { useQuery } from "@tanstack/solid-query";
+import { styled } from "styled-system/jsx";
+
+import { useClient } from "@murphy/client";
+import { useModals } from "@murphy/modal";
+
+import { Avatar, Ripple } from "../../design";
+
+import { ProfileCard } from "./ProfileCard";
+
+export function ProfileMutuals(props: { user: User; member?: ServerMember }) {
+  const client = useClient();
+  const { openModal } = useModals();
+
+  const query = useQuery(() => ({
+    queryKey: ["mutual", props.user.id],
+    queryFn: async () => {
+      if (props.user.self || props.user.bot) {
+        return {
+          users: [],
+          groups: [],
+        };
+      }
+
+      const clnt = client();
+      const { users, servers } = await props.user.fetchMutual();
+
+      return {
+        users: users
+          .map((userId) => clnt.users.get(userId)!)
+          .filter((user) => user),
+        groups: [
+          ...servers
+            .map((serverId) => clnt.servers.get(serverId)!)
+            .filter((server) => server),
+          ...clnt.channels.filter(
+            (channel) =>
+              channel.type === "Group" &&
+              channel.recipientIds.has(props.user.id),
+          ),
+        ],
+      };
+    },
+  }));
+
+  /**
+   * Open friends modal
+   */
+  function openFriends() {
+    openModal({
+      type: "user_profile_mutual_friends",
+      users: query.data!.users,
+      server: props.member?.server,
+    });
+  }
+
+  /**
+   * Open groups modal
+   */
+  function openGroups() {
+    openModal({
+      type: "user_profile_mutual_groups",
+      groups: query.data!.groups,
+    });
+  }
+
+  return (
+    <>
+      <Show when={query.data?.users.length}>
+        <ProfileCard isLink onClick={openFriends}>
+          <Ripple />
+
+          <h3>
+            <Trans>Friends in common</Trans>
+          </h3>
+          <Grid>
+            <For each={query.data?.users}>
+              {(user) => (
+                <Avatar
+                  src={user?.animatedAvatarURL}
+                  fallback={user?.displayName}
+                  size={28}
+                />
+              )}
+            </For>
+          </Grid>
+        </ProfileCard>
+      </Show>
+      <Show when={query.data?.groups.length}>
+        <ProfileCard isLink onClick={openGroups}>
+          <Ripple />
+
+          <h3>
+            <Trans>Servers and groups in common</Trans>
+          </h3>
+          <Grid>
+            <For each={query.data?.groups}>
+              {(group) => (
+                <Avatar
+                  src={group.animatedIconURL}
+                  fallback={group.name}
+                  size={28}
+                />
+              )}
+            </For>
+          </Grid>
+        </ProfileCard>
+      </Show>
+    </>
+  );
+}
+
+const Grid = styled("div", {
+  base: {
+    gap: "var(--gap-md)",
+    display: "flex",
+    flexWrap: "wrap",
+  },
+});

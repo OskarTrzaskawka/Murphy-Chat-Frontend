@@ -1,0 +1,31 @@
+packages:
+  - packages/api
+  - packages/client
+  - packages/solid-livekit-components
+allowBuilds:
+  "@parcel/watcher": false
+  "@swc/core": true
+  core-js: false
+  esbuild: true
+nodeLinker: isolated
+
+# Override prettier because some of the submodules have ancient prettiers required
+# Having multiple prettiers makes the vscode extension unpredictable
+# Override solid-js because somewhere from 1.9.6 -> 1.9.14 breaks reactivity
+# across dependencies.
+overrides:
+  "prettier": "^3.10.3"
+  "solid-js": "1.9.21"
+  "workbox-build": "^7.4.1"
+  # one copy of each, without known vulnerabilities
+  "katex": "^0.19.1"
+  "esbuild": "^0.28.2"
+  # solid-dnd-directive pins an old version
+  # newer versions support scrolling ancestors in DOM
+  # future todo: drop or fork solid-dnd-directive
+  "svelte-dnd-action": "^0.9.79"
+
+patchedDependencies:
+  livekit-client: patches/livekit-client.patch
+
+strictPeerDependencies: false

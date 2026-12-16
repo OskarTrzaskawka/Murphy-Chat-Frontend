@@ -1,0 +1,9 @@
+node_modules
+dist
+styled-system
+/packages/client/public/assets
+.env*
+!.env.example
+*.log
+test-results
+playwright-report
