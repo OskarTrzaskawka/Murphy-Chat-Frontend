@@ -48,16 +48,16 @@ export class API {
                 };
             }
         }
-        else if (this.authentication.murphy) {
-            switch (typeof this.authentication.murphy) {
+        else if (this.authentication.session) {
+            switch (typeof this.authentication.session) {
                 case "string": {
                     return {
-                        "X-Bot-Token": this.authentication.murphy,
+                        "X-Bot-Token": this.authentication.session,
                     };
                 }
                 case "object": {
                     return {
-                        "X-Session-Token": this.authentication.murphy.token,
+                        "X-Session-Token": this.authentication.session.token,
                     };
                 }
             }

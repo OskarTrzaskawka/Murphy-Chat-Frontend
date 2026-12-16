@@ -179,6 +179,14 @@ describe("view server as role", () => {
     await client.api.put("/channels/general/ack/message");
     expect(fetch).toHaveBeenCalledOnce();
 
+    // Every request carries the session, otherwise nobody stays logged in
+    expect(fetch).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({
+        headers: expect.objectContaining({ "X-Session-Token": "token" }),
+      }),
+    );
+
     // Stopping the preview restores write permissions
     client.setViewAs();
     await client.api.post("/channels/general/messages", { content: "hi" });
