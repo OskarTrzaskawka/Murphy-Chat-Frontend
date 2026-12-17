@@ -12,9 +12,9 @@ import type { UserCollection } from "../collections/UserCollection.js";
 import { hydrate } from "../hydration/index.js";
 import { U32_MAX, UserPermission } from "../permissions/definitions.js";
 
+import type { UserTag } from "../serverTag.js";
 import type { Channel } from "./Channel.js";
 import type { File } from "./File.js";
-import type { UserTag } from "../serverTag.js";
 import { UserProfile } from "./UserProfile.js";
 
 export type UserLimits = APIUserLimits;

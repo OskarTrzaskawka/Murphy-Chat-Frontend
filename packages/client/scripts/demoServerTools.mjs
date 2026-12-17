@@ -11,8 +11,7 @@ export function serverToolRoutes({ me, users, servers, ago, emit }) {
     tag: { text: "GRY", icon: "gamepad", colour: "#8f7bff", open: true },
   });
   const ownTag = () => ({ ...games.tag, server: games._id });
-  for (const name of ["ola", "nina"])
-    users.get(id(name)).tag = ownTag();
+  for (const name of ["ola", "nina"]) users.get(id(name)).tag = ownTag();
   // somebody from a server that this account is not in
   users.get(id("zuza")).tag = {
     text: "FOTO",
@@ -23,15 +22,63 @@ export function serverToolRoutes({ me, users, servers, ago, emit }) {
   };
 
   const log = [
-    ["ola", { type: "MessageEdit", author: id("ola"), channel, message: ago(1), before: "Gramy o 20?", after: "Gramy o 21, pasuje wszystkim?" }],
-    [me.username, { type: "MessageDelete", author: id("tomek"), channel, content: "Darmowe skiny, klikajcie!!!", files: 1 }, "Reklama"],
-    [me.username, { type: "MessageBulkDelete", channel, count: 2, messages: [
-      { author: id("tomek"), content: "Pierwsza wiadomość", files: 0 },
-      { author: id("nina"), content: "Druga wiadomość", files: 0 },
-    ] }],
-    ["nina", { type: "MessageDelete", author: id("nina"), channel, content: "Pomyłka, nie ten kanał", files: 0 }],
-    [me.username, { type: "BanCreate", user: id("spamer") }, "Spam na każdym kanale"],
-    [me.username, { type: "ServerEdit", before: { name: "Gry" }, after: { name: "Wieczór gier" } }],
+    [
+      "ola",
+      {
+        type: "MessageEdit",
+        author: id("ola"),
+        channel,
+        message: ago(1),
+        before: "Gramy o 20?",
+        after: "Gramy o 21, pasuje wszystkim?",
+      },
+    ],
+    [
+      me.username,
+      {
+        type: "MessageDelete",
+        author: id("tomek"),
+        channel,
+        content: "Darmowe skiny, klikajcie!!!",
+        files: 1,
+      },
+      "Reklama",
+    ],
+    [
+      me.username,
+      {
+        type: "MessageBulkDelete",
+        channel,
+        count: 2,
+        messages: [
+          { author: id("tomek"), content: "Pierwsza wiadomość", files: 0 },
+          { author: id("nina"), content: "Druga wiadomość", files: 0 },
+        ],
+      },
+    ],
+    [
+      "nina",
+      {
+        type: "MessageDelete",
+        author: id("nina"),
+        channel,
+        content: "Pomyłka, nie ten kanał",
+        files: 0,
+      },
+    ],
+    [
+      me.username,
+      { type: "BanCreate", user: id("spamer") },
+      "Spam na każdym kanale",
+    ],
+    [
+      me.username,
+      {
+        type: "ServerEdit",
+        before: { name: "Gry" },
+        after: { name: "Wieczór gier" },
+      },
+    ],
     [me.username, { type: "ChannelCreate", channel, name: "pomysły" }],
   ].map(([name, action, reason], i) => ({
     _id: ago((i + 1) * 2_700_000),

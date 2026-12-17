@@ -4,12 +4,12 @@ import { useLingui } from "@lingui/solid/macro";
 
 import { useNavigate } from "@solidjs/router";
 
-import { useClient } from "@murphy/client";
-import { useInstance } from "@murphy/instance";
 import {
   MAX_SELECTED,
   newestMessages,
 } from "@murphy/app/interface/channels/text/selection";
+import { useClient } from "@murphy/client";
+import { useInstance } from "@murphy/instance";
 import type { Channel, ServerMember } from "@murphy/lib";
 import { useModals } from "@murphy/modal";
 import type { SlashCommand } from "@murphy/ui/components/utils/autoComplete";

@@ -1,8 +1,8 @@
 import type { User as APIUser, InviteResponse } from "@murphy/api";
 
 import type { Client } from "./Client";
-import type { Server } from "./classes/Server";
 import { PublicChannelInvite } from "./classes/PublicInvite";
+import type { Server } from "./classes/Server";
 
 /** Pictures that a tag can have, `TagIcon` draws them */
 export const TAG_ICONS = [

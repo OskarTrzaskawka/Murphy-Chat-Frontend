@@ -3,8 +3,8 @@ import { batch } from "solid-js";
 import type { Client } from "../Client.js";
 import { ServerRole } from "../classes/ServerRole.js";
 import { hydrate } from "../hydration/index.js";
-import { handleEvent } from "./v1";
 import { refreshWornTags } from "../serverTag.js";
+import { handleEvent } from "./v1";
 import { type ServerMessage } from "./v1Types";
 
 /**

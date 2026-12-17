@@ -7,10 +7,10 @@ import { styled } from "styled-system/jsx";
 import { useClient } from "@murphy/client";
 import type { Server } from "@murphy/lib";
 import {
-  AUDIT_PAGE,
   type AuditAction,
   type AuditEntry,
   type AuditGroup,
+  AUDIT_PAGE,
   fetchAuditLog,
 } from "@murphy/lib/auditLog";
 import { Avatar, Button, CircularProgress, Symbol } from "@murphy/ui";
@@ -184,7 +184,8 @@ function Details(props: { action: AuditAction }) {
         after: value(after?.[key]),
       }))
       .filter(
-        (change) => change.before !== change.after || change.after === undefined,
+        (change) =>
+          change.before !== change.after || change.after === undefined,
       );
   };
 

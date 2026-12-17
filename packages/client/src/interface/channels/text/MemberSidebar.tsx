@@ -181,6 +181,8 @@ export function ServerMemberSidebar(props: Props) {
           items={elements()}
           scrollTarget={props.scrollTargetElement}
           itemSize={{ height: 48 }}
+          // decorations of avatars need room below the name of a role
+          extraHeight={(element) => (element.t === 0 ? 18 : 0)}
         >
           {(item) => (
             <div

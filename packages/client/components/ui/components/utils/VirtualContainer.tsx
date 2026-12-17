@@ -32,6 +32,11 @@ interface Props<T> {
   itemSize: Size | ((width: number) => Size);
 
   /**
+   * How much higher than the others an item is, only for lists with one column
+   */
+  extraHeight?: (item: T) => number;
+
+  /**
    * Number of columns based on the width of the list
    */
   crossAxisCount?: (width: number) => number;
@@ -100,12 +105,37 @@ export function VirtualContainer<T>(props: Props<T>) {
 
   const rows = () => Math.ceil(props.items.length / columns());
 
+  /** Where each row starts, and as the last one where the list ends */
+  const offsets = createMemo(() => {
+    const { height } = size();
+    const extra = columns() === 1 ? props.extraHeight : undefined;
+    let top = 0;
+    const tops = [0];
+    for (let row = 0; row < rows(); row++)
+      tops.push((top += height + (extra?.(props.items[row]) ?? 0)));
+    return tops;
+  });
+  const rowHeight = (row: number) =>
+    (offsets()[row + 1] ?? 0) - (offsets()[row] ?? 0);
+
+  /** Row at this distance from the top */
+  function rowAt(y: number) {
+    const tops = offsets();
+    let low = 0;
+    let high = tops.length - 1;
+    while (low < high) {
+      const middle = (low + high + 1) >> 1;
+      if (tops[middle] <= y) low = middle;
+      else high = middle - 1;
+    }
+    return low;
+  }
+
   const positions = createMemo(() => {
     const [top, bottom] = view();
     if (!width()) return [];
-    const { height } = size();
-    const first = Math.max(0, Math.floor((top - OVERSCAN) / height));
-    const last = Math.min(rows(), Math.ceil((bottom + OVERSCAN) / height));
+    const first = rowAt(top - OVERSCAN);
+    const last = Math.min(rows(), rowAt(bottom + OVERSCAN) + 1);
     const start = first * columns();
     const end = Math.min(props.items.length, last * columns());
     return Array.from(
@@ -136,11 +166,12 @@ export function VirtualContainer<T>(props: Props<T>) {
     );
     setFocused(next);
 
-    const top = Math.floor(next / columns()) * size().height;
+    const row = Math.floor(next / columns());
+    const top = offsets()[row];
+    const end = top + rowHeight(row);
     const [from, to] = view();
     if (top < from) scroller.scrollBy({ top: top - from });
-    else if (top + size().height > to)
-      scroller.scrollBy({ top: top + size().height - to });
+    else if (end > to) scroller.scrollBy({ top: end - to });
 
     measure();
     const element = container.children[positions().indexOf(next)];
@@ -166,7 +197,7 @@ export function VirtualContainer<T>(props: Props<T>) {
         position: "relative",
         "flex-shrink": 0,
         width: "100%",
-        height: `${rows() * size().height}px`,
+        height: `${offsets()[rows()]}px`,
       }}
     >
       <For each={positions()}>
@@ -184,7 +215,7 @@ export function VirtualContainer<T>(props: Props<T>) {
               return index === tabStop() ? 0 : -1;
             },
             get style() {
-              const { width, height } = size();
+              const { width } = size();
               const column = index % columns();
               const row = Math.floor(index / columns());
               return {
@@ -194,9 +225,9 @@ export function VirtualContainer<T>(props: Props<T>) {
                 "box-sizing": "border-box",
                 // not "strict", decorations of avatars reach over the edge
                 contain: "size layout style",
-                height: `${height}px`,
+                height: `${rowHeight(row)}px`,
                 width: width ? `${width}px` : "100%",
-                transform: `translate(${column * (width ?? 0)}px, ${row * height}px)`,
+                transform: `translate(${column * (width ?? 0)}px, ${offsets()[row] ?? 0}px)`,
               } as JSX.CSSProperties;
             },
           });

@@ -23,12 +23,12 @@ import { ListView } from "@murphy/ui/components/utils/ListView";
 
 import { CompositionInfo } from "./CompositionInfo";
 import { Message } from "./Message";
-import { Selectable, SelectionBar } from "./Selectable";
-import { isSelecting } from "./selection";
 import { useMessageEntries } from "./messageEntries";
 import { useMessageEvents } from "./messageEvents";
 import { useMessageLoader } from "./messageLoader";
 import { useMessageWindow } from "./messageWindow";
+import { Selectable, SelectionBar } from "./Selectable";
+import { isSelecting } from "./selection";
 
 export interface Props {
   /**

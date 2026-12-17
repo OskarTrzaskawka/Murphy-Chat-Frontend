@@ -7,10 +7,10 @@ import { styled } from "styled-system/jsx";
 import { useClient, useUser } from "@murphy/client";
 import type { Server } from "@murphy/lib";
 import {
+  type ServerTag,
   checkTag,
   isTagText,
   removeServerTag,
-  type ServerTag,
   setServerTag,
   TAG_ICONS,
   wearTag,
@@ -20,11 +20,11 @@ import {
   Avatar,
   Button,
   CategoryButton,
-  Toggle,
   StyledName,
   Symbol,
   TagChip,
   TagIcon,
+  Toggle,
   useSnackbar,
 } from "@murphy/ui";
 

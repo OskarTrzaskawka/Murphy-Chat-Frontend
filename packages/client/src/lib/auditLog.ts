@@ -1,4 +1,4 @@
-import type { User as APIUser, Member as APIMember } from "@murphy/api";
+import type { Member as APIMember, User as APIUser } from "@murphy/api";
 
 import type { Client } from "./Client";
 import type { Server } from "./classes/Server";

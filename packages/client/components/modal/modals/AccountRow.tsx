@@ -7,22 +7,21 @@ import type { Session } from "@murphy/state/stores/Auth";
 import { Avatar } from "@murphy/ui";
 
 /** Picture and name of an account that is logged in on this device */
-export function AccountRow(props: { session: Session; children?: JSX.Element }) {
+export function AccountRow(props: {
+  session: Session;
+  children?: JSX.Element;
+}) {
   const user = useUser();
   /** Somebody who is logged in right now may have changed since it was stored */
-  const self = () =>
-    user()?.id === props.session.userId ? user() : undefined;
+  const self = () => (user()?.id === props.session.userId ? user() : undefined);
 
   // stored as "Name (@username#1234)"
   const names = () =>
     self()
-      ? [
-          self()!.displayName,
-          `@${self()!.username}#${self()!.discriminator}`,
-        ]
-      : props.session.cachedName?.match(/^(.*) \((@[^()]+)\)$/)?.slice(1) ?? [
-      props.session.cachedName ?? props.session.userId,
-    ];
+      ? [self()!.displayName, `@${self()!.username}#${self()!.discriminator}`]
+      : (props.session.cachedName?.match(/^(.*) \((@[^()]+)\)$/)?.slice(1) ?? [
+          props.session.cachedName ?? props.session.userId,
+        ]);
 
   return (
     <Row>

@@ -14,8 +14,8 @@ import {
   Tooltip,
   typography,
   Username,
-  WornTag,
   UserStatus,
+  WornTag,
 } from "@murphy/ui";
 import { createMemo, Show } from "solid-js";
 import { styled } from "styled-system/jsx";

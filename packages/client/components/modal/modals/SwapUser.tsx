@@ -93,8 +93,7 @@ export function SwapUserModal(
             stow();
           }}
         >
-          <Symbol size={20}>person_add</Symbol>{" "}
-          <Trans>Add an account</Trans>
+          <Symbol size={20}>person_add</Symbol> <Trans>Add an account</Trans>
         </Button>
       </Show>
     </Dialog>

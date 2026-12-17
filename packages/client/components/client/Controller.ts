@@ -285,10 +285,13 @@ export default class ClientController {
     const session = this.state.auth.forgetSession(userId);
     if (!session) return true;
     try {
-      const response = await fetch(`${this.instance.apiUrl}/auth/session/logout`, {
-        method: "POST",
-        headers: { "X-Session-Token": session.token },
-      });
+      const response = await fetch(
+        `${this.instance.apiUrl}/auth/session/logout`,
+        {
+          method: "POST",
+          headers: { "X-Session-Token": session.token },
+        },
+      );
       // the session may already have been ended somewhere else
       return response.ok || response.status === 401;
     } catch {
