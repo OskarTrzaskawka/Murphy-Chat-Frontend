@@ -19,7 +19,7 @@ import { Button, CircularProgress, Symbol, useSnackbar } from "@murphy/ui";
 import {
   languageName,
   LIST_LANGUAGES,
-  listLanguage,
+  useListLanguage,
 } from "../../../../../../src/interface/discover/texts";
 
 import { Section } from "../../_layout/Section";
@@ -30,6 +30,7 @@ import { Fields } from "./styles";
  */
 export function PublicList(props: { server: Server }) {
   const { t, i18n } = useLingui();
+  const listLanguage = useListLanguage();
   const client = useClient();
   const queryClient = useQueryClient();
   const snackbar = useSnackbar();
@@ -48,7 +49,7 @@ export function PublicList(props: { server: Server }) {
     saved?.category ?? "Community",
   );
   const [language, setLanguage] = createSignal(
-    saved?.language ?? listLanguage(i18n().locale),
+    saved?.language ?? listLanguage(),
   );
   const [tags, setTags] = createSignal(saved?.tags.join(", ") ?? "");
   /* eslint-enable solid/reactivity */

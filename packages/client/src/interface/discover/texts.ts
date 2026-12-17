@@ -2,13 +2,15 @@ import { createResource } from "solid-js";
 
 import { useLingui } from "@lingui/solid/macro";
 
+import { useState } from "@murphy/state";
+
 import type english from "./texts/en.json";
 
 export type DiscoverTexts = typeof english;
 
 /**
- * The list speaks every language of the Murphy website, which are more than the
- * rest of the app has. Each one is downloaded when it's needed.
+ * Texts of the list, in every language of the Murphy website. Each one is
+ * downloaded when it's needed.
  */
 const FILES = import.meta.glob<DiscoverTexts>("./texts/*.json", {
   import: "default",
@@ -19,15 +21,17 @@ export const LIST_LANGUAGES = Object.keys(FILES)
   .map((path) => path.slice("./texts/".length, -".json".length))
   .sort();
 
-/** Language of the list: that of the app, or else the one of the browser */
-export function listLanguage(locale: string) {
-  const app = locale.split("-")[0];
-  if (app !== "en") return LIST_LANGUAGES.includes(app) ? app : "en";
-  return (
-    navigator.languages
+/**
+ * Language of the list: the one that was picked in the app, or else that of the
+ * browser, which the rest of the app may not have
+ */
+export function useListLanguage() {
+  const { i18n } = useLingui();
+  const { locale } = useState();
+  return () =>
+    [...(locale.chosen ? [] : navigator.languages), i18n().locale]
       .map((language) => language.split("-")[0])
-      .find((language) => LIST_LANGUAGES.includes(language)) ?? "en"
-  );
+      .find((language) => LIST_LANGUAGES.includes(language)) ?? "en";
 }
 
 /** Name of a language, in another language */
@@ -39,8 +43,7 @@ export function languageName(language: string, inside: string) {
 }
 
 export function useDiscoverTexts() {
-  const { i18n } = useLingui();
-  const language = () => listLanguage(i18n().locale);
+  const language = useListLanguage();
   const [texts] = createResource(language, (name) =>
     FILES[`./texts/${name}.json`](),
   );

@@ -2,6 +2,7 @@ import {
   DEFAULT_LANGUAGE,
   Language,
   Languages,
+  browserPreferredLanguage,
   loadAndSwitchLocale,
 } from "@murphy/i18n";
 import type { LocaleOptions } from "@murphy/i18n/Languages";
@@ -16,6 +17,11 @@ export type TypeLocale = {
    * Current language in use
    */
   lang: Language;
+
+  /**
+   * Whether someone picked the language, instead of it being the browser's
+   */
+  chosen?: boolean;
 
   /**
    * Options
@@ -49,7 +55,7 @@ export class Locale extends AbstractStore<"locale", TypeLocale> {
    */
   default(): TypeLocale {
     return {
-      lang: DEFAULT_LANGUAGE,
+      lang: browserPreferredLanguage() ?? DEFAULT_LANGUAGE,
       options: {},
     };
   }
@@ -58,10 +64,9 @@ export class Locale extends AbstractStore<"locale", TypeLocale> {
    * Validate the given data to see if it is compliant and return a compliant object
    */
   clean(input: Partial<TypeLocale>): TypeLocale {
-    let lang: Language = input.lang!;
-    if (!(lang in Languages)) {
-      lang = this.default().lang;
-    }
+    // the browser decides every time, until someone picks a language
+    const chosen = input.chosen === true && input.lang! in Languages;
+    const lang = chosen ? input.lang! : this.default().lang;
 
     const options: LocaleOptions = {};
     if (typeof input.options?.dateFormat === "string") {
@@ -78,8 +83,16 @@ export class Locale extends AbstractStore<"locale", TypeLocale> {
 
     return {
       lang,
+      ...(chosen && { chosen }),
       options,
     };
+  }
+
+  /**
+   * Whether someone picked the language, instead of it being the browser's
+   */
+  get chosen() {
+    return this.get().chosen === true;
   }
 
   /**
@@ -87,7 +100,7 @@ export class Locale extends AbstractStore<"locale", TypeLocale> {
    * @param language Language
    */
   switch(language: Language): void {
-    this.set("lang", language);
+    this.set({ lang: language, chosen: true });
     this.hydrate();
   }
 
