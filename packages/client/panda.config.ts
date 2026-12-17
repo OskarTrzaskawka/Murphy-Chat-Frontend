@@ -35,6 +35,9 @@ export default defineConfig({
   theme: {
     extend: {
       keyframes: {
+        switchIn: { from: { opacity: 0 } },
+        switchAvatar: { from: { opacity: 0, transform: "scale(0.6)" } },
+        switchRing: { to: { transform: "rotate(1turn)" } },
         materialPhysicsButtonSelect: {
           "0%": {
             paddingInline: "var(--padding-inline)",
