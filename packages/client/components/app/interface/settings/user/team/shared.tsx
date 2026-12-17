@@ -87,8 +87,9 @@ export function Person(props: {
       <Avatar
         size={40}
         src={
-          props.person.avatar &&
-          new File(client(), props.person.avatar).createFileURL()
+          props.person.avatar
+            ? new File(client(), props.person.avatar).createFileURL()
+            : `${client().options.baseURL}/users/${props.person._id}/default_avatar`
         }
         fallback={props.person.display_name ?? props.person.username}
       />
