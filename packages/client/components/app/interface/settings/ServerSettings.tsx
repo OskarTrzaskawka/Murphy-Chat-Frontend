@@ -13,8 +13,10 @@ import { ListServerBans } from "./server/bans/ListBans";
 import { EmojiList } from "./server/emojis/EmojiList";
 import { ListServerInvites } from "./server/invites/ListServerInvites";
 import { PublicList } from "./server/listing/PublicList";
+import { ServerLog } from "./server/log/ServerLog";
 import { ServerRoleEditor } from "./server/roles/ServerRoleEditor";
 import { ServerRoleOverview } from "./server/roles/ServerRoleOverview";
+import { ServerTagPage } from "./server/tag/ServerTagPage";
 import { BackCard } from "./user/_AccountCard";
 
 const Config: SettingsConfiguration<Server> = {
@@ -72,6 +74,10 @@ const Config: SettingsConfiguration<Server> = {
         return <ListServerInvites server={server} />;
       case "listing":
         return <PublicList server={server} />;
+      case "tag":
+        return <ServerTagPage server={server} />;
+      case "log":
+        return <ServerLog server={server} />;
       case "bans":
         return <ListServerBans server={server} />;
 
@@ -105,6 +111,24 @@ const Config: SettingsConfiguration<Server> = {
               id: "listing",
               icon: <Symbol size={20}>travel_explore</Symbol>,
               title: <Trans>Public list</Trans>,
+            },
+            {
+              hidden: !server.havePermission("ManageServer"),
+              id: "tag",
+              icon: <Symbol size={20}>sell</Symbol>,
+              title: <Trans>Server tag</Trans>,
+            },
+            {
+              hidden: !server.havePermission("ViewAuditLogs"),
+              id: "log",
+              icon: <Symbol size={20}>history</Symbol>,
+              title: <Trans>Server log</Trans>,
+              description: (
+                <Trans>
+                  Who did what, with deleted and edited messages. What was
+                  written in a channel shows only to people who can read it.
+                </Trans>
+              ),
             },
           ],
         },

@@ -49,6 +49,9 @@ export async function handleUserEvent(
               case "DisplayName":
                 changes["displayName"] = undefined;
                 break;
+              case "Tag" as never:
+                changes["tag"] = undefined;
+                break;
               case "Look":
                 changes["look"] = undefined;
                 break;

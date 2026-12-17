@@ -317,6 +317,13 @@ export class ServerData {
   }
 
   /**
+   * Tag that members can wear while there is Premium
+   */
+  get tag() {
+    return this._collection.getUnderlyingObject(this.id).tag;
+  }
+
+  /**
    * Whether the owner shares their Murphy Premium with this server
    */
   get hasPremium(): boolean {

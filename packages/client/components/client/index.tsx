@@ -17,6 +17,7 @@ import { useState } from "@murphy/state";
 import { LoadingScreen } from "@murphy/ui";
 
 import ClientController from "./Controller";
+import { SwitchScreen } from "./SwitchScreen";
 
 export type { default as ClientController } from "./Controller";
 export { useNotifications } from "./NotificationsController";
@@ -58,6 +59,7 @@ export function ClientContext(props: {
         {props.children}
       </Show>
       {props.preLoad}
+      <SwitchScreen controller={controller} />
     </clientContext.Provider>
   );
 }

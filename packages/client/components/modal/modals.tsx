@@ -63,6 +63,7 @@ import { ServerIdentityModal } from "./modals/ServerIdentity";
 import { ServerInfoModal } from "./modals/ServerInfo";
 import { SignOutSessionsModal } from "./modals/SignOutSessions";
 import { SignedOutModal } from "./modals/SignedOut";
+import { DeleteMessagesModal } from "./modals/DeleteMessages";
 import { SwapUserModal } from "./modals/SwapUser";
 import { TimeoutMemberModal } from "./modals/TimeoutMember";
 import { TransferOwnershipModal } from "./modals/TransferGroup";
@@ -239,6 +240,8 @@ export function RenderModal(props: ActiveModal & { onClose: () => void }) {
       return <DeleteEmojiModal {...modalProps} />;
     case "crop":
       return <CropModal {...modalProps} />;
+    case "delete_messages":
+      return <DeleteMessagesModal {...modalProps} />;
     case "swap_user":
       return <SwapUserModal {...modalProps} />;
     case "transfer_ownership":

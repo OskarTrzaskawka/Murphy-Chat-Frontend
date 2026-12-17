@@ -23,6 +23,8 @@ import {
 import { useMessageActions } from "./messageActions";
 import { GifboxContextMenuItems } from "./shared/GifboxContextMenu";
 
+import { startSelecting } from "../interface/channels/text/selection";
+
 // TODO: This context menu should really be split out into two, a message and a file menu.
 
 /**
@@ -251,6 +253,20 @@ export function MessageContextMenu(props: {
             destructive
           >
             <Trans>Delete message</Trans>
+          </ContextMenuButton>
+        </Show>
+        <Show
+          when={
+            props.message!.server &&
+            props.message!.channel?.havePermission("ManageMessages")
+          }
+        >
+          <ContextMenuButton
+            icon={<Symbol size={16}>checklist</Symbol>}
+            onClick={() => startSelecting(props.message!)}
+            destructive
+          >
+            <Trans>Delete more messages</Trans>
           </ContextMenuButton>
         </Show>
         <Show

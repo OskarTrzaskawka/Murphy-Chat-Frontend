@@ -4,6 +4,7 @@ import type { Client } from "../Client.js";
 import { ServerRole } from "../classes/ServerRole.js";
 import { hydrate } from "../hydration/index.js";
 import { handleEvent } from "./v1";
+import { refreshWornTags } from "../serverTag.js";
 import { type ServerMessage } from "./v1Types";
 
 /**
@@ -42,6 +43,9 @@ export async function handleServerEvent(
               case "Address" as never:
                 changes["address"] = undefined;
                 break;
+              case "Tag" as never:
+                changes["tag"] = undefined;
+                break;
               case "Banner":
                 changes["banner"] = undefined;
                 break;
@@ -62,6 +66,7 @@ export async function handleServerEvent(
         }
 
         client.servers.updateUnderlyingObject(event.id, changes);
+        if ("tag" in changes) refreshWornTags(client, event.id, changes.tag);
         client.emit("serverUpdate", server, previousServer);
       }
       break;

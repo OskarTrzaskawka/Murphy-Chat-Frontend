@@ -395,6 +395,12 @@ export type Modals =
       maxSize: number | undefined;
     }
   | {
+      type: "delete_messages";
+      channel: Channel;
+      ids: string[];
+      onDelete?: () => void;
+    }
+  | {
       type: "swap_user";
     }
   | {

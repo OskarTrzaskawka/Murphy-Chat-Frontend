@@ -9,6 +9,7 @@ import type {
 
 import type { Client } from "../Client.js";
 import { File } from "../classes/File.js";
+import type { UserTag } from "../serverTag.js";
 
 import type { Hydrate } from "./index.js";
 
@@ -33,6 +34,8 @@ export type HydratedUser = {
 
   awards: UserAward[];
   look?: UserLook;
+  /** Tag of a server that they wear */
+  tag?: UserTag;
 };
 
 export const userHydration: Hydrate<APIUser, HydratedUser> = {
@@ -61,6 +64,7 @@ export const userHydration: Hydrate<APIUser, HydratedUser> = {
 
     awards: (user) => user.awards ?? [],
     look: (user) => user.look ?? undefined,
+    tag: (user) => (user as { tag?: UserTag }).tag,
   },
   initialHydration: () => ({
     relationship: "None",

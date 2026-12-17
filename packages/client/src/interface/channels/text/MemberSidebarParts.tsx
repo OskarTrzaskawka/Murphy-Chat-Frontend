@@ -14,6 +14,7 @@ import {
   Tooltip,
   typography,
   Username,
+  WornTag,
   UserStatus,
 } from "@murphy/ui";
 import { createMemo, Show } from "solid-js";
@@ -172,6 +173,9 @@ export function Member(props: {
                 colour={user().colour!}
                 look={(props.user ?? props.member?.user)?.look}
               />
+              <Show when={(props.user ?? props.member?.user)?.tag}>
+                {(tag) => <WornTag tag={tag()} />}
+              </Show>
               <Show when={timedOut() && moderationPerms()}>
                 <Tooltip
                   content={t`Timed out until ${props.member!.timeout!.toLocaleString()}`}

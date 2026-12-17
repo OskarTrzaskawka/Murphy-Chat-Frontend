@@ -20,6 +20,7 @@ import {
   SystemMessageIcon,
   Tooltip,
   Username,
+  WornTag,
 } from "@murphy/ui";
 import { MediaPickerProps } from "@murphy/ui/components/features/messaging/composition/picker/CompositionMediaPicker";
 import { Symbol } from "@murphy/ui/components/utils/Symbol";
@@ -155,6 +156,13 @@ export function Message(props: Props) {
               colour={props.message.roleColour!}
               look={look()}
             />
+            <Show when={!props.message.masquerade && props.message.author?.tag}>
+              {(tag) => (
+                <NextToName>
+                  <WornTag tag={tag()} />
+                </NextToName>
+              )}
+            </Show>
           </div>
         }
         avatar={
@@ -394,6 +402,11 @@ export function Message(props: Props) {
     </MessageContext>
   );
 }
+
+/** Tag of a server behind the name */
+const NextToName = styled("span", {
+  base: { marginInlineStart: "6px" },
+});
 
 /**
  * New user indicator

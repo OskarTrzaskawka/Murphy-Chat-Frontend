@@ -23,6 +23,7 @@ import { ListView } from "@murphy/ui/components/utils/ListView";
 
 import { CompositionInfo } from "./CompositionInfo";
 import { Message } from "./Message";
+import { Selectable, SelectionBar } from "./Selectable";
 import { useMessageEntries } from "./messageEntries";
 import { useMessageEvents } from "./messageEvents";
 import { useMessageLoader } from "./messageLoader";
@@ -197,6 +198,7 @@ export function Messages(props: Props) {
           <Show when={!isAtEnd()}>
             <JumpToBottom onClick={jumpToBottom} />
           </Show>
+          <SelectionBar channel={props.channel} />
           <CompositionInfo
             channel={props.channel}
             scrollRef={
@@ -274,17 +276,19 @@ function Entry(
   return (
     <Switch>
       <Match when={local.t === 0}>
-        <Message
-          {...(other as ListEntry & { t: 0 })}
-          highlight={
-            (other as ListEntry & { t: 0 }).message.id ===
-            local.highlightedMessageId()
-          }
-          editing={
-            (other as ListEntry & { t: 0 }).message.id ===
-            local.editingMessageId
-          }
-        />
+        <Selectable message={(other as ListEntry & { t: 0 }).message}>
+          <Message
+            {...(other as ListEntry & { t: 0 })}
+            highlight={
+              (other as ListEntry & { t: 0 }).message.id ===
+              local.highlightedMessageId()
+            }
+            editing={
+              (other as ListEntry & { t: 0 }).message.id ===
+              local.editingMessageId
+            }
+          />
+        </Selectable>
       </Match>
       <Match when={local.t === 1}>
         <MessageDivider {...(other as ListEntry & { t: 1 })} />

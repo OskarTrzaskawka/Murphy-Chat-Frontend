@@ -61,6 +61,14 @@ export function usePermissionList({
       },
     },
     {
+      key: "ViewAuditLogs",
+      value: 2n ** 40n,
+      title: t`See the server log`,
+      description: {
+        Server: t`Read who did what, with deleted and edited messages`,
+      },
+    },
+    {
       heading: t`Members`,
       key: "KickMembers",
       value: 2n ** 6n,

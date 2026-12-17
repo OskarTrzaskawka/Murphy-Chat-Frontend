@@ -14,6 +14,7 @@ import { Avatar, UserStatus } from "../../design";
 import { ProfileBadges } from "./ProfileBadges";
 import { ProfileStatus } from "./ProfileStatus";
 import { StyledName } from "./StyledName";
+import { WornTag } from "./TagChip";
 
 /**
  * Top of every profile: banner, picture, names, badges and status
@@ -98,6 +99,14 @@ export function ProfileBanner(props: {
           <StyledName look={look()} live>
             {name()}
           </StyledName>
+          <Show when={props.user.tag}>
+            {(tag) => (
+              <>
+                {" "}
+                <WornTag tag={tag()} />
+              </>
+            )}
+          </Show>
         </strong>
         <span>
           <Tooltip

@@ -1,6 +1,7 @@
 import { useFloating } from "solid-floating-ui";
 import {
   Accessor,
+  For,
   Show,
   createEffect,
   createSignal,
@@ -27,11 +28,16 @@ import {
   ContextMenuButton,
   ContextMenuDivider,
   ContextMenuItem,
+  ContextMenuSubMenu,
 } from "@murphy/app/menus/ContextMenu";
 import { useClient, useClientLifecycle, useUser } from "@murphy/client";
 import { useModals } from "@murphy/modal";
+import { AccountRow } from "@murphy/modal/modals/AccountRow";
 import { useState } from "@murphy/state";
 import { Avatar, Column, Row, Symbol, Text, UserStatus } from "@murphy/ui";
+
+/** Phones have no pointer that could open a menu next to another one */
+const HOVERS = matchMedia("(hover: hover)").matches;
 
 interface Props {
   anchor: Accessor<HTMLDivElement | undefined>;
@@ -56,7 +62,7 @@ export function UserMenu(props: Props) {
   const client = useClient();
   const user = useUser();
   const state = useState();
-  const { logout } = useClientLifecycle();
+  const { logout, stow, swapAccount } = useClientLifecycle();
 
   const [show, setShow] = createSignal(false);
   const [ref, setRef] = createSignal<HTMLDivElement>();
@@ -97,6 +103,11 @@ export function UserMenu(props: Props) {
       },
     ),
   );
+
+  function manageAccounts() {
+    close();
+    openModal({ type: "swap_user" });
+  }
 
   const setPresence = (
     presence: (API.DataEditUser["status"] & {})["presence"],
@@ -147,13 +158,66 @@ export function UserMenu(props: Props) {
                   </Column>
                 </Row>
               </ContextMenuItem>
-              <Show when={state.auth.hasMultiSession()}>
-                <ContextMenuButton
-                  icon={<Symbol size={16}>autorenew</Symbol>}
-                  onClick={() => openModal({ type: "swap_user" })}
+              <Show
+                when={HOVERS}
+                fallback={
+                  <ContextMenuButton
+                    icon={<Symbol size={16}>switch_account</Symbol>}
+                    onClick={manageAccounts}
+                  >
+                    <Trans>Switch Accounts</Trans>
+                  </ContextMenuButton>
+                }
+              >
+                <ContextMenuSubMenu
+                  icon={<Symbol size={16}>switch_account</Symbol>}
+                  buttonContent={<Trans>Switch Accounts</Trans>}
                 >
-                  <Trans>Switch Accounts</Trans>
-                </ContextMenuButton>
+                  <Show when={state.auth.getSession()}>
+                    {(session) => (
+                      <ContextMenuItem>
+                        <AccountRow session={session()}>
+                          <Symbol
+                            size={20}
+                            fill
+                            color="var(--md-sys-color-primary)"
+                          >
+                            check_circle
+                          </Symbol>
+                        </AccountRow>
+                      </ContextMenuItem>
+                    )}
+                  </Show>
+                  <For each={state.auth.getSaved()}>
+                    {(session) => (
+                      <ContextMenuItem
+                        action
+                        onClick={() => {
+                          close();
+                          swapAccount(session.userId);
+                        }}
+                      >
+                        <AccountRow session={session} />
+                      </ContextMenuItem>
+                    )}
+                  </For>
+                  <ContextMenuDivider />
+                  <ContextMenuButton
+                    icon={<Symbol size={16}>person_add</Symbol>}
+                    onClick={() => {
+                      close();
+                      stow();
+                    }}
+                  >
+                    <Trans>Add an account</Trans>
+                  </ContextMenuButton>
+                  <ContextMenuButton
+                    icon={<Symbol size={16}>manage_accounts</Symbol>}
+                    onClick={manageAccounts}
+                  >
+                    <Trans>Manage accounts</Trans>
+                  </ContextMenuButton>
+                </ContextMenuSubMenu>
               </Show>
 
               <ContextMenuDivider />

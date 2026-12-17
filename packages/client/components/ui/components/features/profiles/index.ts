@@ -24,4 +24,6 @@ export const Profile = {
 export * from "./AwardBadge";
 export * from "./ProfileArt";
 export * from "./StyledName";
+export * from "./TagChip";
+export * from "./TagIcon";
 export * from "./Username";

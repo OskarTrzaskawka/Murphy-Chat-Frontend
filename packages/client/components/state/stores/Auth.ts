@@ -213,6 +213,18 @@ export class Auth extends AbstractStore<"auth", TypeAuth> {
   }
 
   /**
+   * Forget a saved session
+   * @returns What has been removed
+   */
+  forgetSession(userId: string) {
+    const data = this.#read();
+    const forgotten = data.saved.find((ses) => ses.userId === userId);
+    data.saved = data.saved.filter((ses) => ses !== forgotten);
+    this.set(data);
+    return forgotten;
+  }
+
+  /**
    * Cache username and avatar for account switcher
    */
   cacheUserInfo(user: User) {

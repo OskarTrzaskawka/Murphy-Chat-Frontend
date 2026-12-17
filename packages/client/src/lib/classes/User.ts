@@ -14,6 +14,7 @@ import { U32_MAX, UserPermission } from "../permissions/definitions.js";
 
 import type { Channel } from "./Channel.js";
 import type { File } from "./File.js";
+import type { UserTag } from "../serverTag.js";
 import { UserProfile } from "./UserProfile.js";
 
 export type UserLimits = APIUserLimits;
@@ -125,6 +126,13 @@ export class User {
    */
   get look(): UserLook | undefined {
     return this.#collection.getUnderlyingObject(this.id).look;
+  }
+
+  /**
+   * Tag of a server that they wear next to their name
+   */
+  get tag(): UserTag | undefined {
+    return this.#collection.getUnderlyingObject(this.id).tag;
   }
 
   /**

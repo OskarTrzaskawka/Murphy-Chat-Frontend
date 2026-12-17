@@ -9,6 +9,7 @@ import Instance from "../instance/Instance";
 import { deviceName } from "./deviceName";
 import { Lifecycle, State, TransitionType } from "./Lifecycle";
 import { killServiceWorkerSubscription } from "./NotificationsController";
+import { setSwitchingTo } from "./switching";
 export { type Transition, State, TransitionType } from "./Lifecycle";
 
 declare global {
@@ -244,6 +245,10 @@ export default class ClientController {
   /** Swap to a saved account */
   swapAccount = (userId: string) => {
     this.#swapping = true;
+    const next = this.state.auth
+      .getSaved()
+      .find((session) => session.userId === userId);
+    if (next) setSwitchingTo({ ...next });
     try {
       this.#swapSession(userId);
       this.lifecycle.transition({
@@ -251,6 +256,7 @@ export default class ClientController {
       });
     } catch (e) {
       this.#swapping = false;
+      setSwitchingTo();
       throw e;
     }
   };
@@ -268,6 +274,25 @@ export default class ClientController {
     } catch (e) {
       this.#swapping = false;
       throw e;
+    }
+  };
+
+  /**
+   * Log a saved account out
+   * @returns Whether the server has ended the session as well
+   */
+  forgetAccount = async (userId: string) => {
+    const session = this.state.auth.forgetSession(userId);
+    if (!session) return true;
+    try {
+      const response = await fetch(`${this.instance.apiUrl}/auth/session/logout`, {
+        method: "POST",
+        headers: { "X-Session-Token": session.token },
+      });
+      // the session may already have been ended somewhere else
+      return response.ok || response.status === 401;
+    } catch {
+      return false;
     }
   };
 

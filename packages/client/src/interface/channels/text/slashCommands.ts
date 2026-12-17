@@ -6,6 +6,10 @@ import { useNavigate } from "@solidjs/router";
 
 import { useClient } from "@murphy/client";
 import { useInstance } from "@murphy/instance";
+import {
+  MAX_SELECTED,
+  newestMessages,
+} from "@murphy/app/interface/channels/text/selection";
 import type { Channel, ServerMember } from "@murphy/lib";
 import { useModals } from "@murphy/modal";
 import type { SlashCommand } from "@murphy/ui/components/utils/autoComplete";
@@ -41,6 +45,26 @@ export function useSlashCommands(
       const dm = await user.openDM();
       if (content) await dm.sendMessage(content);
       navigate(dm.path);
+    } catch (error) {
+      showError(error);
+    }
+  }
+
+  /** Delete the newest messages, of everybody or of the person mentioned */
+  async function clear(text: string) {
+    const author = RE_PERSON.exec(text)?.[1];
+    const count = Number(/\d+/.exec(text.replace(RE_PERSON, ""))?.[0]);
+    if (!count || count > MAX_SELECTED) {
+      return showError(new Error(t`Write a number from 1 to 100.`));
+    }
+    try {
+      const ids = await newestMessages(channel(), count, author);
+      if (!ids.length) {
+        return showError(
+          new Error(t`There are no messages from the last 7 days.`),
+        );
+      }
+      openModal({ type: "delete_messages", channel: channel(), ids });
     } catch (error) {
       showError(error);
     }
@@ -120,6 +144,13 @@ export function useSlashCommands(
           description: t`Change your name on this server`,
           run: () =>
             openModal({ type: "server_identity", member: server.member! }),
+        },
+      server &&
+        here.havePermission("ManageMessages") && {
+          name: "clear",
+          description: t`Delete many messages, like /clear 50 or /clear 20 @name`,
+          needsText: true,
+          run: (text) => void clear(text),
         },
       server?.havePermission("TimeoutMembers") && {
         name: "timeout",

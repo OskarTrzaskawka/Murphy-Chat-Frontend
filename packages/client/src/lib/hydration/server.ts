@@ -10,6 +10,7 @@ import { File } from "../classes/File.js";
 import { ServerRole } from "../classes/ServerRole.js";
 import type { Client } from "../Client.js";
 import type { ServerListing } from "../discover.js";
+import type { ServerTag } from "../serverTag.js";
 
 import type { Hydrate } from "./index.js";
 
@@ -39,6 +40,8 @@ export type HydratedServer = {
   address?: string;
   /** How it appears in the public list */
   listing?: ServerListing;
+  /** Tag that members can wear, while there is Premium */
+  tag?: ServerTag;
   approximateMemberCount: number;
 };
 
@@ -77,6 +80,7 @@ export const serverHydration: Hydrate<APIServer, HydratedServer> = {
     premiumUntil: (server) => new Date(server.premium_until as string),
     address: (server) => (server as { address?: string }).address,
     listing: (server) => (server as { listing?: ServerListing }).listing,
+    tag: (server) => (server as { tag?: ServerTag }).tag,
     approximateMemberCount: (server) => server.approximate_member_count ?? 0,
   },
   initialHydration: () => ({

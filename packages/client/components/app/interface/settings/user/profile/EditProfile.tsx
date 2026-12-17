@@ -14,6 +14,7 @@ import { Section } from "../../_layout/Section";
 
 import { LookEditor } from "./LookEditor";
 import { UserProfileEditor } from "./UserProfileEditor";
+import { WearTag } from "./WearTag";
 
 /**
  * Edit profile, next to a card that follows what you type
@@ -62,6 +63,8 @@ export function EditProfile() {
       </Columns>
 
       <LookEditor look={look()} onChange={setLook} />
+
+      <WearTag />
 
       <Show when={client().servers.size()}>
         <Section
