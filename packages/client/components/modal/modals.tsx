@@ -72,6 +72,7 @@ import { UserProfileMutualFriendsModal } from "./modals/UserProfileMutualFriends
 import { UserProfileMutualGroupsModal } from "./modals/UserProfileMutualGroups";
 import { UserProfileRolesModal } from "./modals/UserProfileRoles";
 import { ViewAsRoleModal } from "./modals/ViewAsRole";
+import { WhatsNewModal } from "./modals/WhatsNew";
 
 // only some people ever use these
 const CreatePollModal = lazy(async () => ({
@@ -240,6 +241,8 @@ export function RenderModal(props: ActiveModal & { onClose: () => void }) {
       return <DeleteEmojiModal {...modalProps} />;
     case "crop":
       return <CropModal {...modalProps} />;
+    case "whats_new":
+      return <WhatsNewModal {...modalProps} />;
     case "delete_messages":
       return <DeleteMessagesModal {...modalProps} />;
     case "swap_user":

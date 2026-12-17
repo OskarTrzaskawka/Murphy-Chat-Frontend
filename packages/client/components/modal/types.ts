@@ -395,6 +395,9 @@ export type Modals =
       maxSize: number | undefined;
     }
   | {
+      type: "whats_new";
+    }
+  | {
       type: "delete_messages";
       channel: Channel;
       ids: string[];
