@@ -144,7 +144,10 @@ export function Message(props: Props) {
         ref={msgRef}
         onHover={setIsHovering}
         username={
-          <div use:floating={floatingUserMenusFromMessage(props.message)}>
+          <div
+            class={nameAndTag()}
+            use:floating={floatingUserMenusFromMessage(props.message)}
+          >
             <Username
               username={
                 props.message.masquerade?.name ??
@@ -157,11 +160,7 @@ export function Message(props: Props) {
               look={look()}
             />
             <Show when={!props.message.masquerade && props.message.author?.tag}>
-              {(tag) => (
-                <NextToName>
-                  <WornTag tag={tag()} />
-                </NextToName>
-              )}
+              {(tag) => <WornTag tag={tag()} />}
             </Show>
           </div>
         }
@@ -403,9 +402,9 @@ export function Message(props: Props) {
   );
 }
 
-/** Tag of a server behind the name */
-const NextToName = styled("span", {
-  base: { marginInlineStart: "6px" },
+/** Tag of a server behind the name, in one line */
+const nameAndTag = cva({
+  base: { display: "flex", alignItems: "center", gap: "6px", minWidth: 0 },
 });
 
 /**

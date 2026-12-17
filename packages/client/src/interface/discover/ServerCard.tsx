@@ -6,7 +6,8 @@ import type { File as APIFile } from "@murphy/api";
 import { useClient } from "@murphy/client";
 import { File } from "@murphy/lib";
 import type { ListedServer } from "@murphy/lib/discover";
-import { Avatar, Button, Tooltip } from "@murphy/ui";
+import type { ServerTag } from "@murphy/lib/serverTag";
+import { Avatar, Button, TagChip, Tooltip } from "@murphy/ui";
 import { Symbol } from "@murphy/ui/components/utils/Symbol";
 
 import { type DiscoverTexts, languageName } from "./texts";
@@ -33,6 +34,7 @@ export function ServerCard(props: {
       animated={props.server.premium}
       official={props.server.official ? props.texts.official : undefined}
       premium={props.server.premium}
+      tag={props.server.tag}
       labels={[
         languageName(props.server.language, props.language),
         ...props.server.tags.slice(0, 3),
@@ -62,6 +64,8 @@ export function ListCard(props: {
   /** What to say about the tick next to the name */
   official?: string;
   premium?: boolean;
+  /** Tag that members can wear */
+  tag?: ServerTag;
   labels: string[];
   /** How many are online, or only whether it is */
   online: string | boolean;
@@ -126,6 +130,13 @@ export function ListCard(props: {
       </h3>
       <p>{props.description}</p>
       <Tags>
+        <Show when={props.tag}>
+          {(tag) => (
+            <li data-tag>
+              Tag <TagChip tag={tag()} />
+            </li>
+          )}
+        </Show>
         <For each={props.labels}>{(label) => <li>{label}</li>}</For>
       </Tags>
       <Footer>
@@ -237,6 +248,12 @@ const Tags = styled("ul", {
       borderRadius: "var(--borderRadius-full)",
       color: "var(--md-sys-color-on-surface-variant)",
       background: "var(--md-sys-color-surface-container-highest)",
+    },
+    "& li[data-tag]": {
+      display: "inline-flex",
+      alignItems: "center",
+      gap: "4px",
+      paddingInlineEnd: "4px",
     },
   },
 });

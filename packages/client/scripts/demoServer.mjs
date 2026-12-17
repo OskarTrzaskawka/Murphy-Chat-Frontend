@@ -8,6 +8,7 @@
 import { createServer } from "node:http";
 import { WebSocketServer } from "ws";
 
+import { serverToolRoutes } from "./demoServerTools.mjs";
 import { teamRoutes } from "./demoTeam.mjs";
 
 const PORT = 14702;
@@ -523,6 +524,13 @@ const messageOf = (channel, id) => {
 };
 
 const routes = [
+  ...serverToolRoutes({
+    me,
+    users,
+    servers,
+    ago,
+    emit: (event) => emit(event),
+  }),
   ...teamRoutes({ me, users, servers, demoIcon, ulid, ago, fail }),
   [
     "GET",

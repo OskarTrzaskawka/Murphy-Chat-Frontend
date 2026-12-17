@@ -1,11 +1,13 @@
-import { createSignal, For, Show } from "solid-js";
+import { createEffect, createSignal, For, onCleanup, Show } from "solid-js";
 
 import { Trans, useLingui } from "@lingui/solid/macro";
+import { useQuery } from "@tanstack/solid-query";
 import { styled } from "styled-system/jsx";
 
 import { useClient, useUser } from "@murphy/client";
 import type { Server } from "@murphy/lib";
 import {
+  checkTag,
   isTagText,
   removeServerTag,
   type ServerTag,
@@ -17,7 +19,10 @@ import { useModals } from "@murphy/modal";
 import {
   Avatar,
   Button,
+  CategoryButton,
+  Toggle,
   StyledName,
+  Symbol,
   TagChip,
   TagIcon,
   useSnackbar,
@@ -54,12 +59,40 @@ export function ServerTagPage(props: { server: Server }) {
   const [icon, setIcon] = createSignal(saved?.icon ?? "star");
   const [colour, setColour] = createSignal(saved?.colour ?? COLOURS[0]);
   /* eslint-enable solid/reactivity */
+  const [open, setOpen] = createSignal(saved?.open ?? true);
   const [busy, setBusy] = createSignal(false);
+
+  // asks only once somebody has stopped typing
+  const [asked, setAsked] = createSignal("");
+  createEffect(() => {
+    const wanted = text().trim();
+    const timer = setTimeout(() => setAsked(wanted), 350);
+    onCleanup(() => clearTimeout(timer));
+  });
+  const check = useQuery(() => ({
+    queryKey: ["tag-check", props.server.id, asked()],
+    queryFn: () => checkTag(client(), props.server, asked()),
+    enabled: props.server.hasPremium && isTagText(asked()),
+    staleTime: 0,
+  }));
+  const verdict = () => {
+    const wanted = tag().text;
+    if (!wanted) return;
+    if (!isTagText(wanted))
+      return { good: false, text: t`Use 2 to 4 letters or digits.` };
+    if (wanted !== asked() || !check.data) return;
+    if (!check.data.valid)
+      return { good: false, text: t`This tag is not allowed.` };
+    if (!check.data.available)
+      return { good: false, text: t`This tag is taken by another server.` };
+    return { good: true, text: t`This tag is free.` };
+  };
 
   const tag = (): ServerTag => ({
     text: text().trim(),
     icon: icon(),
     colour: colour(),
+    open: open(),
   });
   const shown = () => ({ ...tag(), text: tag().text || t`TAG` });
   const changed = () => {
@@ -67,7 +100,8 @@ export function ServerTagPage(props: { server: Server }) {
     return (
       old?.text !== tag().text ||
       old.icon !== icon() ||
-      old.colour.toLowerCase() !== colour().toLowerCase()
+      old.colour.toLowerCase() !== colour().toLowerCase() ||
+      old.open !== open()
     );
   };
   const wearing = () => user()?.tag?.server === props.server.id;
@@ -137,6 +171,16 @@ export function ServerTagPage(props: { server: Server }) {
                 onInput={(event) => setText(event.currentTarget.value)}
               />
             </label>
+            <Show when={verdict()}>
+              {(verdict) => (
+                <Verdict role="status" good={verdict().good}>
+                  <Symbol size={20} fill>
+                    {verdict().good ? "check_circle" : "error"}
+                  </Symbol>
+                  {verdict().text}
+                </Verdict>
+              )}
+            </Show>
           </Fields>
           <Choices role="group" aria-label={t`Picture`}>
             <For each={TAG_ICONS}>
@@ -152,7 +196,7 @@ export function ServerTagPage(props: { server: Server }) {
               )}
             </For>
           </Choices>
-          <Choices role="group" aria-label={t`Colour`} round>
+          <Choices role="group" aria-label={t`Colour`} data-round>
             <For each={COLOURS}>
               {(value) => (
                 <button
@@ -171,9 +215,24 @@ export function ServerTagPage(props: { server: Server }) {
               onInput={(event) => setColour(event.currentTarget.value)}
             />
           </Choices>
+          <Doors>
+            <CategoryButton
+              action={<Toggle checked={open()} />}
+              icon={<Symbol size={22}>login</Symbol>}
+              onClick={() => setOpen((value) => !value)}
+              description={
+                <Trans>
+                  Whoever clicks the tag next to a name can join, without an
+                  invite. Turn it off if your server is private.
+                </Trans>
+              }
+            >
+              <Trans>Join by clicking the tag</Trans>
+            </CategoryButton>
+          </Doors>
           <Buttons>
             <Button
-              isDisabled={busy() || !changed() || !isTagText(tag().text)}
+              isDisabled={busy() || !changed() || !verdict()?.good}
               onPress={() =>
                 run(
                   () => setServerTag(client(), props.server, tag()),
@@ -257,6 +316,12 @@ export const Choices = styled("div", {
       outline: "2px solid var(--md-sys-color-on-surface)",
       outlineOffset: "2px",
     },
+    "&[data-round] button": {
+      width: "40px",
+      height: "40px",
+      borderRadius: "50%",
+    },
+    "&[data-round] input": { width: "52px", height: "40px", padding: "4px" },
     "& .tag-icon": { fill: "var(--tag)" },
     "& [data-light]": { fill: "color-mix(in srgb, var(--tag) 55%, white)" },
     "& [data-dark]": { fill: "color-mix(in srgb, var(--tag) 70%, black)" },
@@ -269,12 +334,24 @@ export const Choices = styled("div", {
       strokeLinejoin: "round",
     },
   },
+});
+
+const Doors = styled("div", {
+  base: { maxWidth: "560px", marginBlockStart: "18px" },
+});
+
+const Verdict = styled("p", {
+  base: {
+    display: "flex",
+    alignItems: "center",
+    gap: "6px",
+    margin: 0,
+    fontSize: "0.92rem",
+  },
   variants: {
-    round: {
-      true: {
-        "& button": { width: "36px", height: "36px", borderRadius: "50%" },
-        "& input": { width: "48px", height: "36px", padding: "3px" },
-      },
+    good: {
+      true: { color: "#3ccf8e" },
+      false: { color: "var(--md-sys-color-error)" },
     },
   },
 });

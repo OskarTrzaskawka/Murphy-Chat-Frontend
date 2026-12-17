@@ -2,7 +2,13 @@ import { useLingui } from "@lingui/solid/macro";
 import { styled } from "styled-system/jsx";
 
 import { useClient } from "@murphy/client";
-import type { ServerTag, UserTag } from "@murphy/lib/serverTag";
+import {
+  fetchTagInvite,
+  type ServerTag,
+  type UserTag,
+} from "@murphy/lib/serverTag";
+import { useModals } from "@murphy/modal";
+import { useNavigate } from "@murphy/routing";
 
 import { Tooltip } from "../../floating";
 
@@ -22,21 +28,64 @@ export function TagChip(props: { tag: ServerTag; large?: boolean }) {
   );
 }
 
-/** Tag that somebody wears, pointing at it tells which server it is from */
+/**
+ * Tag that somebody wears. A click opens the server, or lets people join it if
+ * the server wants that.
+ */
 export function WornTag(props: { tag: UserTag }) {
   const { t } = useLingui();
   const client = useClient();
-  const server = () => client().servers.get(props.tag.server)?.name;
+  const navigate = useNavigate();
+  const { openModal, showError } = useModals();
+  const server = () => client().servers.get(props.tag.server);
+
+  async function open(event: Event) {
+    // the name behind it opens the profile
+    event.stopPropagation();
+    if (server()) return navigate(server()!.path);
+    if (!props.tag.open) return;
+    try {
+      const invite = await fetchTagInvite(client(), props.tag);
+      openModal({ type: "invite", invite });
+    } catch (error) {
+      showError(error);
+    }
+  }
+
+  const hint = () =>
+    server()?.name ??
+    (props.tag.open
+      ? t`See the server with this tag`
+      : t`Tag of a private server`);
 
   return (
-    <Tooltip
-      placement="top"
-      content={server() ? t`Tag of ${server()}` : t`Tag of a server`}
-    >
-      <TagChip tag={props.tag} />
+    <Tooltip placement="top" content={hint()}>
+      <Open
+        type="button"
+        aria-label={`${props.tag.text}, ${hint()}`}
+        data-closed={(!server() && !props.tag.open) || undefined}
+        on:click={open}
+      >
+        <TagChip tag={props.tag} />
+      </Open>
     </Tooltip>
   );
 }
+
+const Open = styled("button", {
+  base: {
+    display: "inline-flex",
+    padding: 0,
+    border: "none",
+    background: "transparent",
+    borderRadius: "5px",
+    cursor: "pointer",
+    verticalAlign: "middle",
+
+    _hover: { filter: "brightness(1.2)" },
+    "&[data-closed]": { cursor: "default", filter: "none" },
+  },
+});
 
 const Chip = styled("span", {
   base: {

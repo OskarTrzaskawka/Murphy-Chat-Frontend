@@ -1,6 +1,7 @@
 import type { File as APIFile } from "@murphy/api";
 
 import type { Client } from "./Client";
+import type { ServerTag } from "./serverTag";
 
 /** What a server in the public list is about */
 export const SERVER_CATEGORIES = [
@@ -48,6 +49,7 @@ export type ListedServer = ServerListing & {
   online: number;
   premium: boolean;
   official: boolean;
+  tag?: ServerTag;
 };
 
 export type ServerListQuery = {

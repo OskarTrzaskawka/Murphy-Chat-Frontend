@@ -165,6 +165,8 @@ export function useError() {
           return t`You have this user blocked.`;
         case "BlockedByOther":
           return t`This user has blocked you.`;
+        case "TagTaken" as never:
+          return t`This tag is taken by another server.`;
         case "BotNotVerified":
           return t`This bot has to be checked by our team before more servers can add it.`;
         case "BotIsPrivate":

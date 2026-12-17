@@ -24,6 +24,7 @@ import { ListView } from "@murphy/ui/components/utils/ListView";
 import { CompositionInfo } from "./CompositionInfo";
 import { Message } from "./Message";
 import { Selectable, SelectionBar } from "./Selectable";
+import { isSelecting } from "./selection";
 import { useMessageEntries } from "./messageEntries";
 import { useMessageEvents } from "./messageEvents";
 import { useMessageLoader } from "./messageLoader";
@@ -188,7 +189,12 @@ export function Messages(props: Props) {
                 tail: pendingMessageIsTrailing(),
                 ids: sentMessageIdempotency(),
               })}
-              <Padding />
+              <Padding
+                style={{
+                  // the bar with the buttons must not cover the last message
+                  height: isSelecting(props.channel.id) ? "90px" : undefined,
+                }}
+              />
             </Show>
           </div>
         </Deferred>

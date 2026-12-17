@@ -101,10 +101,9 @@ export function ProfileBanner(props: {
           </StyledName>
           <Show when={props.user.tag}>
             {(tag) => (
-              <>
-                {" "}
+              <span>
                 <WornTag tag={tag()} />
-              </>
+              </span>
             )}
           </Show>
         </strong>
@@ -169,6 +168,10 @@ const Names = styled("div", {
     padding: "6px 12px 0",
 
     "& strong": {
+      display: "flex",
+      flexWrap: "wrap",
+      alignItems: "center",
+      columnGap: "8px",
       fontSize: "1.45rem",
       fontWeight: 800,
       letterSpacing: "-0.02em",

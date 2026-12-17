@@ -1,7 +1,8 @@
-import type { User as APIUser } from "@murphy/api";
+import type { User as APIUser, InviteResponse } from "@murphy/api";
 
 import type { Client } from "./Client";
 import type { Server } from "./classes/Server";
+import { PublicChannelInvite } from "./classes/PublicInvite";
 
 /** Pictures that a tag can have, `TagIcon` draws them */
 export const TAG_ICONS = [
@@ -36,6 +37,8 @@ export type ServerTag = {
   icon: TagIconName;
   /** As `#rrggbb` */
   colour: string;
+  /** Whether whoever sees the tag can join the server with it */
+  open: boolean;
 };
 
 /** Tag that somebody wears, with the id of the server it comes from */
@@ -45,6 +48,10 @@ export type UserTag = ServerTag & { server: string };
 type TagApi = {
   put(path: `/servers/${string}/tag`, tag: ServerTag): Promise<unknown>;
   delete(path: `/servers/${string}/tag`): Promise<null>;
+  get(
+    path: `/servers/${string}/tag/${string}`,
+  ): Promise<{ valid: boolean; available: boolean }>;
+  get(path: `/invites/${string}`): Promise<InviteResponse>;
   put(path: "/users/@me/tag", data: { server: string }): Promise<APIUser>;
   patch(path: "/users/@me", data: { remove: string[] }): Promise<APIUser>;
 };
@@ -58,6 +65,17 @@ export const setServerTag = (client: Client, server: Server, tag: ServerTag) =>
 
 export const removeServerTag = (client: Client, server: Server) =>
   api(client).delete(`/servers/${server.id}/tag`);
+
+/** Each tag belongs to one server, so find out whether it is still free */
+export const checkTag = (client: Client, server: Server, text: string) =>
+  api(client).get(`/servers/${server.id}/tag/${encodeURIComponent(text)}`);
+
+/** Find the server behind a tag, the way an invite does it */
+export const fetchTagInvite = async (client: Client, tag: UserTag) =>
+  PublicChannelInvite.from(
+    client,
+    await api(client).get(`/invites/~${encodeURIComponent(tag.text)}`),
+  );
 
 /**
  * Wear the tag of a server, or none
