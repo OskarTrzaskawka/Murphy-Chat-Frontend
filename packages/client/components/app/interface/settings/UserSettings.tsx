@@ -381,6 +381,12 @@ const Config: SettingsConfiguration<{ server: Server }> = {
               search: t`Help support server contact feedback`,
             },
             {
+              icon: <Symbol size={20}>auto_awesome</Symbol>,
+              title: <Trans>What's new</Trans>,
+              search: t`What's new changelog version`,
+              onClick: () => openModal({ type: "whats_new" }),
+            },
+            {
               id: "projects",
               icon: <Symbol size={20}>rocket_launch</Symbol>,
               title: <Trans>Other projects</Trans>,
