@@ -11,6 +11,13 @@ import { Lifecycle, State, TransitionType } from "./Lifecycle";
 import { killServiceWorkerSubscription } from "./NotificationsController";
 export { type Transition, State, TransitionType } from "./Lifecycle";
 
+declare global {
+  interface Window {
+    /** Only there inside the Android app, see its SessionWebView */
+    murphyApp?: { postMessage(message: string): void };
+  }
+}
+
 /**
  * Controls lifecycle of clients
  */
@@ -186,6 +193,15 @@ export default class ClientController {
 
     if (session.result === "Disabled") {
       throw t`This account is disabled.`;
+    }
+
+    // Signing up or in with Discord from the Android app happens on this page.
+    // The app keeps the session, so nothing of it may stay here.
+    if (window.murphyApp) {
+      window.murphyApp.postMessage(
+        JSON.stringify({ id: session._id, token: session.token }),
+      );
+      return true;
     }
 
     const createdSession = {

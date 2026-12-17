@@ -11,7 +11,15 @@ import {
 import { hasPremium } from "@murphy/lib/premium";
 import { Accessor, createMemo } from "solid-js";
 
+/** Something to do from the message box, by typing its name after a slash */
+export interface SlashCommand {
+  name: string;
+  description: string;
+  run: () => void;
+}
+
 export interface AutoCompleteSearchSpace {
+  commands?: SlashCommand[];
   users?: User[];
   members?: ServerMember[];
   channels?: Channel[];

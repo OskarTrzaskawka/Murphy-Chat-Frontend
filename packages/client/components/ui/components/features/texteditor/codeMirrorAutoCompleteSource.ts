@@ -34,6 +34,7 @@ const MAPPED_EMOJI_KEYS = EMOJI_KEYS.values()
   );
 
 const RE_match = /(?<!\p{L}\w)[:@%#][\p{L}\w\-+]*/u;
+const RE_command = /^\/[\w-]*$/;
 const RE_emojiValidFor = /(?<!\p{L}\w):[\p{L}\w\-+]*/u;
 const RE_mentionValidFor = /(?<!\p{L}\w)@[\p{L}\w\-+]*/u;
 const RE_roleValidFor = /(?<!\p{L}\w)@[\p{L}\w\-+]*/u;
@@ -126,6 +127,24 @@ export function codeMirrorAutoCompleteSource(
   return (context: CompletionContext) => {
     if (isInCodeBlock(context.state, context.pos, context.pos)) {
       return null;
+    }
+
+    // commands only work on their own, so paths like /home stay just text
+    const commands = searchSpace()?.commands;
+    if (commands?.length && RE_command.test(context.state.doc.toString())) {
+      return {
+        from: 0,
+        options: commands.map((command) => ({
+          type: "command",
+          label: `/${command.name}`,
+          detail: command.description,
+          apply: (view) => {
+            view.dispatch({ changes: { from: 0, to: view.state.doc.length } });
+            command.run();
+          },
+        })),
+        validFor: RE_command,
+      } as CompletionResult;
     }
 
     const token = context.matchBefore(RE_match);

@@ -84,7 +84,11 @@ const Description = styled("div", {
 /**
  * Text Embed
  */
-export function TextEmbed(props: { embed: TextEmbedClass | WebsiteEmbed }) {
+export function TextEmbed(props: {
+  embed: TextEmbedClass | WebsiteEmbed;
+  /** Picture that isn't uploaded yet, while putting an embed together */
+  banner?: string;
+}) {
   const { openModal } = useModals();
 
   return (
@@ -160,6 +164,14 @@ export function TextEmbed(props: { embed: TextEmbedClass | WebsiteEmbed }) {
           }
         >
           <Attachment file={(props.embed as TextEmbedClass).media!} />
+        </Show>
+
+        <Show when={props.banner}>
+          <img
+            src={props.banner}
+            alt=""
+            class={css({ borderRadius: "var(--borderRadius-md)" })}
+          />
         </Show>
 
         <Show when={props.embed.type === "Website"}>

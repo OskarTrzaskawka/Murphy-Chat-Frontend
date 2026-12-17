@@ -9,6 +9,7 @@ import contours from "../../public/assets/brand/contours.svg";
 import Wordmark from "../../public/assets/web/wordmark.svg?component-solid";
 
 const WINDOWS = "/download/files/MurphyChat-Setup.exe";
+const ANDROID = "/download/files/MurphyChat.apk";
 
 /**
  * Where people get the apps. Works without an account.
@@ -17,6 +18,7 @@ export function Download() {
   const { t } = useLingui();
   document.title = `${t`Download`} | Murphy Chat`;
   const isWindows = navigator.userAgent.includes("Windows");
+  const isAndroid = navigator.userAgent.includes("Android");
 
   return (
     <Page style={{ "background-image": `url("${contours}")` }}>
@@ -49,10 +51,26 @@ export function Download() {
               notifications and sharing your screen with sound.
             </Trans>
           </Card>
-          <Card icon="smartphone" title={t`Phone`}>
+          <Card
+            icon="smartphone"
+            title="Android"
+            main={isAndroid}
+            action={
+              <a href={ANDROID} download="MurphyChat.apk">
+                <Symbol size={20}>download</Symbol>
+                <Trans>Download</Trans>
+              </a>
+            }
+          >
             <Trans>
-              Open chat.themurphybot.com in your browser and choose Add to home
-              screen. It then runs full screen like any other app.
+              Open the file after downloading. If your phone asks, allow your
+              browser to install apps.
+            </Trans>
+          </Card>
+          <Card icon="ios_share" title="iPhone">
+            <Trans>
+              Open chat.themurphybot.com in Safari, tap Share and choose Add to
+              Home Screen. It then runs full screen like any other app.
             </Trans>
           </Card>
           <Card

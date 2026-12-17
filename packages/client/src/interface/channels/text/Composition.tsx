@@ -30,7 +30,10 @@ import {
   MessageReplyPreview,
 } from "@murphy/ui";
 import { Symbol } from "@murphy/ui/components/utils/Symbol";
-import { useSearchSpace } from "@murphy/ui/components/utils/autoComplete";
+import {
+  type SlashCommand,
+  useSearchSpace,
+} from "@murphy/ui/components/utils/autoComplete";
 
 interface Props {
   /**
@@ -54,7 +57,7 @@ export function MessageComposition(props: Props) {
   const instance = useInstance();
   const { limits } = useInstance();
   const { layout } = useDevice();
-  const { showError } = useModals();
+  const { openModal, showError } = useModals();
 
   const isTimedOut = createIsTimedOut(
     () => props.channel.server?.member?.timeout,
@@ -213,6 +216,15 @@ export function MessageComposition(props: Props) {
       return;
     }
     stopTyping();
+
+    const command = commands().find(
+      ({ name }) =>
+        typeof useContent !== "string" && draft().content === `/${name}`,
+    );
+    if (command) {
+      state.draft.setDraft(props.channel.id, { content: "" });
+      return command.run();
+    }
     props.onMessageSend?.();
 
     if (typeof useContent === "string") {
@@ -339,7 +351,27 @@ export function MessageComposition(props: Props) {
     state.draft.toggleFileSpoiler(fileId);
   }
 
-  const searchSpace = useSearchSpace(() => props.channel, client);
+  const people = useSearchSpace(() => props.channel, client);
+
+  /**
+   * What can be done by typing a slash
+   */
+  const commands = createMemo((): SlashCommand[] =>
+    props.channel.havePermission("SendEmbeds")
+      ? [
+          {
+            name: "embed",
+            description: t`Message with a colour, a title and a banner`,
+            run: () =>
+              openModal({ type: "create_embed", channel: props.channel }),
+          },
+        ]
+      : [],
+  );
+  const searchSpace = createMemo(() => ({
+    ...people(),
+    commands: commands(),
+  }));
 
   return (
     <>

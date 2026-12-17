@@ -75,6 +75,10 @@ export type Modals =
       cb?: (channel: Channel) => void;
     }
   | {
+      type: "create_embed";
+      channel: Channel;
+    }
+  | {
       type: "create_group";
       client: Client;
     }

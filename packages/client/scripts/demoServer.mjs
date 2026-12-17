@@ -849,6 +849,11 @@ const routes = [
       const message = publish(
         post(channel, me, body.content, Date.now(), {
           nonce: body.nonce,
+          // files aren't kept here, so neither are banners
+          embeds: body.embeds?.map(({ media: _, ...embed }) => ({
+            type: "Text",
+            ...embed,
+          })),
           replies: body.replies?.map((r) => r.id),
         }),
       );
