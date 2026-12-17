@@ -87,7 +87,7 @@ export function Dialog(props: Props) {
                 style={{
                   "min-width":
                     props.minWidth && !fullscreen()
-                      ? `${props.minWidth}px`
+                      ? `min(${props.minWidth}px, 100vw - 32px)`
                       : undefined,
                   padding: props.padding ? `${props.padding}px` : undefined,
                 }}
@@ -289,7 +289,7 @@ const ScrimSurface = styled("div", {
     padding: {
       true: {
         padding: "80px",
-        _phone: { padding: "30px" },
+        _phone: { padding: "24px 16px" },
       },
     },
     overflow: {

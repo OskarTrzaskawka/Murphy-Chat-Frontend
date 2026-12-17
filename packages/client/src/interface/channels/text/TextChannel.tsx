@@ -355,6 +355,7 @@ const Content = styled("div", {
     flexGrow: 1,
     minWidth: 0,
     minHeight: 0,
+    position: "relative",
   },
 });
 
@@ -369,6 +370,17 @@ const sidebar = cva({
     borderRadius: "var(--borderRadius-lg)",
     // color: "var(--colours-sidebar-channels-foreground)",
     // background: "var(--colours-sidebar-channels-background)",
+
+    // There is no room next to the messages, so it covers them
+    _phone: {
+      position: "absolute",
+      inset: 0,
+      zIndex: 5,
+      width: "100% !important",
+      borderRadius: 0,
+      paddingInline: "var(--gap-md)",
+      background: "var(--md-sys-color-surface-container-low)",
+    },
   },
 });
 
@@ -379,6 +391,7 @@ const WideSidebarContainer = styled("div", {
   base: {
     paddingRight: "var(--gap-md)",
     width: "360px",
+    _phone: { width: "100%", paddingRight: 0 },
   },
 });
 

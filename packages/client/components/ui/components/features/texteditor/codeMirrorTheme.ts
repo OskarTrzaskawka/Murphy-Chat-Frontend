@@ -14,9 +14,11 @@ export const baseTheme = EditorView.theme({
     fontFamily: "inherit",
     color: "var(--md-sys-color-on-surface)",
     background: "transparent",
-    // iPhones zoom in when a field has smaller text than this
-    "@media (pointer: coarse)": { fontSize: "max(16px, 1em)" },
     caretColor: "var(--md-sys-color-on-surface)",
+  },
+  // iPhones zoom in when a field has smaller text than this
+  "@media (pointer: coarse)": {
+    ".cm-content": { fontSize: "max(16px, 1em)" },
   },
   ".cm-cursor, .cm-dropCursor": {
     borderLeftColor: "var(--md-sys-color-on-surface)",

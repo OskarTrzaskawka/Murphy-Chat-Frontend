@@ -182,7 +182,12 @@ function Picker(
       ref={setFloating}
       style={
         fixed()
-          ? { position: "absolute", bottom: 0, right: 0 }
+          ? {
+              position: "fixed",
+              bottom: 0,
+              right: 0,
+              width: device.layout() === "phone" ? "100%" : undefined,
+            }
           : {
               position: position.strategy,
               top: `${position.y ?? 0}px`,
