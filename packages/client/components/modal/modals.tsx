@@ -72,7 +72,13 @@ import { UserProfileMutualGroupsModal } from "./modals/UserProfileMutualGroups";
 import { UserProfileRolesModal } from "./modals/UserProfileRoles";
 import { ViewAsRoleModal } from "./modals/ViewAsRole";
 
-// only some people ever put an embed together
+// only some people ever use these
+const CreatePollModal = lazy(async () => ({
+  default: (await import("./modals/CreatePoll")).CreatePollModal,
+}));
+const InsertTimeModal = lazy(async () => ({
+  default: (await import("./modals/InsertTime")).InsertTimeModal,
+}));
 const CreateEmbedModal = lazy(async () => ({
   default: (await import("./modals/CreateEmbed")).CreateEmbedModal,
 }));
@@ -119,6 +125,10 @@ export function RenderModal(props: ActiveModal & { onClose: () => void }) {
       return <CreateChannelModal {...modalProps} />;
     case "create_embed":
       return <CreateEmbedModal {...modalProps} />;
+    case "create_poll":
+      return <CreatePollModal {...modalProps} />;
+    case "insert_time":
+      return <InsertTimeModal {...modalProps} />;
     case "create_group":
       return <CreateGroupModal {...modalProps} />;
     case "create_invite":

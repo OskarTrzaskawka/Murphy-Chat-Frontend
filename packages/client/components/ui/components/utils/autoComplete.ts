@@ -15,7 +15,14 @@ import { Accessor, createMemo } from "solid-js";
 export interface SlashCommand {
   name: string;
   description: string;
-  run: () => void;
+  /** Wait for something to be written after the name */
+  needsText?: boolean;
+  /** Offer the people here once the name is written */
+  needsPerson?: boolean;
+  /** Do something with what is written after the name */
+  run?: (text: string) => void;
+  /** Or turn it into the message that is sent */
+  write?: (text: string) => string;
 }
 
 export interface AutoCompleteSearchSpace {

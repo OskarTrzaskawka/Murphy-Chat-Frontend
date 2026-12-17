@@ -200,6 +200,10 @@ export class TextEmbed extends MessageEmbed {
   readonly title?: string;
   readonly description?: string;
   readonly media?: File;
+  readonly imageUrl?: string;
+  readonly thumbnail?: File;
+  readonly thumbnailUrl?: string;
+  readonly footer?: string;
   readonly colour?: string;
 
   /**
@@ -215,6 +219,12 @@ export class TextEmbed extends MessageEmbed {
     this.title = embed.title!;
     this.description = embed.description!;
     this.media = embed.media ? new File(client, embed.media) : undefined;
+    this.imageUrl = embed.image_url!;
+    this.thumbnail = embed.thumbnail
+      ? new File(client, embed.thumbnail)
+      : undefined;
+    this.thumbnailUrl = embed.thumbnail_url!;
+    this.footer = embed.footer!;
     this.colour = embed.colour!;
   }
 
@@ -223,5 +233,23 @@ export class TextEmbed extends MessageEmbed {
    */
   get proxiedIconURL(): string | undefined {
     return this.iconUrl ? this.client?.proxyFile(this.iconUrl) : undefined;
+  }
+
+  /**
+   * Address of the large picture from a link
+   */
+  get proxiedImageURL(): string | undefined {
+    return this.imageUrl ? this.client?.proxyFile(this.imageUrl) : undefined;
+  }
+
+  /**
+   * Address of the small picture, wherever it comes from
+   */
+  get smallImageURL(): string | undefined {
+    return this.thumbnail
+      ? this.thumbnail.createFileURL()
+      : this.thumbnailUrl
+        ? this.client?.proxyFile(this.thumbnailUrl)
+        : undefined;
   }
 }

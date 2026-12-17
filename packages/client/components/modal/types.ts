@@ -79,6 +79,15 @@ export type Modals =
       channel: Channel;
     }
   | {
+      type: "create_poll";
+      channel: Channel;
+      question?: string;
+    }
+  | {
+      type: "insert_time";
+      onInsert: (text: string) => void;
+    }
+  | {
       type: "create_group";
       client: Client;
     }

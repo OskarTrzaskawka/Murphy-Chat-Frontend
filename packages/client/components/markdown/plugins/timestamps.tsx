@@ -11,7 +11,7 @@ import { useState } from "@murphy/state";
 import { time as Time } from "../elements";
 
 export function RenderTimestamp(props: { format: string; date: Dayjs }) {
-  const { datePerDay } = useState();
+  const { datePerMinute } = useState();
 
   /**
    * Format a time string
@@ -19,27 +19,27 @@ export function RenderTimestamp(props: { format: string; date: Dayjs }) {
   function format() {
     switch (props.format) {
       case "t":
-        return props.date.format("hh:mm");
+        return props.date.format("LT");
       case "T":
-        return props.date.format("hh:mm:ss");
+        return props.date.format("HH:mm:ss");
       case "R":
         return props.date.fromNow();
       case "D":
-        return props.date.format("DD MMMM YYYY");
+        return props.date.format("D MMMM YYYY");
       case "F":
-        return props.date.format("dddd, DD MMMM YYYY hh:mm");
+        return props.date.format("dddd, D MMMM YYYY LT");
       default:
-        return props.date.format("DD MMMM YYYY hh:mm");
+        return props.date.format("D MMMM YYYY LT");
     }
   }
 
   // Signal for current value
   const [value, setValue] = createSignal(format());
 
-  // Update if relative time & day changes
+  // Relative times change as time goes by
   onMount(() => {
     if (props.format === "R")
-      createEffect(on(datePerDay, () => setValue(format())));
+      createEffect(on(datePerMinute, () => setValue(format())));
   });
 
   return (

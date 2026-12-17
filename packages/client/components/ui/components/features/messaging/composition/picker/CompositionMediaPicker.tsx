@@ -38,6 +38,7 @@ export type MediaPickerProps = {
   ref: Setter<HTMLElement | undefined>;
   onClickGif: (_: unknown, ref?: HTMLDivElement) => void;
   onClickEmoji: (_: unknown, ref?: HTMLDivElement) => void;
+  open: (page: "gif" | "emoji" | "sticker") => void;
 };
 
 interface Props {
@@ -98,6 +99,10 @@ export function CompositionMediaPicker(props: Props) {
         onClickEmoji: (_, ref) => {
           altRef = ref;
           setShow((current) => (current === "emoji" ? undefined : "emoji"));
+        },
+        open: (page) => {
+          altRef = undefined;
+          setShow(page);
         },
       })}
       <Presence>

@@ -69,6 +69,37 @@ const completionTheme = EditorView.theme({
     "object-fit": "contain",
     padding: "var(--gap-xxs)",
   },
+  ".cm-tooltip.cm-tooltip-autocomplete.autocomplete-tooltip-command": {
+    width: "min(720px, calc(100vw - 32px))",
+    padding: "8px",
+    "border-radius": "var(--borderRadius-lg)",
+  },
+  ".cm-tooltip.autocomplete-tooltip-command > ul": { "max-width": "none" },
+  ".cm-tooltip.autocomplete-tooltip-command > ul > li": {
+    "flex-direction": "column",
+    "align-items": "flex-start",
+    gap: "2px",
+    padding: "9px 12px",
+    "border-radius": "var(--borderRadius-md)",
+  },
+  ".autocomplete-tooltip-command .cm-completionLabel": {
+    "font-size": "16px",
+    "font-weight": 600,
+  },
+  ".autocomplete-tooltip-command .cm-completionDetail": {
+    margin: 0,
+    "font-size": "13px",
+    "font-style": "normal",
+    "white-space": "normal",
+    opacity: 0.75,
+  },
+  ".cm-command-header": {
+    padding: "6px 12px",
+    "font-size": "13px",
+    "font-weight": 700,
+    "list-style": "none",
+    opacity: 0.75,
+  },
   ".cm-role-preview": {
     display: "inline-block",
     width: "12px",
@@ -105,6 +136,14 @@ export function codeMirrorAutoComplete(
       ) {
         return (
           "autocomplete-tooltip autocomplete-tooltip-mention " +
+          autocompleteScrollbarClasses
+        );
+      } else if (
+        completions[0]?.type == "command" ||
+        completions[0]?.type == "time"
+      ) {
+        return (
+          "autocomplete-tooltip autocomplete-tooltip-command " +
           autocompleteScrollbarClasses
         );
       } else if (completions[0]?.type == "channel") {

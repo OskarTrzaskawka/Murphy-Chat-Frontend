@@ -81,15 +81,34 @@ const Description = styled("div", {
   },
 });
 
+const Footer = styled("span", {
+  base: { fontSize: "11px", opacity: 0.75, overflowWrap: "anywhere" },
+});
+
+const Thumbnail = styled("img", {
+  base: {
+    width: "72px",
+    height: "72px",
+    flexShrink: 0,
+    objectFit: "cover",
+    borderRadius: "var(--borderRadius-md)",
+  },
+});
+
 /**
  * Text Embed
  */
 export function TextEmbed(props: {
   embed: TextEmbedClass | WebsiteEmbed;
-  /** Picture that isn't uploaded yet, while putting an embed together */
+  /** Pictures that aren't uploaded yet, while putting an embed together */
   banner?: string;
+  thumbnail?: string;
 }) {
   const { openModal } = useModals();
+  const written = () =>
+    props.embed.type === "Text" ? (props.embed as TextEmbedClass) : undefined;
+  const banner = () => props.banner ?? written()?.proxiedImageURL;
+  const thumbnail = () => props.thumbnail ?? written()?.smallImageURL;
 
   return (
     <Base style={{ "border-color": props.embed.colour }}>
@@ -166,12 +185,24 @@ export function TextEmbed(props: {
           <Attachment file={(props.embed as TextEmbedClass).media!} />
         </Show>
 
-        <Show when={props.banner}>
+        <Show when={banner()}>
           <img
-            src={props.banner}
+            src={banner()}
             alt=""
-            class={css({ borderRadius: "var(--borderRadius-md)" })}
+            loading="lazy"
+            class={css({
+              maxWidth: "100%",
+              maxHeight: "400px",
+              objectFit: "contain",
+              alignSelf: "flex-start",
+              borderRadius: "var(--borderRadius-md)",
+            })}
+            onError={(e) => (e.currentTarget.style.display = "none")}
           />
+        </Show>
+
+        <Show when={written()?.footer}>
+          <Footer>{written()!.footer}</Footer>
         </Show>
 
         <Show when={props.embed.type === "Website"}>
@@ -232,6 +263,15 @@ export function TextEmbed(props: {
           </Switch>
         </Show>
       </Content>
+
+      <Show when={thumbnail()}>
+        <Thumbnail
+          src={thumbnail()}
+          alt=""
+          loading="lazy"
+          onError={(e) => (e.currentTarget.style.display = "none")}
+        />
+      </Show>
 
       <Show
         when={

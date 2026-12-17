@@ -1783,6 +1783,14 @@ export interface components {
             description?: string | null;
             /** @description ID of uploaded autumn file */
             media?: components["schemas"]["File"] | null;
+            /** @description URL to a large picture, instead of an uploaded one */
+            image_url?: string | null;
+            /** @description Uploaded file that is shown small, next to the text */
+            thumbnail?: components["schemas"]["File"] | null;
+            /** @description URL to a small picture, instead of an uploaded one */
+            thumbnail_url?: string | null;
+            /** @description Small line below everything else */
+            footer?: string | null;
             /** @description CSS Colour */
             colour?: string | null;
         } | {
@@ -1981,6 +1989,14 @@ export interface components {
             title?: string | null;
             description?: string | null;
             media?: string | null;
+            /** @description Address of a large picture, instead of an uploaded one */
+            image_url?: string | null;
+            /** @description Id of an uploaded picture that is shown small, next to the text */
+            thumbnail?: string | null;
+            /** @description Address of a small picture, instead of an uploaded one */
+            thumbnail_url?: string | null;
+            /** @description Small line below everything else */
+            footer?: string | null;
             colour?: string | null;
         };
         /** @description Bulk Message Response */

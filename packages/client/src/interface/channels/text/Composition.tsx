@@ -29,11 +29,11 @@ import {
   MessageBox,
   MessageReplyPreview,
 } from "@murphy/ui";
+import type { MediaPickerProps } from "@murphy/ui/components/features/messaging/composition/picker/CompositionMediaPicker";
 import { Symbol } from "@murphy/ui/components/utils/Symbol";
-import {
-  type SlashCommand,
-  useSearchSpace,
-} from "@murphy/ui/components/utils/autoComplete";
+import { useSearchSpace } from "@murphy/ui/components/utils/autoComplete";
+
+import { useSlashCommands } from "./slashCommands";
 
 interface Props {
   /**
@@ -57,7 +57,7 @@ export function MessageComposition(props: Props) {
   const instance = useInstance();
   const { limits } = useInstance();
   const { layout } = useDevice();
-  const { openModal, showError } = useModals();
+  const { showError } = useModals();
 
   const isTimedOut = createIsTimedOut(
     () => props.channel.server?.member?.timeout,
@@ -217,13 +217,16 @@ export function MessageComposition(props: Props) {
     }
     stopTyping();
 
-    const command = commands().find(
-      ({ name }) =>
-        typeof useContent !== "string" && draft().content === `/${name}`,
-    );
-    if (command) {
+    const found =
+      typeof useContent === "string" ? undefined : findCommand(currentValue());
+    if (found?.command.run) {
       state.draft.setDraft(props.channel.id, { content: "" });
-      return command.run();
+      return found.command.run(found.text);
+    }
+    if (found?.command.write) {
+      const content = found.command.write(found.text);
+      if (!content) return;
+      state.draft.setDraft(props.channel.id, { content });
     }
     props.onMessageSend?.();
 
@@ -353,20 +356,11 @@ export function MessageComposition(props: Props) {
 
   const people = useSearchSpace(() => props.channel, client);
 
-  /**
-   * What can be done by typing a slash
-   */
-  const commands = createMemo((): SlashCommand[] =>
-    props.channel.havePermission("SendEmbeds")
-      ? [
-          {
-            name: "embed",
-            description: t`Message with a colour, a title and a banner`,
-            run: () =>
-              openModal({ type: "create_embed", channel: props.channel }),
-          },
-        ]
-      : [],
+  let openPicker: MediaPickerProps["open"] | undefined;
+  const { commands, find: findCommand } = useSlashCommands(
+    () => props.channel,
+    (text) => setNodeReplacement([text]),
+    (page) => openPicker?.(page),
   );
   const searchSpace = createMemo(() => ({
     ...people(),
@@ -478,7 +472,12 @@ export function MessageComposition(props: Props) {
                         <Symbol>mood</Symbol>
                       </IconButton>
                     </MessageBox.InlineIcon>
-                    <div ref={triggerProps.ref} />
+                    <div
+                      ref={(element) => {
+                        triggerProps.ref(element);
+                        openPicker = triggerProps.open;
+                      }}
+                    />
                   </>
                 )}
               </CompositionMediaPicker>
