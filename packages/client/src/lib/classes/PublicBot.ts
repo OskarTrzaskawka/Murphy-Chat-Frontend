@@ -20,6 +20,8 @@ export class PublicBot {
    * Permissions the bot asks for (0n when unset or the instance doesn't send them)
    */
   readonly defaultPermissions: bigint;
+  /** Whether our team has checked the bot */
+  readonly verified: boolean;
 
   /**
    * Construct Public Bot
@@ -37,6 +39,7 @@ export class PublicBot {
         } as APIFile)
       : undefined;
     this.description = data.description!;
+    this.verified = !!data.verified;
 
     const requested = data.default_permissions as number | null | undefined;
     this.defaultPermissions = requested != null ? BigInt(requested) : 0n;

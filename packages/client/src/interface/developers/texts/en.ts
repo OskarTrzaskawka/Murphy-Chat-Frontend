@@ -42,11 +42,11 @@ export default {
             "Tick Allow others to invite your bot and save.",
             "Press Copy Invite URL and share the link until at least 5 servers use your bot.",
             "Scroll down to Public list. Choose what the bot does, tick the languages that it speaks, write a description of 30 to 200 characters and add up to 5 tags.",
-            "Press Add to the public list.",
+            "Press Send it for a check and keep the bot online. Somebody on our team tries it out.",
           ],
         },
         {
-          text: "The bot appears at once, without waiting for approval. The list can take up to a minute to show changes. The same part of the settings always shows what is still missing, with a tick next to everything that is done.",
+          text: "You get a message when we are done. If something has to change, it says what, and you can send the bot again. Later changes of the description are checked too, and until then the list shows the old one. The same part of the settings always shows what is still missing, with a tick next to everything that is done.",
         },
         {
           table: [
@@ -77,7 +77,7 @@ export default {
           text: "The order is simple: more servers come first, then bots that are online. So keep your program running.",
         },
         {
-          text: "We remove bots that spam, steal data, pretend to be somebody else or don't do what they promise. Those can't come back.",
+          text: "We check every bot so that nobody invites one that raids servers. Ask only for permissions that the bot needs: one that wants to ban, kick and delete channels without a reason is turned down. Until we have checked it, a bot can be on 20 servers at most. We remove bots that spam, steal data, pretend to be somebody else or don't do what they promise. Those can't come back.",
         },
       ],
     },

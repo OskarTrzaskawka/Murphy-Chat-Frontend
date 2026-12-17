@@ -8,6 +8,8 @@
 import { createServer } from "node:http";
 import { WebSocketServer } from "ws";
 
+import { teamRoutes } from "./demoTeam.mjs";
+
 const PORT = 14702;
 const BASE = `http://localhost:${PORT}`;
 const APP = "http://localhost:5173";
@@ -521,6 +523,7 @@ const messageOf = (channel, id) => {
 };
 
 const routes = [
+  ...teamRoutes({ me, users, servers, demoIcon, ulid, ago, fail }),
   [
     "GET",
     "/discover/servers",
@@ -653,6 +656,37 @@ const routes = [
   ],
   ["GET", "/sync/unreads", () => [...unreads.values()]],
   ["GET", "/users/:id", ([id]) => users.get(id === "@me" ? me._id : id)],
+  [
+    "GET",
+    "/bots/@me",
+    () => ({
+      bots: [
+        {
+          _id: murphy._id,
+          owner: me._id,
+          token: "demo-token",
+          public: true,
+          default_permissions: 0,
+        },
+      ],
+      users: [murphy],
+    }),
+  ],
+  [
+    "GET",
+    "/bots/:id/discover",
+    () => ({
+      listed: false,
+      qualifies: true,
+      banned: false,
+      public: true,
+      has_avatar: true,
+      servers: 7,
+      servers_needed: 5,
+      verified: false,
+      answer: "Bot nie odpowiada na komendę /pomoc.",
+    }),
+  ],
   [
     "PATCH",
     "/users/:id",

@@ -42,11 +42,11 @@ export default {
             "Zaznacz Pozwól innym zapraszać Twojego bota i zapisz.",
             "Kliknij Skopiuj URL zaproszenia i wysyłaj go, aż bota będzie używać co najmniej 5 serwerów.",
             "Zjedź niżej do części Lista publiczna. Wybierz, co bot robi, zaznacz języki, w których mówi, napisz opis od 30 do 200 znaków i dodaj do 5 tagów.",
-            "Kliknij Dodaj do publicznej listy.",
+            "Kliknij Wyślij do sprawdzenia i zostaw bota włączonego. Ktoś z naszego zespołu go wypróbuje.",
           ],
         },
         {
-          text: "Bot pojawi się od razu, bez czekania na zgodę. Zmiany na liście widać najpóźniej po minucie. Ta sama część ustawień zawsze pokazuje, czego jeszcze brakuje: przy każdej spełnionej rzeczy jest zielony znaczek.",
+          text: "Gdy skończymy, dostaniesz wiadomość. Jeśli coś trzeba poprawić, będzie w niej napisane co, i możesz wysłać bota ponownie. Późniejsze zmiany opisu też sprawdzamy, a do tego czasu lista pokazuje stary. Ta sama część ustawień zawsze pokazuje, czego jeszcze brakuje: przy każdej spełnionej rzeczy jest zielony znaczek.",
         },
         {
           table: [
@@ -74,7 +74,7 @@ export default {
           text: "Kolejność jest prosta: najpierw boty z większą liczbą serwerów, potem te, które są online. Dlatego program powinien działać bez przerwy.",
         },
         {
-          text: "Usuwamy boty, które spamują, kradną dane, podszywają się pod kogoś albo nie robią tego, co obiecują. Takie boty nie mogą wrócić.",
+          text: "Sprawdzamy każdego bota, żeby nikt nie zaprosił takiego, który niszczy serwery. Proś tylko o uprawnienia, których bot potrzebuje: taki, który bez powodu chce banować, wyrzucać i usuwać kanały, zostanie odrzucony. Dopóki go nie sprawdzimy, bot może być najwyżej na 20 serwerach. Usuwamy boty, które spamują, kradną dane, podszywają się pod kogoś albo nie robią tego, co obiecują. Takie boty nie mogą wrócić.",
         },
       ],
     },

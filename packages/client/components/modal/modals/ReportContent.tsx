@@ -19,6 +19,8 @@ import {
 import { useModals } from "..";
 import { Modals } from "../types";
 
+import { useReportReasons } from "./reportReasons";
+
 const CONTENT_REPORT_REASONS: API.ContentReportReason[] = [
   "Illegal",
   "IllegalGoods",
@@ -55,30 +57,7 @@ export function ReportContentModal(
   const { t } = useLingui();
   const { showError } = useModals();
 
-  const strings: Record<
-    API.ContentReportReason | API.UserReportReason,
-    string
-  > = {
-    Illegal: t`Content breaks one or more laws`,
-    IllegalGoods: t`Drugs or illegal goods`,
-    IllegalExtortion: t`Extortion or blackmail`,
-    IllegalPornography: t`Revenge or underage pornography`,
-    IllegalHacking: t`Illegal hacking or cracking`,
-    ExtremeViolence: t`Extreme violence, gore or animal cruelty`,
-    PromotesHarm: t`Promotes harm`,
-    UnsolicitedSpam: t`Unsolicited advertising or spam`,
-    Raid: t`Raid or spam attack`,
-    SpamAbuse: t`Spam or similar platform abuse`,
-    ScamsFraud: t`Scams or fraud`,
-    Malware: t`Malware or phishing`,
-    Harassment: t`Harassment or cyberbullying`,
-    NoneSpecified: t`Other`,
-
-    InappropriateProfile: t`User's profile has inappropriate content`,
-    Impersonation: t`Impersonation`,
-    BanEvasion: t`Ban evasion`,
-    Underage: t`Not of minimum age to use the platform`,
-  };
+  const reasonNames = useReportReasons();
 
   const group = createFormGroup({
     category: createFormControl("", { required: true }),
@@ -188,7 +167,9 @@ export function ReportContentModal(
               <Trans>Please select a reason</Trans>
             </MenuItem>
             <For each={reasons}>
-              {(value) => <MenuItem value={value}>{strings[value]}</MenuItem>}
+              {(value) => (
+                <MenuItem value={value}>{reasonNames()[value]}</MenuItem>
+              )}
             </For>
           </Form2.Select>
 

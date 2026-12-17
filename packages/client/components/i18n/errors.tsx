@@ -165,6 +165,8 @@ export function useError() {
           return t`You have this user blocked.`;
         case "BlockedByOther":
           return t`This user has blocked you.`;
+        case "BotNotVerified":
+          return t`This bot has to be checked by our team before more servers can add it.`;
         case "BotIsPrivate":
           return t`This bot is private and can only be added by the creator.`;
         case "CannotEditMessage":

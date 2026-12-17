@@ -27,6 +27,8 @@ import { Section } from "../../_layout/Section";
 import { Need, Needs } from "../../server/listing/Needs";
 import { Fields } from "../../server/listing/styles";
 
+import { useBotCategoryNames } from "./categoryNames";
+
 /**
  * Put a bot into the public list, or see what it still needs
  */
@@ -54,7 +56,7 @@ function Form(props: { bot: Bot; status: BotListingStatus }) {
   const ownLanguage = useListLanguage();
 
   /* eslint-disable solid/reactivity */
-  const saved = props.status.listing;
+  const saved = props.status.request ?? props.status.listing;
   const [category, setCategory] = createSignal<BotCategory>(
     saved?.category ?? "Utility",
   );
@@ -68,16 +70,7 @@ function Form(props: { bot: Bot; status: BotListingStatus }) {
 
   const length = () => [...description().trim()].length;
 
-  const categoryName = (name: BotCategory) =>
-    ({
-      Moderation: t`Moderation`,
-      Music: t`Music`,
-      Fun: t`Fun`,
-      Games: t`Games`,
-      Utility: t`Useful`,
-      Social: t`Community`,
-      Other: t`Other`,
-    })[name];
+  const categoryName = useBotCategoryNames();
 
   function toggleLanguage(code: string) {
     setLanguages((now) =>
@@ -112,7 +105,7 @@ function Form(props: { bot: Bot; status: BotListingStatus }) {
             .filter(Boolean)
             .slice(0, 5),
         }),
-      t`Your bot is in the public list.`,
+      t`Thank you. Our team checks your bot now.`,
     );
 
   const remove = () =>
@@ -168,10 +161,26 @@ function Form(props: { bot: Bot; status: BotListingStatus }) {
             <Need met={languages().length > 0}>
               <Trans>At least one language</Trans>
             </Need>
+            <Need met={props.status.verified}>
+              <Trans>Our team has checked it</Trans>
+            </Need>
             <Need met={props.status.listed}>
               <Trans>It is in the list</Trans>
             </Need>
           </Needs>
+          <Show when={props.status.request}>
+            <p>
+              <Trans>
+                Our team is checking your bot. Keep it online, and you will get
+                a message when we are done.
+              </Trans>
+            </p>
+          </Show>
+          <Show when={props.status.answer && !props.status.request}>
+            <p>
+              <Trans>This has to change first:</Trans> {props.status.answer}
+            </p>
+          </Show>
         </Show>
       </Section>
 
@@ -241,10 +250,10 @@ function Form(props: { bot: Bot; status: BotListingStatus }) {
               {props.status.listed ? (
                 <Trans>Save</Trans>
               ) : (
-                <Trans>Add to the public list</Trans>
+                <Trans>Send it for a check</Trans>
               )}
             </Button>
-            <Show when={props.status.listed}>
+            <Show when={props.status.listed || props.status.request}>
               <Button variant="text" isDisabled={busy()} onPress={remove}>
                 <Trans>Remove from the list</Trans>
               </Button>

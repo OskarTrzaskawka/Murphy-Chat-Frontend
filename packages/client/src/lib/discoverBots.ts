@@ -33,6 +33,12 @@ export type BotListingStatus = {
   has_avatar: boolean;
   servers: number;
   servers_needed: number;
+  /** Whether somebody on our team has checked it */
+  verified: boolean;
+  /** What waits for somebody to check it */
+  request?: BotListing;
+  /** Why the last request was turned down */
+  answer?: string;
   listing?: BotListing;
 };
 

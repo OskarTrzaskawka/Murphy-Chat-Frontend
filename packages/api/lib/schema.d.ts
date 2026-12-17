@@ -843,6 +843,9 @@ export interface components {
             type: "BotIsPrivate";
         } | {
             /** @enum {string} */
+            type: "BotNotVerified";
+        } | {
+            /** @enum {string} */
             type: "CannotReportYourself";
         } | {
             /** @enum {string} */
@@ -1368,6 +1371,8 @@ export interface components {
              * @description Permissions the bot will ask for
              */
             default_permissions?: number | null;
+            /** @description Whether the team has checked the bot */
+            verified?: boolean;
         };
         /** @description Bot Response */
         FetchBotResponse: {

@@ -156,7 +156,17 @@ export function AddBotModal(props: DialogProps & Modals & { type: "add_bot" }) {
 
           <Column gap="sm" align>
             <Text class="label" size="small">
-              <Trans>Bots are not verified by Murphy Chat.</Trans>
+              <Show
+                when={props.invite.verified}
+                fallback={
+                  <Trans>
+                    Our team has not checked this bot. Add it only if you trust
+                    the person who made it.
+                  </Trans>
+                }
+              >
+                <Trans>Our team has checked this bot.</Trans>
+              </Show>
             </Text>
             <Text class="label" size="small">
               <Trans>The bot will not be granted any permissions.</Trans>

@@ -1,5 +1,5 @@
 import { BRAND } from "@murphy/common/lib/brand";
-import { Show } from "solid-js";
+import { lazy, Show } from "solid-js";
 
 import { Trans, useLingui } from "@lingui/solid/macro";
 import { Server } from "@murphy/lib";
@@ -31,7 +31,11 @@ import { OtherProjects } from "./user/OtherProjects";
 import { Premium } from "./user/Premium";
 import { Privacy } from "./user/Privacy";
 import { EditProfile } from "./user/profile";
+import { allowed, useTeamAccess } from "./user/team/shared";
 import { VoiceSettings } from "./user/voice/VoiceSettings";
+
+// nobody else has to download the panel of our team
+const TeamPanel = lazy(() => import("./user/team"));
 
 const Config: SettingsConfiguration<{ server: Server }> = {
   /**
@@ -63,6 +67,8 @@ const Config: SettingsConfiguration<{ server: Server }> = {
       const bot = client().bots.get(id.substring("bots/".length))!;
       return <ViewBot bot={bot!} />;
     }
+
+    if (id?.startsWith("team")) return <TeamPanel page={id} />;
 
     switch (id) {
       case "account":
@@ -115,6 +121,7 @@ const Config: SettingsConfiguration<{ server: Server }> = {
     const { logout } = useClientLifecycle();
     const { limits, config } = useInstance();
     const { t } = useLingui();
+    const team = useTeamAccess().data;
 
     return {
       context: null!,
@@ -379,6 +386,79 @@ const Config: SettingsConfiguration<{ server: Server }> = {
               title: <Trans>Other projects</Trans>,
               description: <Trans>The Murphy bot and Murphy Hub.</Trans>,
               search: t`Murphy Hub Discord bot website`,
+            },
+          ],
+        },
+        {
+          hidden: !team?.member,
+          title: <Trans>For the creators</Trans>,
+          entries: [
+            {
+              id: "team",
+              icon: <Symbol size={20}>shield_person</Symbol>,
+              title: <Trans>Team panel</Trans>,
+              description: (
+                <Trans>
+                  Only for the people who make Murphy Chat. Everything that you
+                  do here is written into the log.
+                </Trans>
+              ),
+              search: t`Team panel creators numbers`,
+            },
+            {
+              id: "team-bots",
+              hidden: !allowed(team, "Bots"),
+              icon: <Symbol size={20}>smart_toy</Symbol>,
+              title: <Trans>Check bots</Trans>,
+              description: (
+                <Trans>
+                  Bots get into the public list only after one of us has looked
+                  at them.
+                </Trans>
+              ),
+              search: t`Team check bots verify`,
+            },
+            {
+              id: "team-people",
+              hidden: !allowed(team, "People", "Badges", "Premium"),
+              icon: <Symbol size={20}>group</Symbol>,
+              title: <Trans>People</Trans>,
+              description: <Trans>Badges, Premium and suspensions.</Trans>,
+              search: t`Team people badges Premium suspend ban`,
+            },
+            {
+              id: "team-servers",
+              hidden: !allowed(team, "Servers"),
+              icon: <Symbol size={20}>dns</Symbol>,
+              title: <Trans>Servers</Trans>,
+              description: <Trans>Which servers may be in the list.</Trans>,
+              search: t`Team servers official list`,
+            },
+            {
+              id: "team-reports",
+              hidden: !allowed(team, "Reports"),
+              icon: <Symbol size={20}>flag</Symbol>,
+              title: <Trans>Reports</Trans>,
+              description: <Trans>What people complain about.</Trans>,
+              search: t`Team reports complaints`,
+            },
+            {
+              id: "team-members",
+              hidden: !team?.owner,
+              icon: <Symbol size={20}>key</Symbol>,
+              title: <Trans>Access</Trans>,
+              description: (
+                <Trans>Who is on the team, and what they may do.</Trans>
+              ),
+              search: t`Team access permissions add`,
+            },
+            {
+              id: "team-log",
+              hidden: !allowed(team, "Log"),
+              icon: <Symbol size={20}>history</Symbol>,
+              title: <Trans>Team log</Trans>,
+              description: <Trans>Who did what. Nobody can change it.</Trans>,
+              search: t`Team log history`,
             },
           ],
         },
