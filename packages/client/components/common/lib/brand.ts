@@ -38,6 +38,7 @@ export const BRAND: Readonly<{
   supportInvite: "support",
   premiumUrl: "https://themurphybot.com/premium",
   hubUrl: "https://list.themurphybot.com",
+  developerDocsUrl: "/developers",
 };
 
 /**

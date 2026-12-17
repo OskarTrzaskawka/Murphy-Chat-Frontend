@@ -66,7 +66,9 @@ function CreateBot() {
             window.open(BRAND.developerDocsUrl, "_blank", "noopener,noreferrer")
           }
           description={
-            <Trans>Learn more about how to create bots on Murphy Chat.</Trans>
+            <Trans>
+              Your first bot in five minutes, and how to get it on our list.
+            </Trans>
           }
         >
           <Trans>Developer Documentation</Trans>

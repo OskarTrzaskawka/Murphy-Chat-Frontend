@@ -60,7 +60,6 @@ export function CreateEmbedModal(
     banner.isEmpty() &&
     thumbnail.isEmpty();
   const canSend = () =>
-    !group.isPending &&
     group.isValid &&
     !isEmpty() &&
     !badLink() &&
@@ -129,7 +128,7 @@ export function CreateEmbedModal(
             void submit(new Event("submit"));
             return false;
           },
-          isDisabled: !canSend(),
+          isDisabled: group.isPending || !canSend(),
         },
       ]}
       isDisabled={group.isPending}
@@ -195,11 +194,6 @@ export function CreateEmbedModal(
 
 const Preview = styled("div", {
   base: {
-    position: "sticky",
-    top: 0,
-    zIndex: 1,
-    maxHeight: "260px",
-    overflowY: "auto",
     padding: "14px",
     borderRadius: "var(--borderRadius-lg)",
     background: "var(--md-sys-color-surface-container-lowest)",

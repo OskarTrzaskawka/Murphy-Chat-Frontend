@@ -30,6 +30,7 @@ import {
   Page,
   SearchBox,
 } from "./discover/styles";
+import { DiscoverTabs } from "./discover/Tabs";
 import {
   languageName,
   LIST_LANGUAGES,
@@ -111,6 +112,7 @@ export function Discover() {
             </Header>
             <Page use:scrollable>
               <Hero style={{ "background-image": `url("${contours}")` }}>
+                <DiscoverTabs texts={text()} />
                 <h1>{text().title}</h1>
                 <p>{text().intro}</p>
                 <SearchBox>

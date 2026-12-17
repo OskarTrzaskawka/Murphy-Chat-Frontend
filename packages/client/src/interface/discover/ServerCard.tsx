@@ -2,6 +2,7 @@ import { createSignal, For, Show } from "solid-js";
 
 import { styled } from "styled-system/jsx";
 
+import type { File as APIFile } from "@murphy/api";
 import { useClient } from "@murphy/client";
 import { File } from "@murphy/lib";
 import type { ListedServer } from "@murphy/lib/discover";
@@ -21,27 +22,74 @@ export function ServerCard(props: {
   joined: boolean;
   onJoin: () => Promise<void>;
 }) {
+  const number = (value: number) => value.toLocaleString(props.language);
+
+  return (
+    <ListCard
+      name={props.server.name}
+      description={props.server.description}
+      icon={props.server.icon}
+      banner={props.server.banner}
+      animated={props.server.premium}
+      official={props.server.official ? props.texts.official : undefined}
+      premium={props.server.premium}
+      labels={[
+        languageName(props.server.language, props.language),
+        ...props.server.tags.slice(0, 3),
+      ]}
+      online={number(props.server.online)}
+      onlineLabel={props.texts.online}
+      count={number(props.server.members)}
+      countIcon="group"
+      countLabel={props.texts.members}
+      action={props.joined ? props.texts.open : props.texts.join}
+      done={props.joined}
+      onAction={props.onJoin}
+    />
+  );
+}
+
+/**
+ * Card in one of the public lists
+ */
+export function ListCard(props: {
+  name: string;
+  description: string;
+  icon: APIFile;
+  banner?: APIFile | null;
+  /** Whether its pictures may move */
+  animated: boolean;
+  /** What to say about the tick next to the name */
+  official?: string;
+  premium?: boolean;
+  labels: string[];
+  /** How many are online, or only whether it is */
+  online: string | boolean;
+  onlineLabel?: string;
+  count: string;
+  countIcon: string;
+  countLabel: string;
+  action: string;
+  /** Whether the action was already done */
+  done?: boolean;
+  onAction: () => Promise<void>;
+}) {
   const client = useClient();
   const [busy, setBusy] = createSignal(false);
 
-  const icon = () =>
-    new File(client(), props.server.icon).createFileURL(props.server.premium);
-  const banner = () =>
-    props.server.banner
-      ? new File(client(), props.server.banner).createFileURL(
-          props.server.premium,
-        )
-      : undefined;
-  const number = (value: number) => value.toLocaleString(props.language);
+  const url = (file: APIFile) =>
+    new File(client(), file).createFileURL(props.animated);
+  const icon = () => url(props.icon);
+  const banner = () => (props.banner ? url(props.banner) : undefined);
 
-  async function join() {
+  async function act() {
     setBusy(true);
-    await props.onJoin();
+    await props.onAction();
     setBusy(false);
   }
 
   return (
-    <Card data-premium={props.server.premium || undefined}>
+    <Card data-premium={props.premium || undefined}>
       <Banner>
         {/* without a banner, the icon gives the card its colours */}
         <img
@@ -56,49 +104,48 @@ export function ServerCard(props: {
           size={56}
           shape="rounded-square"
           src={icon()}
-          fallback={props.server.name}
+          fallback={props.name}
         />
       </Icon>
       <h3>
-        <Show when={props.server.official}>
-          <Tooltip content={props.texts.official} placement="top">
+        <Show when={props.official}>
+          <Tooltip content={props.official!} placement="top">
             <Symbol size={20} fill>
               verified
             </Symbol>
           </Tooltip>
         </Show>
-        <Show when={props.server.premium && !props.server.official}>
+        <Show when={props.premium && !props.official}>
           <Tooltip content="Murphy Premium" placement="top">
             <Symbol size={20} fill>
               workspace_premium
             </Symbol>
           </Tooltip>
         </Show>
-        <span>{props.server.name}</span>
+        <span>{props.name}</span>
       </h3>
-      <p>{props.server.description}</p>
+      <p>{props.description}</p>
       <Tags>
-        <li>{languageName(props.server.language, props.language)}</li>
-        <For each={props.server.tags.slice(0, 3)}>
-          {(tag) => <li>{tag}</li>}
-        </For>
+        <For each={props.labels}>{(label) => <li>{label}</li>}</For>
       </Tags>
       <Footer>
-        <span title={props.texts.online}>
-          <i data-online />
-          {number(props.server.online)}
-        </span>
-        <span title={props.texts.members}>
-          <Symbol size={18}>group</Symbol>
-          {number(props.server.members)}
+        <Show when={props.online}>
+          <span title={props.onlineLabel}>
+            <i data-online />
+            {props.online === true ? "Online" : props.online}
+          </span>
+        </Show>
+        <span title={props.countLabel}>
+          <Symbol size={18}>{props.countIcon}</Symbol>
+          {props.count}
         </span>
         <Button
           size="sm"
-          variant={props.joined ? "tonal" : "filled"}
+          variant={props.done ? "tonal" : "filled"}
           isDisabled={busy()}
-          onPress={() => void join()}
+          onPress={() => void act()}
         >
-          {props.joined ? props.texts.open : props.texts.join}
+          {props.action}
         </Button>
       </Footer>
     </Card>

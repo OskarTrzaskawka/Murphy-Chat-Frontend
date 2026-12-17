@@ -2,6 +2,7 @@ import { createSignal, onMount } from "solid-js";
 
 import { Trans, useLingui } from "@lingui/solid/macro";
 
+import type { DesktopActivityText } from "@murphy/client/DesktopActivity";
 import type { NativeVoiceKeys } from "@murphy/rtc";
 import { CategoryButton, Column, Toggle } from "@murphy/ui";
 import { Symbol } from "@murphy/ui/components/utils/Symbol";
@@ -14,6 +15,8 @@ declare type DesktopConfig = {
   spellchecker: boolean;
   hardwareAcceleration: boolean;
   discordRpc: boolean;
+  /** Missing in versions before 1.0.5 */
+  discordRpcNames?: boolean;
   windowState: {
     isMaximised: boolean;
   };
@@ -44,6 +47,8 @@ declare global {
       screenPickerCallback(idx: number, audio: boolean): void;
       isWayland?(): Promise<boolean>;
       voiceKeys?: NativeVoiceKeys;
+      /** Say on Discord what somebody is doing */
+      setActivity?(activity: DesktopActivityText | null): void;
       /** Follow links that start with murphy:// */
       onNavigate?(callback: (path: string) => void): void;
     };
@@ -91,6 +96,7 @@ export default function Native() {
       set({ startMinimisedToTray: !config().startMinimisedToTray }),
     customFrame: () => set({ customFrame: !config().customFrame }),
     discordRpc: () => set({ discordRpc: !config().discordRpc }),
+    discordRpcNames: () => set({ discordRpcNames: !config().discordRpcNames }),
     spellchecker: () => set({ spellchecker: !config().spellchecker }),
     hardwareAcceleration: () =>
       set({ hardwareAcceleration: !config().hardwareAcceleration }),
@@ -104,7 +110,7 @@ export default function Native() {
   ) {
     return (
       <CategoryButton
-        action={<Toggle checked={config()[key]} />}
+        action={<Toggle checked={!!config()[key]} />}
         onClick={toggles[key]}
         icon={<Symbol>{icon}</Symbol>}
         description={description}
@@ -153,8 +159,16 @@ export default function Native() {
           "discordRpc",
           "groups_2",
           t`Discord RPC`,
-          t`Show Murphy Chat in your Discord activity.`,
+          t`Show what you are doing here in your Discord activity.`,
         )}
+        {config().discordRpc &&
+          window.native.setActivity &&
+          CheckboxButton(
+            "discordRpcNames",
+            "badge",
+            t`Show names on Discord`,
+            t`Everyone who sees your Discord profile can then read who you are writing with and on which server.`,
+          )}
         {CheckboxButton(
           "spellchecker",
           "spellcheck",

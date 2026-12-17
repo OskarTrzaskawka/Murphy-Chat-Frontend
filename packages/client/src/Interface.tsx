@@ -2,10 +2,12 @@ import {
   createEffect,
   createSignal,
   JSX,
+  lazy,
   Match,
   on,
   onCleanup,
   onMount,
+  Show,
   Switch,
 } from "solid-js";
 
@@ -36,6 +38,8 @@ import { useLingui } from "@lingui/solid/macro";
 import { Keybind, KeybindAction } from "@murphy/keybinds";
 import { SlideDrawer } from "../components/ui/components/navigation/SlideDrawer";
 import { Sidebar } from "./interface/Sidebar";
+
+const DesktopActivity = lazy(() => import("@murphy/client/DesktopActivity"));
 
 /**
  * Application layout
@@ -196,6 +200,9 @@ const Interface = (props: { children: JSX.Element }) => {
         </Switch>
 
         <NotificationsWorker />
+        <Show when={window.native?.setActivity && lifecycle.loadedOnce()}>
+          <DesktopActivity />
+        </Show>
       </AppRoot>
     </MessageCache>
   );

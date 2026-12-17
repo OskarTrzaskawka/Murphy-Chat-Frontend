@@ -120,6 +120,7 @@ export function codeMirrorAutoCompleteSource(
 
       return {
         type: "user",
+        id: user.id,
         label: ("@" + displayName).normalize("NFKC"),
         displayLabel: displayName,
         detail:
@@ -201,10 +202,12 @@ export function codeMirrorAutoCompleteSource(
     ) {
       return {
         from: written.length - person[2].length,
-        options: users().map((user) => ({
-          ...user,
-          label: person[2] ? user.label : user.displayLabel,
-        })),
+        options: users()
+          .filter((user) => user.id !== client().user?.id)
+          .map((user) => ({
+            ...user,
+            label: person[2] ? user.label : user.displayLabel,
+          })),
         validFor: RE_person,
       } as CompletionResult;
     }

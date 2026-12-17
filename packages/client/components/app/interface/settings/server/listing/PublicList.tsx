@@ -1,8 +1,7 @@
-import { type JSX, createSignal, For, Show } from "solid-js";
+import { createSignal, For, Show } from "solid-js";
 
 import { Trans, useLingui } from "@lingui/solid/macro";
 import { useQuery, useQueryClient } from "@tanstack/solid-query";
-import { styled } from "styled-system/jsx";
 
 import { useClient } from "@murphy/client";
 import type { Server } from "@murphy/lib";
@@ -14,7 +13,7 @@ import {
   SERVER_CATEGORIES,
 } from "@murphy/lib/discover";
 import { useModals } from "@murphy/modal";
-import { Button, CircularProgress, Symbol, useSnackbar } from "@murphy/ui";
+import { Button, CircularProgress, useSnackbar } from "@murphy/ui";
 
 import {
   languageName,
@@ -23,6 +22,7 @@ import {
 } from "../../../../../../src/interface/discover/texts";
 
 import { Section } from "../../_layout/Section";
+import { Need, Needs } from "./Needs";
 import { Fields } from "./styles";
 
 /**
@@ -219,35 +219,3 @@ export function PublicList(props: { server: Server }) {
     </Show>
   );
 }
-
-function Need(props: { met: boolean; children: JSX.Element }) {
-  return (
-    <li data-met={props.met || undefined}>
-      <Symbol size={22} fill={props.met}>
-        {props.met ? "check_circle" : "radio_button_unchecked"}
-      </Symbol>
-      <span>{props.children}</span>
-    </li>
-  );
-}
-
-const Needs = styled("ul", {
-  base: {
-    display: "grid",
-    gap: "10px",
-    margin: 0,
-    padding: "16px 18px",
-    listStyle: "none",
-    borderRadius: "var(--borderRadius-lg)",
-    background: "var(--md-sys-color-surface-container)",
-
-    "& li": {
-      display: "flex",
-      alignItems: "center",
-      gap: "12px",
-      color: "var(--md-sys-color-on-surface-variant)",
-    },
-    "& li[data-met]": { color: "var(--md-sys-color-on-surface)" },
-    "& li[data-met] > span:first-child": { color: "#3ccf8e" },
-  },
-});

@@ -188,6 +188,7 @@ const routes = () => (
       <Route path="/bot/:code" component={BotRedirect} />
       <Route path="/friends" component={Friends} />
       <Route path="/discover" component={Discover} />
+      <Route path="/discover/bots" component={DiscoverBots} />
       <Route path="/server/:server/*">
         <Route path="/channel/:channel/*" component={ChannelPage} />
         <Route path="/*" component={ServerHome} />
@@ -199,6 +200,12 @@ const routes = () => (
 );
 
 /** Doesn't need an account, or even a connection to the server */
+const DiscoverBots = lazy(async () => ({
+  default: (await import("./interface/discover/Bots")).DiscoverBots,
+}));
+const Developers = lazy(async () => ({
+  default: (await import("./interface/developers/Developers")).Developers,
+}));
 const Download = lazy(async () => ({
   default: (await import("./interface/Download")).Download,
 }));
@@ -231,6 +238,7 @@ if (!escapeSelfEmbed()) {
           <SnackbarProvider controller={snackbarCtrl}>
             <Router>
               <Route path="/download" component={Download} />
+              <Route path="/developers" component={Developers} />
               <Route path="/i/:host" component={InstanceContext}>
                 {routes()}
               </Route>

@@ -17,6 +17,7 @@ import {
 
 import { useSettingsNavigation } from "../../Settings";
 import { UserProfileEditor } from "../profile/UserProfileEditor";
+import { BotPublicList } from "./BotPublicList";
 
 /**
  * View a specific bot
@@ -66,6 +67,8 @@ export function ViewBot(props: { bot: Bot }) {
           </Form2.Checkbox>
         )}
       </UserProfileEditor>
+
+      <BotPublicList bot={props.bot} />
 
       <CategoryButton.Group>
         <CategoryButton

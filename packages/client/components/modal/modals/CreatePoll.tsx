@@ -31,10 +31,7 @@ export function CreatePollModal(
       .map((answer) => answer.trim())
       .filter((answer) => answer);
   const canSend = () =>
-    !group.isPending &&
-    !!question() &&
-    answers().length > 1 &&
-    answers().length <= DIGITS.length;
+    !!question() && answers().length > 1 && answers().length <= DIGITS.length;
 
   async function onSubmit() {
     if (!canSend()) return;
@@ -77,7 +74,7 @@ export function CreatePollModal(
             void submit(new Event("submit"));
             return false;
           },
-          isDisabled: !canSend(),
+          isDisabled: group.isPending || !canSend(),
         },
       ]}
       isDisabled={group.isPending}
