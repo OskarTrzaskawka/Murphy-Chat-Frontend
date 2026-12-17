@@ -1,32 +1,22 @@
-import { decodeTime } from "ulid";
+import type { Client } from "@murphy/lib";
 
 /** Change this together with the texts in the modal, then everybody sees it once */
 export const WHATS_NEW = "2026-12-17";
 
-const KEY = "whats-new";
-const DAY = 24 * 3600 * 1000;
-
-const remember = () => {
-  try {
-    localStorage.setItem(KEY, WHATS_NEW);
-  } catch {
-    // without storage it would come back every time, so `shouldShow` is false
-  }
-};
+/** Stored with the account, so it doesn't come back on another device */
+const KEY = "whats_new";
 
 /**
- * Whether to show what is new, at most once for each version. To people who
- * have just signed up everything is new.
+ * Whether to show an account what is new, once for each version
  */
-export function shouldShowWhatsNew(userId: string) {
+export async function shouldShowWhatsNew({ account }: Client) {
   try {
-    if (localStorage.getItem(KEY) === WHATS_NEW) return false;
-    remember();
-    return (
-      localStorage.getItem(KEY) === WHATS_NEW &&
-      Date.now() - decodeTime(userId) > DAY
-    );
+    const seen = (await account.fetchSettings([KEY]))[KEY]?.[1];
+    if (seen === WHATS_NEW) return false;
+    await account.setSettings({ [KEY]: WHATS_NEW });
+    return true;
   } catch {
+    // the next start is soon enough
     return false;
   }
 }

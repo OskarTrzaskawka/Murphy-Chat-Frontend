@@ -89,7 +89,10 @@ export function Dialog(props: Props) {
                     props.minWidth && !fullscreen()
                       ? `min(${props.minWidth}px, 100vw - 32px)`
                       : undefined,
-                  padding: props.padding ? `${props.padding}px` : undefined,
+                  padding:
+                    props.padding === undefined
+                      ? undefined
+                      : `${props.padding}px`,
                 }}
                 fullscreen={fullscreen()}
                 onClick={(e) => e.stopPropagation()}

@@ -35,12 +35,12 @@ export const Container = styled("div", {
  */
 export const CategoryTitle = styled("div", {
   base: {
-    // sits closer to its people than to the group above, without touching them
+    // decorations of the avatars above and below must not touch it
     height: "100%",
-    padding: "14px 14px 0",
+    padding: "0 14px 22px",
     color: "var(--md-sys-color-on-surface)",
     display: "flex",
-    alignItems: "center",
+    alignItems: "flex-end",
     gap: "6px",
 
     ...typography.raw({ class: "label", size: "small" }),

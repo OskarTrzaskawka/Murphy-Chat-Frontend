@@ -21,6 +21,7 @@ import { useClient, useClientLifecycle } from "@murphy/client";
 import { State } from "@murphy/client/Controller";
 import { NotificationsWorker } from "@murphy/client/NotificationsWorker";
 import { pendingUpdate } from "@murphy/common/lib/updates";
+import { shouldShowWhatsNew } from "@murphy/common/lib/whatsNew";
 import { useModals } from "@murphy/modal";
 import {
   Navigate,
@@ -72,6 +73,17 @@ const Interface = (props: { children: JSX.Element }) => {
       state.auth.setNextPath(pathname);
     }
   });
+
+  // once for each account and version, after everything has loaded
+  createEffect(
+    on(
+      () => lifecycle.loadedOnce() && client().user?.id,
+      async (userId) => {
+        if (userId && (await shouldShowWhatsNew(client())))
+          openModal({ type: "whats_new" });
+      },
+    ),
+  );
 
   const navigate = useNavigate();
   onMount(() => window.native?.onNavigate?.((path) => navigate(path)));

@@ -3,7 +3,11 @@
  */
 export function WhatsNewArt() {
   return (
-    <svg viewBox="0 0 480 210" aria-hidden="true" class="whats-new-art">
+    <svg
+      viewBox="0 0 480 210"
+      preserveAspectRatio="xMidYMid slice"
+      aria-hidden="true"
+    >
       <defs>
         <radialGradient id="wn-sky" cx="50%" cy="85%" r="85%">
           <stop offset="0" stop-color="#8a2a20" />
@@ -123,12 +127,56 @@ export function WhatsNewArt() {
         <path d="m300 98 8-5 3 9z" fill="#8f7bff" />
         <path d="m64 132 8 2-4 7z" fill="#ffd24a" />
         <path d="m420 112 9-3-1 9z" fill="#ff8a7d" />
-        <rect x="292" y="30" width="5" height="11" rx="2" transform="rotate(34 294 35)" fill="#ffd24a" />
-        <rect x="188" y="96" width="5" height="11" rx="2" transform="rotate(-28 190 101)" fill="#f277c6" />
-        <rect x="396" y="18" width="5" height="11" rx="2" transform="rotate(62 398 23)" fill="#36e0c8" />
-        <rect x="44" y="74" width="5" height="11" rx="2" transform="rotate(24 46 79)" fill="#8f7bff" />
-        <path d="M446 78q8-8 4 4t6 6" fill="none" stroke="#ffd24a" stroke-width="3" stroke-linecap="round" />
-        <path d="M30 94q8-6 5 4t7 4" fill="none" stroke="#ff8a7d" stroke-width="3" stroke-linecap="round" />
+        <rect
+          x="292"
+          y="30"
+          width="5"
+          height="11"
+          rx="2"
+          transform="rotate(34 294 35)"
+          fill="#ffd24a"
+        />
+        <rect
+          x="188"
+          y="96"
+          width="5"
+          height="11"
+          rx="2"
+          transform="rotate(-28 190 101)"
+          fill="#f277c6"
+        />
+        <rect
+          x="396"
+          y="18"
+          width="5"
+          height="11"
+          rx="2"
+          transform="rotate(62 398 23)"
+          fill="#36e0c8"
+        />
+        <rect
+          x="44"
+          y="74"
+          width="5"
+          height="11"
+          rx="2"
+          transform="rotate(24 46 79)"
+          fill="#8f7bff"
+        />
+        <path
+          d="M446 78q8-8 4 4t6 6"
+          fill="none"
+          stroke="#ffd24a"
+          stroke-width="3"
+          stroke-linecap="round"
+        />
+        <path
+          d="M30 94q8-6 5 4t7 4"
+          fill="none"
+          stroke="#ff8a7d"
+          stroke-width="3"
+          stroke-linecap="round"
+        />
       </g>
 
       {/* lid, thrown to the side */}
@@ -151,11 +199,22 @@ export function WhatsNewArt() {
       <path d="M190 146h100l14-14H176z" fill="#ffcf93" opacity=".55" />
       <path d="M180 146h92v64h-86z" fill="url(#wn-front)" />
       <path d="m272 146 32-14-5 78h-27z" fill="url(#wn-side)" />
-      <path d="m180 146-4-14h128l-32 14z" fill="none" stroke="#ffb3a6" stroke-width="1.5" />
+      <path
+        d="m180 146-4-14h128l-32 14z"
+        fill="none"
+        stroke="#ffb3a6"
+        stroke-width="1.5"
+      />
       <path d="M216 146h22v64h-21z" fill="url(#wn-gold)" />
       <path d="m284 140.800 9-4-3.500 73.200H283z" fill="#c97c25" />
       <path d="M180 146h92v7h-91.500z" fill="#fff" opacity=".2" />
-      <path d="M187 160v42" stroke="#ffb3a6" stroke-width="2.5" stroke-linecap="round" opacity=".6" />
+      <path
+        d="M187 160v42"
+        stroke="#ffb3a6"
+        stroke-width="2.5"
+        stroke-linecap="round"
+        opacity=".6"
+      />
     </svg>
   );
 }

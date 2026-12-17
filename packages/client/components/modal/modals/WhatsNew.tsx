@@ -91,7 +91,7 @@ const Card = styled("div", {
     display: "flex",
     flexDirection: "column",
     width: "min(480px, 100vw - 32px)",
-    maxHeight: "min(760px, 100dvh - 48px)",
+    maxHeight: "min(720px, 100dvh - 64px)",
     overflow: "hidden",
     borderRadius: "inherit",
     textAlign: "center",
@@ -118,7 +118,7 @@ const Card = styled("div", {
       borderBlock: "1px solid var(--md-sys-color-outline-variant)",
     },
     "& li": { display: "flex", gap: "16px" },
-    "& li > .material-symbols": { color: "var(--md-sys-color-primary)" },
+    "& li > :first-child": { color: "var(--md-sys-color-primary)" },
     "& strong": { fontWeight: 700 },
     "& p": {
       margin: "2px 0 0",
