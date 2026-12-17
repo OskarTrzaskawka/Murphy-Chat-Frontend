@@ -6,9 +6,10 @@ import type {
 import { ReactiveMap } from "@solid-primitives/map";
 import { ReactiveSet } from "@solid-primitives/set";
 
-import type { Client } from "../Client.js";
 import { File } from "../classes/File.js";
 import { ServerRole } from "../classes/ServerRole.js";
+import type { Client } from "../Client.js";
+import type { ServerListing } from "../discover.js";
 
 import type { Hydrate } from "./index.js";
 
@@ -34,6 +35,10 @@ export type HydratedServer = {
   discoverable: boolean;
   nsfw: boolean;
   premiumUntil?: Date;
+  /** Custom address that works as an invite */
+  address?: string;
+  /** How it appears in the public list */
+  listing?: ServerListing;
   approximateMemberCount: number;
 };
 
@@ -70,6 +75,8 @@ export const serverHydration: Hydrate<APIServer, HydratedServer> = {
     discoverable: (server) => server.discoverable || false,
     nsfw: (server) => server.nsfw || false,
     premiumUntil: (server) => new Date(server.premium_until as string),
+    address: (server) => (server as { address?: string }).address,
+    listing: (server) => (server as { listing?: ServerListing }).listing,
     approximateMemberCount: (server) => server.approximate_member_count ?? 0,
   },
   initialHydration: () => ({

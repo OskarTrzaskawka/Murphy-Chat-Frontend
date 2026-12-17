@@ -39,6 +39,9 @@ export async function handleServerEvent(
         if (event.clear) {
           for (const remove of event.clear) {
             switch (remove) {
+              case "Address" as never:
+                changes["address"] = undefined;
+                break;
               case "Banner":
                 changes["banner"] = undefined;
                 break;

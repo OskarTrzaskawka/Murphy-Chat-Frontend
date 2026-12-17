@@ -16,6 +16,7 @@ import { debounce, useDevice } from "@murphy/common";
 import { createIsTimedOut } from "@murphy/common/lib/createIsTimedOut";
 import { useInstance } from "@murphy/instance";
 import { createKeybind, Keybind, KeybindAction } from "@murphy/keybinds";
+import { limitsIn } from "@murphy/lib/limits";
 import { useModals } from "@murphy/modal";
 import { useState } from "@murphy/state";
 import {
@@ -76,7 +77,8 @@ export function MessageComposition(props: Props) {
   }
 
   const messageLength = () => draft().content?.length ?? 0;
-  const maxMessageLength = () => limits().message_length;
+  const maxMessageLength = () =>
+    limitsIn(limits(), props.channel).message_length;
   const isAlmostTooLong = () => messageLength() > maxMessageLength() - 200;
   const wayTooLong = () => messageLength() > maxMessageLength() + 9999;
 
@@ -349,6 +351,7 @@ export function MessageComposition(props: Props) {
       </Show>
       <FileCarousel
         files={draft().files ?? []}
+        max={limitsIn(limits(), props.channel).message_attachments}
         getFile={state.draft.getFile}
         addFile={addFile}
         removeFile={removeFile}

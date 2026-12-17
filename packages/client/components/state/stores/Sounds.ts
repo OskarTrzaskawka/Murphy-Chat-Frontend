@@ -8,14 +8,34 @@ import { AbstractStore } from ".";
 export const SOUND_NAMES = [
   /** You turn off all sound */
   "deafen",
+  /** A message from a friend, or in a group */
+  "directMessage",
+  /** Someone accepts your invite, or you accept theirs */
+  "friendAccepted",
+  /** Someone wants to be your friend */
+  "friendRequest",
+  /** You invite someone to be your friend */
+  "friendRequestSent",
+  /** A message that mentions you */
+  "mention",
   /** A message you should know about */
   "message",
+  /** Your message could not be sent */
+  "messageFailed",
+  /** You send a message */
+  "messageSent",
   /** You turn off your microphone */
   "mute",
+  /** You get Murphy Premium */
+  "premium",
+  /** Someone reacts to your message */
+  "reaction",
   /** Someone is calling you */
   "ringtoneIncoming",
   /** You are calling someone */
   "ringtoneOutgoing",
+  /** You join a server */
+  "serverJoin",
   /** A stream ends */
   "streamEnd",
   /** A stream starts */

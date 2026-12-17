@@ -28,6 +28,7 @@ import {
 import { useState } from "@murphy/state";
 import { LAYOUT_SECTIONS } from "@murphy/state/stores/Layout";
 import { LoadingScreen, useSnackbar } from "@murphy/ui";
+import { preloadTextEditor } from "@murphy/ui/components/features/texteditor";
 
 import { useLingui } from "@lingui/solid/macro";
 import { Keybind, KeybindAction } from "@murphy/keybinds";
@@ -64,6 +65,11 @@ const Interface = (props: { children: JSX.Element }) => {
     if (!isLoggedIn() && !isSwapping()) {
       state.auth.setNextPath(pathname);
     }
+  });
+
+  // soon needed by everybody who is logged in
+  createEffect(() => {
+    if (isLoggedIn()) preloadTextEditor();
   });
 
   createEffect(

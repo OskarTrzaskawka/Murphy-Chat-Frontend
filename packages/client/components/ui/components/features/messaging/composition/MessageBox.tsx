@@ -7,7 +7,7 @@ import { styled } from "styled-system/jsx";
 import { Row } from "@murphy/ui";
 import { AutoCompleteSearchSpace } from "@murphy/ui/components/utils/autoComplete";
 
-import { TextEditor } from "../../texteditor/TextEditor";
+import { TextEditor } from "../../texteditor";
 
 interface Props {
   /**

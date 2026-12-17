@@ -19,6 +19,8 @@ import {
   Text,
 } from "@murphy/ui";
 
+import { CustomAddress } from "./CustomAddress";
+
 /**
  * List and invalidate server invites
  */
@@ -55,6 +57,7 @@ export function ListServerInvites(props: { server: Server }) {
 
   return (
     <Column>
+      <CustomAddress server={props.server} />
       <Button
         group="standard"
         onPress={createInvite}

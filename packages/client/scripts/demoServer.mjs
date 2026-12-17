@@ -63,12 +63,12 @@ const me = addUser("kuba", "Kuba", "User", {
   ],
   look: {
     colours: ["#ff6b5e", "#7c5cff"],
-    frame: "blossom",
+    frame: "dragon",
     name: "shine",
     font: "wide",
-    effect: "embers",
-    border: "vines",
-    plate: "night",
+    effect: "maple",
+    border: "dragon",
+    plate: "dragon",
   },
 });
 const ola = addUser("ola", "Ola", "Friend", {
@@ -76,12 +76,12 @@ const ola = addUser("ola", "Ola", "Friend", {
     plate: "aurora",
     name: "neon",
     font: "script",
-    frame: "wings",
+    frame: "aquarium",
     colours: ["#36e0c8", "#2f8df0"],
   },
 });
 const nina = addUser("nina", "Nina", "Friend", {
-  look: { plate: "sunset", name: "toon", font: "comic", frame: "crown" },
+  look: { plate: "sunset", name: "toon", font: "comic", frame: "santa" },
 });
 const zuza = addUser("zuza", "Zuza", "Friend", {
   status: { presence: "Focus", text: "Projektuje mapę" },
@@ -155,6 +155,8 @@ const photo = addServer(
   [me, ola, marek],
   [["Fotografia", [["konkurs"], ["sprzęt"]]]],
 );
+games.premium_until = new Date(Date.now() + 90 * DAY).toISOString();
+
 // roles, so profiles have something to show
 games.roles = {
   [ulid()]: {
@@ -363,6 +365,11 @@ const config = {
         server_roles: 250,
         server_channels: 300,
       },
+      premium_server_members: {
+        message_length: 3000,
+        message_attachments: 8,
+        video_resolution: [1920, 1080],
+      },
     },
     legal_links: { terms_of_service: "", privacy_policy: "", guidelines: "" },
     assets: "",
@@ -426,6 +433,78 @@ const isTaken = (name) =>
     (user) => user.username.toLowerCase() === name.toLowerCase(),
   );
 
+// ---- public list of servers
+const demoIcon = (id, tag) => ({
+  _id: id,
+  tag,
+  filename: "icon.svg",
+  content_type: "image/svg+xml",
+  size: 1,
+  metadata: { type: "Image", width: 128, height: 128 },
+});
+const listed = [
+  [
+    "Murphy Chat",
+    "The official home of Murphy Chat. Get help, report bugs, suggest features and meet the community.",
+    "Support",
+    "en",
+    ["help", "news"],
+    312,
+  ],
+  [
+    "Wieczory gier",
+    "Gramy w piątki od 20:00. Minecraft, Factorio, planszówki online i dużo śmiechu.",
+    "Gaming",
+    "pl",
+    ["minecraft", "factorio", "planszówki"],
+    148,
+  ],
+  [
+    "Fotografia",
+    "Zdjęcia, sprzęt i wspólne plenery. Pokaż swoje kadry i zapytaj o wszystko.",
+    "Art",
+    "pl",
+    ["foto", "plener"],
+    96,
+  ],
+  [
+    "Synthwave Café",
+    "Share what you are listening to, find people to make music with.",
+    "Music",
+    "en",
+    ["synth", "producing"],
+    61,
+  ],
+  [
+    "Deutsch lernen",
+    "Jeden Abend Gesprächsrunden für alle Niveaus.",
+    "Education",
+    "de",
+    ["sprachen"],
+    44,
+  ],
+  [
+    "Rustaceans",
+    "Questions, reviews and side projects around the Rust language.",
+    "Technology",
+    "en",
+    ["rust", "code"],
+    38,
+  ],
+].map(([name, description, category, language, tags, count], i) => ({
+  _id: ago((90 - i) * DAY),
+  name,
+  description,
+  icon: demoIcon(`icon-${i}`, "icons"),
+  category,
+  language,
+  tags,
+  members: count,
+  online: Math.round(count / 4),
+  premium: i < 3,
+  official: !i,
+}));
+
 // ---- routes
 const session = { _id: ulid(), user_id: me._id, token: "demo", name: "Demo" };
 const settings = {};
@@ -442,6 +521,55 @@ const messageOf = (channel, id) => {
 };
 
 const routes = [
+  [
+    "GET",
+    "/discover/servers",
+    (_, __, query) => {
+      const text = (query.get("query") ?? "").toLowerCase();
+      const found = listed.filter(
+        (server) =>
+          ["category", "language"].every(
+            (key) => !query.has(key) || server[key] === query.get(key),
+          ) && JSON.stringify(server).toLowerCase().includes(text),
+      );
+      return { servers: found, total: found.length };
+    },
+  ],
+  ["GET", "/servers/:id/invites", () => []],
+  [
+    "GET",
+    "/servers/:id/discover",
+    ([id]) => ({
+      listed: !!servers.get(id)?.discoverable,
+      qualifies: true,
+      banned: false,
+      has_icon: true,
+      has_description: true,
+      members: 31,
+      members_needed: 25,
+      days: 100,
+      days_needed: 7,
+    }),
+  ],
+  [
+    "PUT",
+    "/servers/:id/discover",
+    ([id], listing) => {
+      const data = { discoverable: true, listing };
+      Object.assign(servers.get(id), data);
+      emit({ type: "ServerUpdate", id, data, clear: [] });
+      return {};
+    },
+  ],
+  [
+    "PUT",
+    "/servers/:id/address",
+    ([id], data) => {
+      Object.assign(servers.get(id), data);
+      emit({ type: "ServerUpdate", id, data, clear: [] });
+      return servers.get(id);
+    },
+  ],
   ["GET", "/", () => config],
   [
     "POST",
@@ -826,7 +954,7 @@ const COLOURS = [
 ];
 function avatar(id) {
   const list = [...users.keys()];
-  const name = users.get(id)?.display_name ?? "?";
+  const name = users.get(id)?.display_name ?? "M";
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="${COLOURS[Math.max(0, list.indexOf(id)) % COLOURS.length]}"/><text x="32" y="43" font-family="sans-serif" font-weight="800" font-size="30" text-anchor="middle" fill="#1a0c0a">${name[0]}</text></svg>`;
 }
 
@@ -855,6 +983,11 @@ const server = createServer(async (req, res) => {
       .end("<h1>Demo: Discord connected</h1><p>You can close this window.</p>");
   }
   const image = url.pathname.match(/^\/users\/([^/]+)\/default_avatar/);
+  const icon = url.pathname.match(/icons\/(icon-\d)/);
+  if (icon)
+    return res
+      .writeHead(200, { "Content-Type": "image/svg+xml" })
+      .end(avatar(icon[1]));
   if (image)
     return res
       .writeHead(200, { "Content-Type": "image/svg+xml" })

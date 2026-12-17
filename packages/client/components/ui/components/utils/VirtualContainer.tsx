@@ -192,7 +192,8 @@ export function VirtualContainer<T>(props: Props<T>) {
                 top: 0,
                 left: 0,
                 "box-sizing": "border-box",
-                contain: "strict",
+                // not "strict", decorations of avatars reach over the edge
+                contain: "size layout style",
                 height: `${height}px`,
                 width: width ? `${width}px` : "100%",
                 transform: `translate(${column * (width ?? 0)}px, ${row * height}px)`,

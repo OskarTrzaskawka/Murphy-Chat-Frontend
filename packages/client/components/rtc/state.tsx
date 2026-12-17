@@ -13,6 +13,7 @@ import {
 } from "livekit-client";
 
 import { useSound } from "@murphy/client";
+import { limitsIn } from "@murphy/lib/limits";
 import { useModals } from "@murphy/modal";
 import { useState } from "@murphy/state";
 import { ScreenShareQualityName } from "@murphy/state/stores/Voice";
@@ -78,7 +79,7 @@ export class Voice extends VoiceCall {
       },
     };
 
-    const limit = this.limits().video_resolution;
+    const limit = limitsIn(this.limits(), this.channel()).video_resolution;
 
     // TODO: Add more resolutions to stream from if they're enabled. May tie into premium users in the future?
     if (

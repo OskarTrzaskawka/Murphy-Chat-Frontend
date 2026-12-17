@@ -4,6 +4,7 @@ import type { ReactiveSet } from "@solid-primitives/set";
 import { decodeTime } from "ulid";
 import type { ServerCollection } from "../collections/ServerCollection.js";
 import type { ServerFlags } from "../hydration/server.js";
+import { sharedLimits } from "../limits.js";
 import {
   bitwiseAndEq,
   calculatePermission,
@@ -292,6 +293,27 @@ export class ServerData {
    */
   get iconURL(): string | undefined {
     return this.icon?.createFileURL();
+  }
+
+  /**
+   * Higher limits for everybody in this server, if it has Premium
+   */
+  get sharedLimits() {
+    return this.hasPremium ? sharedLimits(this._collection.client) : undefined;
+  }
+
+  /**
+   * Custom address that works as an invite while there is Premium
+   */
+  get address() {
+    return this._collection.getUnderlyingObject(this.id).address;
+  }
+
+  /**
+   * How this server appears in the public list
+   */
+  get listing() {
+    return this._collection.getUnderlyingObject(this.id).listing;
   }
 
   /**

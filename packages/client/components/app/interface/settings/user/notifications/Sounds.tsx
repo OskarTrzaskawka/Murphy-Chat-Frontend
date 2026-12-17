@@ -71,7 +71,13 @@ export function SoundSettings() {
 
   return (
     <div>
-      <Section title={<Trans>Volume</Trans>} plain>
+      <Section
+        title={<Trans>Volume</Trans>}
+        description={
+          <Trans>On holidays, the sounds change on their own.</Trans>
+        }
+        plain
+      >
         <Slider2
           min={0}
           max={1}
@@ -80,6 +86,72 @@ export function SoundSettings() {
           onInput={(event) => (sounds.volume = event.currentTarget.value)}
           labelFormatter={(value) => (value * 100).toFixed(0) + "%"}
         />
+      </Section>
+
+      <Section title={<Trans>Messages</Trans>}>
+        {row(
+          "message",
+          "chat_bubble",
+          <Trans>New message</Trans>,
+          <Trans>In servers that you follow</Trans>,
+        )}
+        {row(
+          "directMessage",
+          "forum",
+          <Trans>Private message</Trans>,
+          <Trans>From friends and in groups</Trans>,
+        )}
+        {row(
+          "mention",
+          "alternate_email",
+          <Trans>Someone mentions you</Trans>,
+          <Trans>Twice, so you notice it</Trans>,
+        )}
+        {row(
+          "reaction",
+          "add_reaction",
+          <Trans>Someone reacts to your message</Trans>,
+          <Trans>A small pop</Trans>,
+        )}
+        {row(
+          "messageSent",
+          "send",
+          <Trans>You send a message</Trans>,
+          <Trans>Very quiet</Trans>,
+        )}
+        {row(
+          "messageFailed",
+          "error",
+          <Trans>A message could not be sent</Trans>,
+          <Trans>Two low notes</Trans>,
+        )}
+      </Section>
+
+      <Section title={<Trans>Friends and servers</Trans>}>
+        {row(
+          "friendRequest",
+          "person_add",
+          <Trans>Someone invites you to be friends</Trans>,
+          <Trans>A knock on the door</Trans>,
+        )}
+        {row(
+          "friendRequestSent",
+          "outgoing_mail",
+          <Trans>You send an invite</Trans>,
+          <Trans>A paper plane</Trans>,
+        )}
+        {row(
+          "friendAccepted",
+          "handshake",
+          <Trans>You have a new friend</Trans>,
+          <Trans>A small fanfare</Trans>,
+        )}
+        {row(
+          "serverJoin",
+          "dns",
+          <Trans>You join a server</Trans>,
+          <Trans>A run upwards</Trans>,
+        )}
       </Section>
 
       <Section title={<Trans>People in voice</Trans>}>
@@ -132,15 +204,6 @@ export function SoundSettings() {
           "call",
           <Trans>You call someone</Trans>,
           <Trans>A calm waiting tone</Trans>,
-        )}
-      </Section>
-
-      <Section title={<Trans>Messages</Trans>}>
-        {row(
-          "message",
-          "chat_bubble",
-          <Trans>New message</Trans>,
-          <Trans>A quick double tap</Trans>,
         )}
       </Section>
 

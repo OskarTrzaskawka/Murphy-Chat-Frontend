@@ -1,5 +1,6 @@
 import { useInstance } from "@murphy/instance";
 import { API, Channel, Client } from "@murphy/lib";
+import { limitsIn } from "@murphy/lib/limits";
 import { Accessor, Setter, batch } from "solid-js";
 import { ulid } from "ulid";
 import { State } from "..";
@@ -214,7 +215,7 @@ export class DraftMessages extends AbstractStore<"draft", TypeDraft> {
    * @param existingDraft The existing draft to send
    */
   async sendDraft(client: Client, channel: Channel, existingDraft?: DraftData) {
-    const draft = existingDraft ?? this.popDraft(channel.id);
+    const draft = existingDraft ?? this.popDraft(channel);
 
     // Check if this is something we can even send
     if (!draft.content && !draft.files?.length) return;
@@ -323,6 +324,7 @@ export class DraftMessages extends AbstractStore<"draft", TypeDraft> {
         ),
       );
     } catch {
+      client.emit("messageFailed", channel);
       this.set(
         "outbox",
         channel.id,
@@ -340,12 +342,16 @@ export class DraftMessages extends AbstractStore<"draft", TypeDraft> {
 
   /**
    * Remove required objects for sending a new message
-   * @param channelId Channel ID
+   * @param channel Channel
    * @returns Object with all required data
    */
-  popDraft(channelId: string) {
+  popDraft(channel: Channel) {
+    const channelId = channel.id;
     const { content, replies, files } = this.getDraft(channelId);
-    const maxAttachments = this.instance.limits().message_attachments;
+    const maxAttachments = limitsIn(
+      this.instance.limits(),
+      channel,
+    ).message_attachments;
 
     this.setDraft(channelId, {
       content: "",

@@ -6,6 +6,7 @@ import { TextWithEmoji } from "@murphy/markdown";
 import { userInformation } from "@murphy/markdown/users";
 import {
   Avatar,
+  createNameplate,
   MenuButton,
   OverflowingText,
   Row,
@@ -33,7 +34,9 @@ export const Container = styled("div", {
  */
 export const CategoryTitle = styled("div", {
   base: {
-    padding: "28px 14px 0",
+    // sits closer to its people than to the group above, without touching them
+    height: "100%",
+    padding: "14px 14px 0",
     color: "var(--md-sys-color-on-surface)",
     display: "flex",
     alignItems: "center",
@@ -120,11 +123,14 @@ export function Member(props: {
               : t`Offline`,
     );
 
-  const plate = () => (props.user ?? props.member?.user)?.look?.plate;
+  const plate = createNameplate(
+    () => (props.user ?? props.member?.user)?.look?.plate,
+  );
 
   return (
     <div
-      class={plate() ? `name-plate name-plate-${plate()}` : undefined}
+      class={plate.class}
+      style={plate.style}
       use:floating={floatingUserMenus(
         (props.user ?? props.member?.user)!,
         props.member,

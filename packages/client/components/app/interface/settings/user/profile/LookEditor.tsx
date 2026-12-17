@@ -1,19 +1,28 @@
-import { For, Show, createSignal } from "solid-js";
+import { createSignal, For, Show } from "solid-js";
 
 import { Trans, useLingui } from "@lingui/solid/macro";
 import { styled } from "styled-system/jsx";
 
 import { useClient } from "@murphy/client";
+import { frameName } from "@murphy/common/lib/decorations";
 import {
   type LookPart,
   COLOUR_PAIRS,
   LOOK,
   lookColours,
 } from "@murphy/common/lib/look";
+import { type ThemeName, themeName } from "@murphy/common/lib/themes";
 import type { UserLook } from "@murphy/lib";
 import { hasPremium } from "@murphy/lib/premium";
 import { useModals } from "@murphy/modal";
-import { Avatar, Button, ProfileArt, StyledName, Symbol } from "@murphy/ui";
+import {
+  Avatar,
+  Button,
+  createNameplate,
+  ProfileArt,
+  StyledName,
+  Symbol,
+} from "@murphy/ui";
 
 import { useSettingsNavigation } from "../../Settings";
 import { Section } from "../../_layout/Section";
@@ -68,6 +77,30 @@ export function LookEditor(props: {
       plate: t`Nameplate in the member list`,
     })[part];
 
+  /** Effects, frames and nameplates come in sets that fit together */
+  const sets = (): Record<ThemeName, string> => ({
+    christmas: t`Christmas`,
+    winter: t`Winter`,
+    halloween: t`Halloween`,
+    valentine: t`Love`,
+    easter: t`Easter`,
+    blossom: t`Cherry blossom`,
+    maple: t`Autumn`,
+    meadow: t`Meadow`,
+    jungle: t`Jungle`,
+    ocean: t`Ocean`,
+    storm: t`Thunderstorm`,
+    flame: t`Phoenix`,
+    space: t`Space`,
+    royal: t`Royal`,
+    dragon: t`Dragon`,
+    cat: t`Cats`,
+    candy: t`Sweets`,
+    neon: t`Neon city`,
+    music: t`Music`,
+    heaven: t`Heaven`,
+  });
+
   const label = (part: LookPart, option: string): string =>
     (
       ({
@@ -88,38 +121,42 @@ export function LookEditor(props: {
           pixel: t`Pixel`,
         },
         frame: {
-          blossom: t`Blossom`,
+          santa: t`Christmas`,
+          globe: t`Snow globe`,
+          frost: t`Winter`,
+          dragon: t`Dragon`,
+          aquarium: t`Aquarium`,
+          octopus: t`Octopus`,
+          meadow: t`Meadow`,
+          maple: t`Autumn maple`,
+          blossom: t`Cherry blossom`,
+          storm: t`Thunderstorm`,
+          flame: t`Flames`,
+          planets: t`Planets`,
+          headphones: t`Headphones`,
           wings: t`Wings`,
           crown: t`Crown`,
-          cat: t`Cat ears`,
-          halo: t`Halo`,
-          flame: t`Flames`,
-          frost: t`Ice`,
-          neon: t`Neon`,
+          cat: t`Cat`,
+          witch: t`Halloween`,
+          candy: t`Sweets`,
+          jungle: t`Jungle`,
+          hearts: t`Hearts`,
         },
-        effect: {
-          snow: t`Snow`,
-          embers: t`Embers`,
-          stars: t`Stars`,
-          petals: t`Petals`,
-          rain: t`Rain`,
-        },
-        border: {
-          vines: t`Vines`,
-          frost: t`Frost`,
-          gold: t`Gold`,
-          circuit: t`Circuit`,
-          flames: t`Flames`,
-        },
-        plate: {
-          aurora: t`Aurora`,
-          night: t`Night`,
-          sunset: t`Sunset`,
-          waves: t`Waves`,
-          grid: t`Grid`,
-        },
+        effect: sets(),
+        border: sets(),
+        plate: sets(),
       }) as Record<LookPart, Record<string, string>>
     )[part][option];
+
+  /** What is chosen, under the name it has today */
+  const chosen = (part: LookPart) => {
+    const name = props.look[part];
+    if (!name) return;
+    if (part === "frame") return frameName(name);
+    return ["effect", "border", "plate"].includes(part)
+      ? themeName(name)
+      : name;
+  };
 
   /** What an option looks like, without an option the picture is plain */
   const picture = (part: LookPart, option?: string) => {
@@ -140,7 +177,7 @@ export function LookEditor(props: {
         );
       case "plate":
         return (
-          <Plate class={option && `name-plate name-plate-${option}`}>
+          <Plate {...createNameplate(() => option, true)}>
             {user().displayName}
           </Plate>
         );
@@ -211,8 +248,8 @@ export function LookEditor(props: {
                 <span>
                   <strong>{heading(part)}</strong>
                   <small>
-                    {props.look[part] ? (
-                      label(part, props.look[part]!)
+                    {chosen(part) ? (
+                      label(part, chosen(part)!)
                     ) : (
                       <Trans>None</Trans>
                     )}
@@ -245,7 +282,7 @@ export function LookEditor(props: {
                 {(option) => (
                   <Choice
                     type="button"
-                    aria-pressed={props.look[part] === option}
+                    aria-pressed={chosen(part) === option}
                     onClick={() =>
                       props.onChange({ ...props.look, [part]: option })
                     }

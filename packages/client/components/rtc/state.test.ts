@@ -102,6 +102,9 @@ vi.mock("solid-livekit-components", () => ({
 
 vi.mock("@murphy/client", () => ({ useSound: vi.fn() }));
 vi.mock("@murphy/common", () => ({ useDevice: vi.fn() }));
+vi.mock("@murphy/lib/limits", () => ({
+  limitsIn: (limits: unknown) => limits,
+}));
 vi.mock("@murphy/modal", () => ({ useModals: vi.fn() }));
 vi.mock("@murphy/state", () => ({ useState: vi.fn() }));
 vi.mock("@murphy/instance", () => ({

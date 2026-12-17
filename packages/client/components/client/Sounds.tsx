@@ -1,39 +1,18 @@
 import { createContext, JSXElement, useContext } from "solid-js";
 
+import { currentSeason } from "@murphy/common/lib/season";
 import { Sounds, useState } from "@murphy/state";
 import type { SoundName } from "@murphy/state/stores/Sounds";
 
-import deafen from "../../public/assets/sounds/deafen.mp3";
-import message from "../../public/assets/sounds/message_sound.mp3";
-import mute from "../../public/assets/sounds/mute.mp3";
-import ringtoneIncoming from "../../public/assets/sounds/ringtone_incoming.mp3";
-import ringtoneOutgoing from "../../public/assets/sounds/ringtone_outgoing.mp3";
-import streamEnd from "../../public/assets/sounds/stream_end.mp3";
-import streamStart from "../../public/assets/sounds/stream_start.mp3";
-import streamViewerJoin from "../../public/assets/sounds/stream_viewer_join.mp3";
-import streamViewerLeave from "../../public/assets/sounds/stream_viewer_leave.mp3";
-import undeafen from "../../public/assets/sounds/undeafen.mp3";
-import unmute from "../../public/assets/sounds/unmute.mp3";
-import userJoinVoice from "../../public/assets/sounds/user_join_voice.mp3";
-import userLeaveVoice from "../../public/assets/sounds/user_leave_voice.mp3";
-import userMoved from "../../public/assets/sounds/user_moved.mp3";
+/** Addresses only, a sound is downloaded the first time it plays */
+const FILES = import.meta.glob<string>("../../public/assets/sounds/*/*.mp3", {
+  query: "?url&no-inline",
+  import: "default",
+  eager: true,
+});
 
-const FILES: Record<SoundName, string> = {
-  deafen,
-  message,
-  mute,
-  ringtoneIncoming,
-  ringtoneOutgoing,
-  streamEnd,
-  streamStart,
-  streamViewerJoin,
-  streamViewerLeave,
-  undeafen,
-  unmute,
-  userJoinVoice,
-  userLeaveVoice,
-  userMoved,
-};
+const fileOf = (pack: string, name: SoundName): string | undefined =>
+  FILES[`../../public/assets/sounds/${pack}/${name}.mp3`];
 
 /**
  * Plays sounds according to the user's preferences
@@ -52,7 +31,10 @@ export class SoundController {
   }
 
   #start(name: SoundName) {
-    const audio = new Audio(FILES[name]);
+    // holidays bring their own sounds, on their own
+    const audio = new Audio(
+      fileOf(currentSeason() ?? "classic", name) ?? fileOf("classic", name),
+    );
     audio.volume = this.soundState.volume;
     // browsers refuse to play before the first click on the page
     audio.play().catch(() => {});

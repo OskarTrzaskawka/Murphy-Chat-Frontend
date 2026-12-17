@@ -117,7 +117,7 @@ export function RoleMention(props: { roleId: string }) {
       }
     >
       <Match when={role()}>
-        <div class={mention()}>
+        <div class={mention({ role: true })}>
           <RoleIcon
             style={{
               background:
@@ -213,8 +213,9 @@ export const mention = cva({
     fontWeight: 600,
     borderRadius: "var(--borderRadius-lg)",
 
-    color: "var(--md-sys-color-on-primary-container)",
-    background: "var(--md-sys-color-primary-container)",
+    color: "var(--md-sys-color-primary)",
+    background:
+      "color-mix(in srgb, var(--md-sys-color-primary) 16%, transparent)",
   },
   variants: {
     isLink: {
@@ -226,6 +227,13 @@ export const mention = cva({
       false: {
         paddingLeft: "6px",
         cursor: "not-allowed",
+      },
+    },
+    // roles bring their own colour, so what is behind them stays neutral
+    role: {
+      true: {
+        color: "var(--md-sys-color-on-surface)",
+        background: "var(--md-sys-color-surface-container-lowest)",
       },
     },
     inEditor: {

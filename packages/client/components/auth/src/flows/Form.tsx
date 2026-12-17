@@ -296,6 +296,8 @@ export function Form(props: Props) {
 
   return (
     <form onSubmit={onSubmit}>
+      {/* above the fields, so nobody waits without seeing the question */}
+      <div ref={challenge} />
       <Column gap="lg">
         {props.children}
         <Show when={error()}>
@@ -309,7 +311,6 @@ export function Form(props: Props) {
           </ErrorContainer>
         </Show>
       </Column>
-      <div ref={challenge} />
     </form>
   );
 }

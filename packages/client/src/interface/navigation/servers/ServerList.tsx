@@ -453,6 +453,15 @@ export const ServerList = (props: Props) => {
             <Avatar size={42} fallback={<Symbol>add</Symbol>} shape="circle" />
           </a>
         </Tooltip>
+        <Tooltip placement="right" content={t`Discover`}>
+          <a class={entryContainer()} href="/discover">
+            <Avatar
+              size={42}
+              fallback={<Symbol>travel_explore</Symbol>}
+              shape="circle"
+            />
+          </a>
+        </Tooltip>
       </div>
       <Shadow>
         <div />

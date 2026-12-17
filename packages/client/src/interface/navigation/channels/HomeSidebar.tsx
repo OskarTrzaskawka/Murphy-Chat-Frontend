@@ -106,6 +106,23 @@ export const HomeSidebar = (props: Props) => {
 
           <div style={{ height: "5px" }} />
 
+          <MenuButton
+            href="/discover"
+            size="normal"
+            icon={<Symbol>travel_explore</Symbol>}
+            attention={
+              Instance.relPath(location.pathname) === "/discover"
+                ? "selected"
+                : "normal"
+            }
+          >
+            <ButtonTitle>
+              <Trans>Discover</Trans>
+            </ButtonTitle>
+          </MenuButton>
+
+          <div style={{ height: "5px" }} />
+
           <Switch
             fallback={
               <MenuButton

@@ -2,7 +2,7 @@ import { type IFormControl } from "solid-forms";
 import { ComponentProps, For, ParentProps, Show, splitProps } from "solid-js";
 import { styled } from "styled-system/jsx";
 import { Button, Checkbox, Radio2, Slider2, TextField } from "../../design";
-import { TextEditor } from "../../features/texteditor/TextEditor";
+import { TextEditor } from "../../features/texteditor";
 import { Row } from "../../layout";
 
 /**

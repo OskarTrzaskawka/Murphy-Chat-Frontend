@@ -1,6 +1,6 @@
-import { createUniqueId } from "solid-js";
+import { createResource, createUniqueId, Show } from "solid-js";
 
-import { decoration } from "@murphy/common/lib/decorations";
+import { decoration, MARGIN, stillImage } from "@murphy/common/lib/decorations";
 import { lookColours } from "@murphy/common/lib/look";
 import type { UserLook } from "@murphy/lib";
 
@@ -15,18 +15,43 @@ export function AvatarFrame(props: {
   live?: boolean;
 }) {
   const id = createUniqueId();
+  const [draw] = createResource(
+    () => props.look.frame,
+    async (name) => ({
+      draw: await decoration(name),
+    }),
+  );
+  const colours = () => lookColours(props.look);
 
   return (
-    <g
-      class="avatar-frame"
-      data-live={props.live || undefined}
-      // eslint-disable-next-line solid/no-innerhtml
-      innerHTML={decoration(
-        props.look.frame!,
-        `decoration-${id}-`,
-        props.radius,
-        lookColours(props.look),
+    // `latest` doesn't suspend, the avatar is shown without its frame first
+    <Show when={draw.latest?.draw}>
+      {(draw) => (
+        <Show
+          when={props.live}
+          fallback={
+            <image
+              class="avatar-frame"
+              x={-MARGIN}
+              y={-MARGIN}
+              width={32 + MARGIN * 2}
+              height={32 + MARGIN * 2}
+              href={stillImage(
+                draw(),
+                props.look.frame!,
+                props.radius,
+                colours(),
+              )}
+            />
+          }
+        >
+          <g
+            class="avatar-frame"
+            // eslint-disable-next-line solid/no-innerhtml
+            innerHTML={draw()(`decoration-${id}-`, props.radius, colours())}
+          />
+        </Show>
       )}
-    />
+    </Show>
   );
 }

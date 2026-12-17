@@ -1,4 +1,4 @@
-import { createEffect, onCleanup } from "solid-js";
+import { createEffect, onCleanup, untrack } from "solid-js";
 
 import { useLingui } from "@lingui/solid/macro";
 import {
@@ -8,9 +8,11 @@ import {
   Message,
   MessagePinnedSystemMessage,
   TextSystemMessage,
+  User,
   UserModeratedSystemMessage,
   UserSystemMessage,
 } from "@murphy/lib";
+import { hasPremium } from "@murphy/lib/premium";
 
 import { useNavigate, useSmartParams } from "@murphy/routing";
 import { useState } from "@murphy/state";
@@ -37,11 +39,17 @@ export function NotificationsWorker() {
   function onMessage(message: Message) {
     const us = client().user!;
 
-    // Ignore if we are currently looking at the channel
-    if (params().channelId === message.channelId && document.hasFocus()) return;
+    const looking =
+      params().channelId === message.channelId && document.hasFocus();
 
-    // Ignore our own messages
-    if (message.author?.self) return;
+    // Our own messages, unless they come from another device
+    if (message.author?.self) {
+      if (looking && !message.systemMessage) sound.playSound("messageSent");
+      return;
+    }
+
+    // Ignore if we are currently looking at the channel
+    if (looking) return;
 
     // Ignore blocked users
     if (message.author?.relationship === "Blocked") return;
@@ -63,6 +71,14 @@ export function NotificationsWorker() {
       (us.status?.presence === "Focus" && !message.mentioned)
     )
       return;
+
+    sound.playSound(
+      message.mentioned
+        ? "mention"
+        : message.channel!.type === "TextChannel"
+          ? "message"
+          : "directMessage",
+    );
 
     // Generate the title
     let title;
@@ -200,8 +216,6 @@ export function NotificationsWorker() {
     )
       return;
 
-    sound.playSound("message");
-
     const notification = new Notification(title!, {
       icon,
       // @ts-expect-error this does exist on some platforms
@@ -219,10 +233,47 @@ export function NotificationsWorker() {
     });
   }
 
+  const isBusy = () => client().user?.status?.presence === "Busy";
+
+  function onRelationship(user: User) {
+    if (user.relationship === "Outgoing") sound.playSound("friendRequestSent");
+    else if (isBusy()) return;
+    else if (user.relationship === "Incoming") sound.playSound("friendRequest");
+    else if (user.relationship === "Friend") sound.playSound("friendAccepted");
+  }
+
+  function onReaction(message: Message, userId: string) {
+    if (message.author?.self && userId !== client().user?.id && !isBusy())
+      sound.playSound("reaction");
+  }
+
+  const onFailed = () => void sound.playSound("messageFailed");
+  const onServer = () => void sound.playSound("serverJoin");
+
   createEffect(() => {
     const c = client();
+    let premium = c.ready() && hasPremium(c);
+    const onEntitlements = () => {
+      const now = hasPremium(c);
+      // the first update after connecting only says what we already had
+      if (now && !premium && untrack(c.ready)) sound.playSound("premium");
+      premium = now;
+    };
+
     c.addListener("messageCreate", onMessage);
-    onCleanup(() => c.removeListener("messageCreate", onMessage));
+    c.addListener("messageFailed", onFailed);
+    c.addListener("messageReactionAdd", onReaction);
+    c.addListener("userRelationshipUpdate", onRelationship);
+    c.addListener("serverCreate", onServer);
+    c.addListener("entitlementsUpdate", onEntitlements);
+    onCleanup(() => {
+      c.removeListener("messageCreate", onMessage);
+      c.removeListener("messageFailed", onFailed);
+      c.removeListener("messageReactionAdd", onReaction);
+      c.removeListener("userRelationshipUpdate", onRelationship);
+      c.removeListener("serverCreate", onServer);
+      c.removeListener("entitlementsUpdate", onEntitlements);
+    });
   });
 
   /**

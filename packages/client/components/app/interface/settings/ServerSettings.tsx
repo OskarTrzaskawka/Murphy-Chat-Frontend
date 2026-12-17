@@ -12,6 +12,7 @@ import Overview from "./server/Overview";
 import { ListServerBans } from "./server/bans/ListBans";
 import { EmojiList } from "./server/emojis/EmojiList";
 import { ListServerInvites } from "./server/invites/ListServerInvites";
+import { PublicList } from "./server/listing/PublicList";
 import { ServerRoleEditor } from "./server/roles/ServerRoleEditor";
 import { ServerRoleOverview } from "./server/roles/ServerRoleOverview";
 import { BackCard } from "./user/_AccountCard";
@@ -69,6 +70,8 @@ const Config: SettingsConfiguration<Server> = {
         return <ServerRoleOverview context={server} />;
       case "invites":
         return <ListServerInvites server={server} />;
+      case "listing":
+        return <PublicList server={server} />;
       case "bans":
         return <ListServerBans server={server} />;
 
@@ -96,6 +99,12 @@ const Config: SettingsConfiguration<Server> = {
               id: "overview",
               icon: <Symbol size={20}>info</Symbol>,
               title: <Trans>Overview</Trans>,
+            },
+            {
+              hidden: !server.havePermission("ManageServer"),
+              id: "listing",
+              icon: <Symbol size={20}>travel_explore</Symbol>,
+              title: <Trans>Public list</Trans>,
             },
           ],
         },

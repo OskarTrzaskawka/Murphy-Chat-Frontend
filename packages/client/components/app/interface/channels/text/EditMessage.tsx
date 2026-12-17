@@ -11,7 +11,7 @@ import { KeybindAction, createKeybind } from "@murphy/keybinds";
 import { useModals } from "@murphy/modal";
 import { useState } from "@murphy/state";
 import { Text } from "@murphy/ui";
-import { TextEditor } from "@murphy/ui/components/features/texteditor/TextEditor";
+import { TextEditor } from "@murphy/ui/components/features/texteditor";
 import { useSearchSpace } from "@murphy/ui/components/utils/autoComplete";
 
 export function EditMessage(props: { message: Message }) {

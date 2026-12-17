@@ -17,6 +17,7 @@ import { useClient } from "@murphy/client";
 import { BRAND } from "@murphy/common/lib/brand";
 import { type PremiumPlan, PremiumApi } from "@murphy/common/lib/premium";
 import { useTime } from "@murphy/i18n";
+import { sharedLimits } from "@murphy/lib/limits";
 import { activePremium } from "@murphy/lib/premium";
 import { Button, CategoryButton, Symbol, useSnackbar } from "@murphy/ui";
 
@@ -121,8 +122,25 @@ export function Premium() {
     const limits = client().configuration?.features.limits;
     if (!limits?.premium_server) return [];
     const { premium_server: premium, global: free } = limits;
+    const shared = sharedLimits(client());
 
     return [
+      {
+        icon: "link",
+        text: t`Your own invite address that never expires`,
+      },
+      {
+        icon: "travel_explore",
+        text: t`A place at the top of the public list`,
+      },
+      ...(shared
+        ? [
+            {
+              icon: "group",
+              text: t`For every member: messages of up to ${shared.message_length} characters, ${shared.message_attachments} files at once and screen sharing in ${shared.video_resolution[1]}p`,
+            },
+          ]
+        : []),
       {
         icon: "gif_box",
         text: t`A moving server icon and banner`,

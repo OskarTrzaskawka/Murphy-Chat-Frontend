@@ -35,6 +35,7 @@ export type Events = {
 
   messageCreate: [message: Message];
   messageUpdate: [message: Message, previousMessage: HydratedMessage];
+  messageFailed: [channel: Channel];
   messageDelete: [message: HydratedMessage];
   messageDeleteBulk: [messages: HydratedMessage[], channel?: Channel];
   messageReactionAdd: [message: Message, userId: string, emoji: string];
@@ -66,7 +67,7 @@ export type Events = {
   serverMemberLeave: [member: HydratedServerMember];
 
   userUpdate: [user: User, previousUser: HydratedUser];
-  // ^ userRelationshipChanged: [user: User, previousRelationship: RelationshipStatus];
+  userRelationshipUpdate: [user: User];
   // ^ userPresenceChanged: [user: User, previousPresence: boolean];
   userSettingsUpdate: [id: string, update: Record<string, [number, string]>];
   entitlementsUpdate: [entitlements: ProtocolV1["types"]["entitlement"][]];

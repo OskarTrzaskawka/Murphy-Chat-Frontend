@@ -37,9 +37,15 @@ const internalLink = cva({
     cursor: "pointer",
     fontWeight: 600,
     borderRadius: "var(--borderRadius-lg)",
-    fill: "var(--md-sys-color-on-primary-fixed)",
-    color: "var(--md-sys-color-on-primary-fixed)",
-    background: "var(--md-sys-color-primary-fixed-dim)",
+    // readable on every surface, also where links get their own colour
+    fill: "var(--md-sys-color-primary) !important",
+    color: "var(--md-sys-color-primary) !important",
+    background:
+      "color-mix(in srgb, var(--md-sys-color-primary) 16%, transparent)",
+    _hover: {
+      background:
+        "color-mix(in srgb, var(--md-sys-color-primary) 28%, transparent)",
+    },
   },
 });
 

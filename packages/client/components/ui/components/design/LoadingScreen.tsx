@@ -24,7 +24,7 @@ export function LoadingScreen() {
   });
 
   return (
-    <Base>
+    <Base data-loading-screen>
       <Spinner>
         <CircularProgress />
       </Spinner>
@@ -53,7 +53,6 @@ export function LoadingScreen() {
  */
 const Base = styled("div", {
   base: {
-    position: "relative",
     display: "flex",
     flexGrow: 1,
     minHeight: 0,
@@ -80,7 +79,9 @@ const Spinner = styled("div", {
 const Notice = styled("div", {
   base: {
     position: "absolute",
-    top: "calc(50% + 48px)",
+    // above the loading screen of the page, see index.html
+    zIndex: 1001,
+    top: "calc(50% + 110px)",
     insetInline: 0,
 
     display: "flex",

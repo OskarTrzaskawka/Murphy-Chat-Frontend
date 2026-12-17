@@ -1,0 +1,307 @@
+/* Murphy Premium: effects on names, profiles and nameplates */
+.name-gradient,
+.name-shine {
+  color: transparent;
+  background-image: linear-gradient(
+    100deg,
+    var(--name-1),
+    var(--name-2),
+    var(--name-1)
+  );
+  background-size: 200% 100%;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.name-gradient {
+  background-size: 100% 100%;
+  background-image: linear-gradient(100deg, var(--name-1), var(--name-2));
+}
+
+.name-glow {
+  color: var(--name-1);
+  text-shadow: 0 0 0.45em var(--name-2);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .name-shine[data-live],
+  .name-shine:hover {
+    animation: name-shine 3s linear infinite;
+  }
+}
+
+@keyframes name-shine {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+.name-solid {
+  color: var(--name-1);
+}
+
+.name-neon {
+  color: #fff;
+  text-shadow:
+    0 0 0.15em var(--name-1),
+    0 0 0.35em var(--name-1),
+    0 0 0.6em var(--name-2);
+}
+
+.name-toon {
+  color: var(--name-1);
+  paint-order: stroke fill;
+  -webkit-text-stroke: 0.14em #0b0709;
+  text-shadow: 0 0.1em 0 var(--name-2);
+}
+
+.font-wide {
+  font-family: "Unbounded", sans-serif;
+  font-weight: 700;
+  font-size: 0.88em;
+}
+
+.font-tech {
+  font-family: "Audiowide", sans-serif;
+  font-weight: 400;
+}
+
+.font-script {
+  font-family: "Pacifico", cursive;
+  font-weight: 400;
+}
+
+.font-comic {
+  font-family: "Bangers", sans-serif;
+  font-weight: 400;
+  font-size: 1.12em;
+  letter-spacing: 0.04em;
+}
+
+.font-classic {
+  font-family: "Cinzel", serif;
+  font-weight: 700;
+}
+
+.font-pixel {
+  font-family: "Pixelify Sans", sans-serif;
+  font-weight: 600;
+  font-size: 1.08em;
+}
+
+/* Animation over a profile. Only transforms and opacity move, which is cheap */
+.profile-effect {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  pointer-events: none;
+  border-radius: inherit;
+  container-type: size;
+}
+
+.profile-effect i {
+  position: absolute;
+  left: var(--x);
+  top: 0;
+  width: calc(26px * var(--size));
+  height: calc(26px * var(--size));
+  opacity: 0;
+  background: center / contain no-repeat;
+}
+
+.profile-effect[data-small] i {
+  width: calc(17px * var(--size));
+  height: calc(17px * var(--size));
+}
+
+.profile-effect-twinkle i,
+.profile-effect-float i {
+  top: var(--y);
+}
+
+.profile-border {
+  position: absolute;
+  inset: -18px;
+  z-index: 3;
+  pointer-events: none;
+  border: 54px solid transparent;
+  border-image-slice: 40;
+  border-image-width: 54px;
+  border-image-repeat: round;
+  --corner: 92px;
+  --reach: -70px;
+}
+
+.profile-border[data-small] {
+  inset: -8px;
+  border-width: 26px;
+  border-image-width: 26px;
+  --corner: 42px;
+  --reach: -33px;
+}
+
+.profile-border i {
+  position: absolute;
+  width: var(--corner);
+  height: var(--corner);
+  background: center / contain no-repeat;
+}
+
+.profile-border i:nth-child(1) {
+  top: var(--reach);
+  left: var(--reach);
+}
+
+.profile-border i:nth-child(2) {
+  top: var(--reach);
+  right: var(--reach);
+}
+
+.profile-border i:nth-child(3) {
+  bottom: var(--reach);
+  right: var(--reach);
+}
+
+.profile-border i:nth-child(4) {
+  bottom: var(--reach);
+  left: var(--reach);
+}
+
+/* Background of somebody in a list of people */
+.name-plate {
+  position: relative;
+  isolation: isolate;
+  border-radius: var(--borderRadius-md);
+}
+
+.name-plate::before {
+  content: "";
+  position: absolute;
+  inset: 1px 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--plate) right center / cover;
+  mask-image: linear-gradient(90deg, #0003 8%, #000 62%);
+}
+
+.name-plate:hover::before,
+.name-plate:focus-within::before {
+  background-image: var(--plate-live);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .profile-effect i {
+    animation: profile-effect-fall var(--time) linear var(--wait) infinite;
+  }
+
+  .profile-effect-spin i {
+    animation-name: profile-effect-spin;
+  }
+
+  .profile-effect-rise i,
+  .profile-effect-swim i {
+    animation-name: profile-effect-float;
+  }
+
+  .profile-effect-twinkle i {
+    animation-name: profile-effect-twinkle;
+    animation-timing-function: ease-in-out;
+  }
+
+  .profile-effect-float i {
+    animation-name: profile-effect-wander;
+    animation-timing-function: ease-in-out;
+  }
+
+  .profile-effect-streak i {
+    animation-duration: calc(var(--time) / 4);
+  }
+}
+
+/* without motion they simply lie there */
+@media (prefers-reduced-motion: reduce) {
+  .profile-effect i {
+    top: var(--y);
+    opacity: 0.8;
+  }
+}
+
+@keyframes profile-effect-fall {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -30px, 0);
+  }
+  15%,
+  80% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--sway), 100cqh, 0);
+  }
+}
+
+@keyframes profile-effect-twinkle {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(0.3) rotate(0);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1) rotate(14deg);
+  }
+}
+
+@keyframes profile-effect-spin {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -24px, 0);
+  }
+  15%,
+  80% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(calc(var(--sway) * 2), 100cqh, 0)
+      rotate3d(0.3, 0.4, 1, 400deg);
+  }
+}
+
+@keyframes profile-effect-float {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 100cqh, 0) scale(0.6);
+  }
+  15%,
+  75% {
+    opacity: 0.9;
+  }
+  50% {
+    transform: translate3d(var(--sway), 50cqh, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, -10px, 0) scale(1.1);
+  }
+}
+
+@keyframes profile-effect-wander {
+  0%,
+  100% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0);
+  }
+  25% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.25;
+    transform: translate3d(var(--sway), -24px, 0);
+  }
+  75% {
+    opacity: 1;
+  }
+}

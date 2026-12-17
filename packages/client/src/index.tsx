@@ -30,8 +30,10 @@ import {
 /* @refresh reload */
 import "@murphy/ui/styles";
 
+import { watchSplash } from "@murphy/common/lib/splash";
 import Interface from "./Interface";
 import "./index.css";
+
 import { Friends } from "./interface/Friends";
 import { HomePage } from "./interface/Home";
 import { ServerHome } from "./interface/ServerHome";
@@ -46,6 +48,11 @@ const auth = (
     default: (await import("@murphy/auth"))[name] as Component,
   }));
 const AuthPage = auth("AuthPage");
+
+const Discover = lazy(async () => ({
+  default: (await import("./interface/Discover")).Discover,
+}));
+
 const FlowConfirmReset = auth("FlowConfirmReset");
 const FlowCreate = auth("FlowCreate");
 const FlowDeleteAccount = auth("FlowDeleteAccount");
@@ -180,6 +187,7 @@ const routes = () => (
       <Route path="/invite/:code" component={InviteRedirect} />
       <Route path="/bot/:code" component={BotRedirect} />
       <Route path="/friends" component={Friends} />
+      <Route path="/discover" component={Discover} />
       <Route path="/server/:server/*">
         <Route path="/channel/:channel/*" component={ChannelPage} />
         <Route path="/*" component={ServerHome} />
@@ -209,7 +217,8 @@ function escapeSelfEmbed() {
   return true;
 }
 
-if (!escapeSelfEmbed())
+if (!escapeSelfEmbed()) {
+  const root = document.getElementById("root") as HTMLElement;
   render(
     () => (
       <DeviceContext>
@@ -228,5 +237,7 @@ if (!escapeSelfEmbed())
         </I18nProvider>
       </DeviceContext>
     ),
-    document.getElementById("root") as HTMLElement,
+    root,
   );
+  watchSplash(root);
+}

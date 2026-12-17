@@ -13,6 +13,8 @@ type Turnstile = {
       callback: (token: string) => void;
       "error-callback": () => void;
       "timeout-callback": () => void;
+      "before-interactive-callback": () => void;
+      "after-interactive-callback": () => void;
     },
   ): string;
   execute(id: string): void;
@@ -73,6 +75,12 @@ export function createCaptcha(container: () => HTMLElement, sitekey: string) {
           callback: (token) => finish?.(token),
           "error-callback": () => finish?.(),
           "timeout-callback": () => finish?.(),
+          "before-interactive-callback": () => {
+            container().style.marginBottom = "18px";
+            container().scrollIntoView({ block: "center", behavior: "smooth" });
+          },
+          "after-interactive-callback": () =>
+            container().style.removeProperty("margin-bottom"),
         });
 
       turnstile.execute(widget);

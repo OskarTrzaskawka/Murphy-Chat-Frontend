@@ -153,6 +153,10 @@ export function HomePage() {
                 <Symbol size={20}>group</Symbol>
                 <Trans>Friends</Trans>
               </Button>
+              <Button variant="tonal" onPress={() => navigate("/discover")}>
+                <Symbol size={20}>travel_explore</Symbol>
+                <Trans>Discover</Trans>
+              </Button>
               <Show when={BRAND.supportInvite}>
                 <Button variant="tonal" onPress={openSupportServer}>
                   <Symbol size={20}>support</Symbol>

@@ -4,7 +4,6 @@ import { For, Match, Show, Switch } from "solid-js";
 import { cva } from "styled-system/css";
 import { styled } from "styled-system/jsx";
 
-import { useInstance } from "@murphy/instance";
 import { ALLOWED_IMAGE_TYPES } from "@murphy/state";
 import { Ripple, typography } from "@murphy/ui/components/design";
 import { OverflowingText, Symbol } from "@murphy/ui/components/utils";
@@ -14,6 +13,11 @@ interface Props {
    * Files to display in carousel
    */
   files: string[];
+
+  /**
+   * How many fit into one message
+   */
+  max: number;
 
   /**
    * Get file by ID
@@ -67,8 +71,6 @@ export function determineFileSize(size: number) {
  * File carousel
  */
 export function FileCarousel(props: Props) {
-  const { limits } = useInstance();
-
   return (
     <Show when={props.files.length}>
       <Container>
@@ -97,11 +99,11 @@ export function FileCarousel(props: Props) {
 
               return (
                 <>
-                  <Show when={index() === limits().message_attachments}>
+                  <Show when={index() === props.max}>
                     <Divider />
                   </Show>
 
-                  <Entry ignored={index() >= limits().message_attachments}>
+                  <Entry ignored={index() >= props.max}>
                     <PreviewBox
                       image={ALLOWED_IMAGE_TYPES.includes(file().file.type)}
                     >
