@@ -105,7 +105,8 @@ export const Brand = styled("div", {
 export const Content = styled("section", {
   base: {
     display: "grid",
-    gridTemplateRows: "auto minmax(0, 1fr) auto",
+    gridTemplateRows: "auto minmax(0, 1fr)",
+    gridAutoRows: "auto",
     minWidth: 0,
     minHeight: 0,
     padding: "8px clamp(12px, 2.5vw, 42px) 4px",
@@ -200,6 +201,31 @@ export const FlowStack = styled("div", {
     width: "100%",
     maxWidth: "440px",
     margin: "auto 0",
+  },
+});
+
+/** Link to the page with the apps */
+export const GetApp = styled("a", {
+  base: {
+    display: "inline-flex",
+    alignItems: "center",
+    justifySelf: "center",
+    alignSelf: "center",
+    gap: "8px",
+    minHeight: "40px",
+    marginBlock: "10px",
+    paddingInline: "18px",
+    fontSize: "0.9rem",
+    fontWeight: 600,
+    textDecoration: "none",
+    borderRadius: "var(--borderRadius-full)",
+    border: "1px solid var(--md-sys-color-outline-variant)",
+    color: "var(--md-sys-color-on-surface)",
+
+    _hover: {
+      color: "var(--md-sys-color-primary)",
+      borderColor: "var(--md-sys-color-primary)",
+    },
   },
 });
 

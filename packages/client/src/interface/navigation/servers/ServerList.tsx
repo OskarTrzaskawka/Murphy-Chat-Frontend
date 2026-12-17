@@ -1,6 +1,7 @@
 import { useLingui } from "@lingui/solid/macro";
 import { useClient } from "@murphy/client";
 import { useDevice } from "@murphy/common";
+import { DOWNLOAD_PAGE, isInApp } from "@murphy/common/lib/brand";
 import { KeybindAction, createKeybind } from "@murphy/keybinds";
 import { Channel, Server, User } from "@murphy/lib";
 import { useModals } from "@murphy/modal";
@@ -462,6 +463,22 @@ export const ServerList = (props: Props) => {
             />
           </a>
         </Tooltip>
+        <Show when={!isInApp()}>
+          <Tooltip placement="right" content={t`Get the app`}>
+            <a
+              class={entryContainer()}
+              href={DOWNLOAD_PAGE}
+              target="_blank"
+              aria-label={t`Get the app`}
+            >
+              <Avatar
+                size={42}
+                fallback={<Symbol>download</Symbol>}
+                shape="circle"
+              />
+            </a>
+          </Tooltip>
+        </Show>
       </div>
       <Shadow>
         <div />

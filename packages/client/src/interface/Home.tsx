@@ -1,6 +1,6 @@
 import { Plural, Trans } from "@lingui/solid/macro";
 import { useClient, useUser } from "@murphy/client";
-import { BRAND } from "@murphy/common/lib/brand";
+import { BRAND, DOWNLOAD_PAGE, isInApp } from "@murphy/common/lib/brand";
 import { Channel } from "@murphy/lib";
 import { TextWithEmoji } from "@murphy/markdown";
 import { useModals } from "@murphy/modal";
@@ -157,6 +157,15 @@ export function HomePage() {
                 <Symbol size={20}>travel_explore</Symbol>
                 <Trans>Discover</Trans>
               </Button>
+              <Show when={!isInApp()}>
+                <Button
+                  variant="tonal"
+                  onPress={() => window.open(DOWNLOAD_PAGE, "_blank")}
+                >
+                  <Symbol size={20}>download</Symbol>
+                  <Trans>Get the app</Trans>
+                </Button>
+              </Show>
               <Show when={BRAND.supportInvite}>
                 <Button variant="tonal" onPress={openSupportServer}>
                   <Symbol size={20}>support</Symbol>

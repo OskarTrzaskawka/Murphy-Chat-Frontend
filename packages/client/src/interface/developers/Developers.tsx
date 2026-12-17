@@ -4,11 +4,14 @@ import {
   createSignal,
   For,
   Match,
+  onMount,
   Show,
   Switch,
 } from "solid-js";
 
 import { useLingui } from "@lingui/solid/macro";
+
+import { ensureLocale } from "@murphy/i18n";
 
 import Wordmark from "../../../public/assets/web/wordmark.svg?component-solid";
 
@@ -34,6 +37,7 @@ function Line(props: { children: string }): JSX.Element {
  */
 export function Developers() {
   const { i18n } = useLingui();
+  onMount(() => void ensureLocale());
   const [texts] = createResource(
     () => (i18n().locale.startsWith("pl") ? "pl" : "en"),
     async (language) => {

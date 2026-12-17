@@ -1,4 +1,4 @@
-import { BRAND } from "@murphy/common/lib/brand";
+import { BRAND, DOWNLOAD_PAGE, isInApp } from "@murphy/common/lib/brand";
 import { lazy, Show } from "solid-js";
 
 import { Trans, useLingui } from "@lingui/solid/macro";
@@ -379,6 +379,13 @@ const Config: SettingsConfiguration<{ server: Server }> = {
               title: <Trans>Help</Trans>,
               description: <Trans>Ask a question or share an idea.</Trans>,
               search: t`Help support server contact feedback`,
+            },
+            {
+              hidden: isInApp(),
+              icon: <Symbol size={20}>download</Symbol>,
+              title: <Trans>Get the app</Trans>,
+              search: t`Download app Windows Android iPhone phone computer`,
+              onClick: () => window.open(DOWNLOAD_PAGE, "_blank"),
             },
             {
               icon: <Symbol size={20}>celebration</Symbol>,

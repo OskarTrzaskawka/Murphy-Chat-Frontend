@@ -1,8 +1,9 @@
-import { type JSX } from "solid-js";
+import { type JSX, createEffect, onMount } from "solid-js";
 
 import { Trans, useLingui } from "@lingui/solid/macro";
 import { styled } from "styled-system/jsx";
 
+import { ensureLocale } from "@murphy/i18n";
 import { Symbol } from "@murphy/ui/components/utils/Symbol";
 
 import contours from "../../public/assets/brand/contours.svg";
@@ -16,7 +17,10 @@ const ANDROID = "/download/files/MurphyChat.apk";
  */
 export function Download() {
   const { t } = useLingui();
-  document.title = `${t`Download`} | Murphy Chat`;
+  onMount(() => void ensureLocale());
+  createEffect(() => {
+    document.title = `${t`Download`} | Murphy Chat`;
+  });
   const isWindows = navigator.userAgent.includes("Windows");
   const isAndroid = navigator.userAgent.includes("Android");
 
@@ -32,7 +36,7 @@ export function Download() {
           <Trans>Murphy Chat on your device</Trans>
         </h1>
         <p>
-          <Trans>Starts in a second and updates on its own.</Trans>
+          <Trans>Light, fast and free.</Trans>
         </p>
         <Cards>
           <Card

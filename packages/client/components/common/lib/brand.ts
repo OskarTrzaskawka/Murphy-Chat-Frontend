@@ -41,6 +41,12 @@ export const BRAND: Readonly<{
   developerDocsUrl: "/developers",
 };
 
+/** Page with the apps for computers and phones */
+export const DOWNLOAD_PAGE = "/download";
+
+/** Whether this already runs inside of one of our apps */
+export const isInApp = () => !!window.native || !!window.murphyApp;
+
 /**
  * Open an object in the moderation panel
  * @param kind Object type

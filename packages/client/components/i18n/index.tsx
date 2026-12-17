@@ -2,6 +2,7 @@ import type { JSX } from "solid-js";
 
 import { type Messages, i18n } from "@lingui/core";
 import { I18nProvider as LinguiProvider } from "@lingui/solid";
+import localforage from "localforage";
 
 import { messages as defaultMessages } from "../../locales/en-US.json?lingui";
 
@@ -37,10 +38,33 @@ export { DEFAULT_LANGUAGE, Language, Languages } from "./Languages";
 export { timeLocale, useTime } from "./dayjs";
 export { useError } from "./errors";
 
+/** Whether a language has been chosen since the page was opened */
+let switched = false;
+
+/**
+ * For pages that also work without the rest of the app, which would otherwise
+ * choose the language
+ */
+export async function ensureLocale() {
+  if (switched) return;
+  // where the state of the app keeps it
+  const stored = await localforage
+    .createInstance({ storeName: "global" })
+    .getItem<{ lang?: Language; chosen?: boolean }>("locale")
+    .catch(() => null);
+  const chosen =
+    stored?.chosen && stored.lang! in Languages ? stored.lang : undefined;
+  await loadAndSwitchLocale(
+    chosen ?? browserPreferredLanguage() ?? DEFAULT_LANGUAGE,
+    {},
+  );
+}
+
 export async function loadAndSwitchLocale(
   key: Language,
   localeOptions: LocaleOptions,
 ) {
+  switched = true;
   if (key !== i18n.locale) {
     const data =
       key === DEFAULT_LANGUAGE

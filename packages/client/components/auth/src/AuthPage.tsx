@@ -2,7 +2,7 @@ import { Trans, useLingui } from "@lingui/solid/macro";
 import { Titlebar } from "@murphy/app/interface/desktop/Titlebar";
 import { useClientLifecycle } from "@murphy/client";
 import { State } from "@murphy/client/Controller";
-import { BRAND } from "@murphy/common/lib/brand";
+import { BRAND, DOWNLOAD_PAGE, isInApp } from "@murphy/common/lib/brand";
 import { useInstance } from "@murphy/instance";
 import { useModals } from "@murphy/modal";
 import { A, useLocation } from "@murphy/routing";
@@ -27,6 +27,7 @@ import {
   FlowStack,
   flowWrap,
   Footer,
+  GetApp,
   Hero,
   Page,
   root,
@@ -313,6 +314,13 @@ export function AuthPage(props: { children: JSX.Element }) {
               </div>
             </FlowStack>
           </div>
+
+          <Show when={!isInApp()}>
+            <GetApp href={DOWNLOAD_PAGE} target="_blank">
+              <Symbol size={18}>download</Symbol>
+              <Trans>Get the app</Trans>
+            </GetApp>
+          </Show>
 
           <Footer>
             <nav aria-label={t`Legal`}>
