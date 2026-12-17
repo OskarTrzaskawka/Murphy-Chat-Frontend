@@ -19,6 +19,8 @@ export const BRAND: Readonly<{
   supportInvite?: string;
   /** Page that sells Murphy Premium */
   premiumUrl?: string;
+  /** List of Discord servers and bots */
+  hubUrl: string;
   /** Public repository with the source of this modified version (AGPL-3.0) */
   sourceUrl?: string;
   /** Page for collecting feedback */
@@ -35,6 +37,7 @@ export const BRAND: Readonly<{
   supportUrl: "https://themurphybot.com/support",
   supportInvite: "support",
   premiumUrl: "https://themurphybot.com/premium",
+  hubUrl: "https://list.themurphybot.com",
 };
 
 /**

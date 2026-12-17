@@ -44,6 +44,8 @@ declare global {
       screenPickerCallback(idx: number, audio: boolean): void;
       isWayland?(): Promise<boolean>;
       voiceKeys?: NativeVoiceKeys;
+      /** Follow links that start with murphy:// */
+      onNavigate?(callback: (path: string) => void): void;
     };
 
     desktopConfig: {

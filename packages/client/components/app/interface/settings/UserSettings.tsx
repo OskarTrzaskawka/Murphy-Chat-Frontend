@@ -25,6 +25,7 @@ import { Feedback } from "./user/Feedback";
 import { KeybindSettings } from "./user/keybinds/Keybinds";
 import { LanguageSettings } from "./user/Language";
 import Native from "./user/Native";
+import { OtherProjects } from "./user/OtherProjects";
 import Notifications from "./user/notifications/Notifications";
 import { SoundSettings } from "./user/notifications/Sounds";
 import { Premium } from "./user/Premium";
@@ -86,6 +87,8 @@ const Config: SettingsConfiguration<{ server: Server }> = {
         return <LanguageSettings />;
       case "feedback":
         return <Feedback />;
+      case "projects":
+        return <OtherProjects />;
       case "premium":
         return <Premium />;
       case "native":
@@ -369,6 +372,13 @@ const Config: SettingsConfiguration<{ server: Server }> = {
               title: <Trans>Help</Trans>,
               description: <Trans>Ask a question or share an idea.</Trans>,
               search: t`Help support server contact feedback`,
+            },
+            {
+              id: "projects",
+              icon: <Symbol size={20}>rocket_launch</Symbol>,
+              title: <Trans>Other projects</Trans>,
+              description: <Trans>The Murphy bot and Murphy Hub.</Trans>,
+              search: t`Murphy Hub Discord bot website`,
             },
           ],
         },

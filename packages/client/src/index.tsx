@@ -198,6 +198,11 @@ const routes = () => (
   </Route>
 );
 
+/** Doesn't need an account, or even a connection to the server */
+const Download = lazy(async () => ({
+  default: (await import("./interface/Download")).Download,
+}));
+
 const snackbarCtrl = new SnackbarController();
 
 /**
@@ -225,6 +230,7 @@ if (!escapeSelfEmbed()) {
         <I18nProvider>
           <SnackbarProvider controller={snackbarCtrl}>
             <Router>
+              <Route path="/download" component={Download} />
               <Route path="/i/:host" component={InstanceContext}>
                 {routes()}
               </Route>

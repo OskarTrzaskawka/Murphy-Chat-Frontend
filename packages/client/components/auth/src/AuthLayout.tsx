@@ -5,6 +5,8 @@ export const root = css({
   width: "100%",
   height: "100%",
   minHeight: 0,
+  display: "flex",
+  flexDirection: "column",
   color: "var(--md-sys-color-on-surface)",
   background: "var(--md-sys-color-surface)",
 });
@@ -16,7 +18,9 @@ export const Page = styled("main", {
     gridTemplateColumns: "minmax(420px, 0.92fr) minmax(500px, 1.08fr)",
     gap: "clamp(18px, 3vw, 48px)",
     width: "100%",
-    height: "100%",
+    // what the title bar of the desktop app leaves over
+    flex: "1 0 auto",
+    height: 0,
     minHeight: "620px",
     padding: "clamp(18px, 2.5vw, 36px)",
 
@@ -29,7 +33,7 @@ export const Page = styled("main", {
     "@media (max-width: 900px)": {
       display: "block",
       height: "auto",
-      minHeight: "calc(100% - 32px)",
+      minHeight: 0,
       padding: 0,
     },
   },

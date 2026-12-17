@@ -5,6 +5,7 @@ import {
   Match,
   on,
   onCleanup,
+  onMount,
   Switch,
 } from "solid-js";
 
@@ -24,6 +25,7 @@ import {
   paramsFromPathname,
   useBeforeLeave,
   useLocation,
+  useNavigate,
 } from "@murphy/routing";
 import { useState } from "@murphy/state";
 import { LAYOUT_SECTIONS } from "@murphy/state/stores/Layout";
@@ -66,6 +68,9 @@ const Interface = (props: { children: JSX.Element }) => {
       state.auth.setNextPath(pathname);
     }
   });
+
+  const navigate = useNavigate();
+  onMount(() => window.native?.onNavigate?.((path) => navigate(path)));
 
   // soon needed by everybody who is logged in
   createEffect(() => {
