@@ -272,7 +272,7 @@ export function UserContextMenu(props: {
           <ContextMenuButton
             icon={
               <IconSlot>
-                <Symbol size={16}>person_add_alt</Symbol>
+                <Symbol size={16}>person_add</Symbol>
               </IconSlot>
             }
             onClick={addFriend}
@@ -284,7 +284,7 @@ export function UserContextMenu(props: {
           <ContextMenuButton
             icon={
               <IconSlot>
-                <Symbol size={16}>person_add_alt</Symbol>
+                <Symbol size={16}>person_add</Symbol>
               </IconSlot>
             }
             onClick={addFriend}
@@ -344,7 +344,7 @@ export function UserContextMenu(props: {
           <ContextMenuButton
             icon={
               <IconSlot>
-                <Symbol size={16}>person_add_alt</Symbol>
+                <Symbol size={16}>person_add</Symbol>
               </IconSlot>
             }
             onClick={transferGroup}
@@ -454,7 +454,7 @@ export function UserContextMenu(props: {
           <ContextMenuButton
             icon={
               <IconSlot>
-                <Symbol size={16}>add_circle_outline</Symbol>
+                <Symbol size={16}>add_circle</Symbol>
               </IconSlot>
             }
             onClick={unblockUser}

@@ -180,7 +180,7 @@ export function RenderAnchor(
             fallback={
               <span class={internalLink()}>
                 <Symbol size={14} position="relative" top="1px">
-                  people
+                  group
                 </Symbol>
                 <Trans>Unknown Server</Trans>
               </span>
@@ -194,7 +194,7 @@ export function RenderAnchor(
               {remote ? (
                 <>
                   <Symbol size={14} position="relative" top="1px">
-                    people
+                    group
                   </Symbol>
                   <Trans>Remote Server</Trans>
                 </>

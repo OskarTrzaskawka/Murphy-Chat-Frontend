@@ -1,19 +1,17 @@
-import { createSignal, For, Show } from "solid-js";
+import { createSignal, Show } from "solid-js";
 
 import { Trans, useLingui } from "@lingui/solid/macro";
-import { useQuery } from "@tanstack/solid-query";
 
 import { useClient } from "@murphy/client";
 import { File } from "@murphy/lib";
 import type { TeamServer } from "@murphy/lib/team";
-import { Avatar, Button, CircularProgress, Column, Row } from "@murphy/ui";
+import { Avatar, Button, Row } from "@murphy/ui";
 
+import { PagedList } from "./PagedList";
 import {
   Buttons,
   Card,
-  Empty,
   Facts,
-  Search,
   timeOf,
   useTeamAccess,
   useTeamAction,
@@ -27,35 +25,16 @@ import {
 export function TeamServers() {
   const { t } = useLingui();
   const api = useTeamApi();
-  const [text, setText] = createSignal<string>();
-  const query = useQuery(() => ({
-    queryKey: ["team-servers", text()],
-    queryFn: () => api().searchServers(text()!),
-    enabled: !!text(),
-  }));
 
   return (
-    <Column gap="lg">
-      <Search label={t`Name or id of the server`} onSearch={setText} />
-      <Show when={text()}>
-        <Show when={query.data} fallback={<CircularProgress />}>
-          {(servers) => (
-            <Column>
-              <For
-                each={servers()}
-                fallback={
-                  <Empty>
-                    <Trans>No server has this name or id.</Trans>
-                  </Empty>
-                }
-              >
-                {(server) => <ServerCard server={server} />}
-              </For>
-            </Column>
-          )}
-        </Show>
-      </Show>
-    </Column>
+    <PagedList
+      name="servers"
+      label={t`Name or id of the server`}
+      load={(text, page) => api().listServers(text, page)}
+      empty={<Trans>No server has this name or id.</Trans>}
+    >
+      {(server) => <ServerCard server={server} />}
+    </PagedList>
   );
 }
 

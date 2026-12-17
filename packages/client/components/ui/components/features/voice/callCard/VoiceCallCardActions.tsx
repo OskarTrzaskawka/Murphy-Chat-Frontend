@@ -92,7 +92,7 @@ export function VoiceCallCardActions(props: { size: "xs" | "sm" }) {
       >
         <Show
           when={voice.deafen() || !voice.listenPermission}
-          fallback={<Symbol>headset</Symbol>}
+          fallback={<Symbol>headphones</Symbol>}
         >
           <Symbol>headset_off</Symbol>
         </Show>

@@ -1,4 +1,4 @@
-import { type JSX, createMemo, createSignal, Show } from "solid-js";
+import { type JSX, createMemo, createSignal, onCleanup, Show } from "solid-js";
 
 import { Trans, useLingui } from "@lingui/solid/macro";
 import { useQuery, useQueryClient } from "@tanstack/solid-query";
@@ -119,17 +119,24 @@ export function Person(props: {
   );
 }
 
-/** Field and button that find something */
+/** Field that finds something while typing */
 export function Search(props: {
   label: string;
   onSearch: (text: string) => void;
 }) {
   const [text, setText] = createSignal("");
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const search = () => {
+    clearTimeout(timer);
+    props.onSearch(text().trim());
+  };
+  onCleanup(() => clearTimeout(timer));
+
   return (
     <SearchForm
       onSubmit={(event) => {
         event.preventDefault();
-        if (text().trim()) props.onSearch(text().trim());
+        search();
       }}
     >
       <input
@@ -137,7 +144,11 @@ export function Search(props: {
         maxlength={64}
         aria-label={props.label}
         placeholder={props.label}
-        onInput={(event) => setText(event.currentTarget.value)}
+        onInput={(event) => {
+          setText(event.currentTarget.value);
+          clearTimeout(timer);
+          timer = setTimeout(search, 350);
+        }}
       />
       <button type="submit">
         <Trans>Search</Trans>

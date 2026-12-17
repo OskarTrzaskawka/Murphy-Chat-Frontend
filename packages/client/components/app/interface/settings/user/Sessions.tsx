@@ -93,7 +93,7 @@ function ManageCurrentSession(props: { otherSessions: Accessor<Session[]> }) {
       {/* <CategoryButton
         action="chevron"
         icon={
-          <Symbol size={24}>auto_mode</Symbol>
+          <Symbol size={24}>autorenew</Symbol>
         }
         description={Keeps your last sessions active and automatically logs you out of other ones"}
       >

@@ -132,6 +132,14 @@ export type TeamStats = Record<
 
 export type BotDecision = "Approve" | "Reject" | "Revoke" | "ShutDown";
 
+/** Entries on one page of a list */
+export const TEAM_PAGE = 25;
+
+export type TeamPage<T> = { items: T[]; total: number };
+
+const search = (query: string, page: number) =>
+  new URLSearchParams({ query, page: String(page) });
+
 /**
  * Panel of the Murphy team. The server checks every one of these again, so
  * whoever finds this code still can't do anything with it.
@@ -208,11 +216,11 @@ export class TeamApi {
       ticket,
     );
 
-  searchPeople = (query: string) =>
-    this.#ask<TeamPerson[]>(
-      "GET",
-      `/people?query=${encodeURIComponent(query)}`,
-    );
+  /** Without a query these list everything, the newest first */
+  listPeople = (query: string, page: number) =>
+    this.#ask<TeamPage<TeamPerson>>("GET", `/people?${search(query, page)}`);
+  listBots = (query: string, page: number) =>
+    this.#ask<TeamPage<TeamBot>>("GET", `/bots/all?${search(query, page)}`);
   person = (id: string) =>
     this.#ask<TeamPersonDetails>("GET", `/people/${encodeURIComponent(id)}`);
   setBadges = (id: string, badges: number, ticket?: string) =>
@@ -234,11 +242,8 @@ export class TeamApi {
   unsuspend = (id: string) =>
     this.#ask<null>("DELETE", `/people/${id}/suspension`);
 
-  searchServers = (query: string) =>
-    this.#ask<TeamServer[]>(
-      "GET",
-      `/servers?query=${encodeURIComponent(query)}`,
-    );
+  listServers = (query: string, page: number) =>
+    this.#ask<TeamPage<TeamServer>>("GET", `/servers?${search(query, page)}`);
   editServer = (
     id: string,
     data: { official?: boolean; banned_from_list?: boolean; reason?: string },

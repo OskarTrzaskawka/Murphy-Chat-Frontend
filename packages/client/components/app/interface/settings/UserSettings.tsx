@@ -381,7 +381,7 @@ const Config: SettingsConfiguration<{ server: Server }> = {
               search: t`Help support server contact feedback`,
             },
             {
-              icon: <Symbol size={20}>auto_awesome</Symbol>,
+              icon: <Symbol size={20}>celebration</Symbol>,
               title: <Trans>What's new</Trans>,
               search: t`What's new changelog version`,
               onClick: () => openModal({ type: "whats_new" }),

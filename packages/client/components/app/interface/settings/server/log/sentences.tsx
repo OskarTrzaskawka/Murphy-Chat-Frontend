@@ -8,7 +8,7 @@ export const AUDIT_ICONS: Record<string, string> = {
   MessageDelete: "delete",
   MessageEdit: "edit",
   MessageBulkDelete: "delete_sweep",
-  MessagePin: "push_pin",
+  MessagePin: "keep",
   MessageUnpin: "keep_off",
   BanCreate: "gavel",
   BanDelete: "lock_open",

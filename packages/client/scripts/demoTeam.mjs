@@ -114,6 +114,11 @@ export function teamRoutes({ me, users, servers, demoIcon, ulid, ago, fail }) {
   const write = (action, name, reason) =>
     log.unshift({ _id: ulid(), user: me._id, action, name, reason });
 
+  const paged = (items, query) => {
+    const start = ((Number(query.get("page")) || 1) - 1) * 25;
+    return { items: items.slice(start, start + 25), total: items.length };
+  };
+
   return [
     [
       "GET",
@@ -187,6 +192,7 @@ export function teamRoutes({ me, users, servers, demoIcon, ulid, ago, fail }) {
       },
     ],
     ["GET", "/team/bots", () => requests],
+    ["GET", "/team/bots/all", (_, __, query) => paged(requests, query)],
     [
       "GET",
       "/team/bots/:id",
@@ -210,12 +216,18 @@ export function teamRoutes({ me, users, servers, demoIcon, ulid, ago, fail }) {
       "/team/people",
       (_, __, query) => {
         const text = (query.get("query") ?? "").toLowerCase();
-        return everyone
+        // repeated, so that there is more than one page
+        const found = Array.from({ length: 12 }, () => everyone)
+          .flat()
           .filter(
             (user) =>
-              user._id === query.get("query") || user.username.includes(text),
-          )
-          .map((user) => person(user));
+              !user.bot &&
+              (user._id === query.get("query") || user.username.includes(text)),
+          );
+        return paged(
+          found.map((user) => person(user)),
+          query,
+        );
       },
     ],
     [
@@ -276,13 +288,16 @@ export function teamRoutes({ me, users, servers, demoIcon, ulid, ago, fail }) {
       "GET",
       "/team/servers",
       (_, __, query) =>
-        [...servers.values()]
-          .filter((server) =>
-            server.name
-              .toLowerCase()
-              .includes((query.get("query") ?? "").toLowerCase()),
-          )
-          .map(serverOf),
+        paged(
+          [...servers.values()]
+            .filter((server) =>
+              server.name
+                .toLowerCase()
+                .includes((query.get("query") ?? "").toLowerCase()),
+            )
+            .map(serverOf),
+          query,
+        ),
     ],
     [
       "PATCH",

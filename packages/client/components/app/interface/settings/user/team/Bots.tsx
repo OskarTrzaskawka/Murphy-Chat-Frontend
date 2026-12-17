@@ -1,4 +1,4 @@
-import { createSignal, For, Show } from "solid-js";
+import { type JSX, createSignal, For, Show } from "solid-js";
 
 import { Trans, useLingui } from "@lingui/solid/macro";
 import { useQuery } from "@tanstack/solid-query";
@@ -10,13 +10,13 @@ import { Section } from "../../_layout/Section";
 import { usePermissionList } from "../../channel/permissions/permissionList";
 import { useBotCategoryNames } from "../bots/categoryNames";
 
+import { PagedList } from "./PagedList";
 import {
   Buttons,
   Card,
   Empty,
   Facts,
   Person,
-  Search,
   timeOf,
   useTeamAction,
   useTeamApi,
@@ -44,19 +44,10 @@ const DANGEROUS = new Set([
 export function TeamBots() {
   const { t } = useLingui();
   const api = useTeamApi();
-  const [id, setId] = createSignal<string>();
-
   const waiting = useQuery(() => ({
     queryKey: ["team-bots"],
     queryFn: () => api().bots(),
   }));
-  const found = useQuery(() => ({
-    queryKey: ["team-bot", id()],
-    queryFn: () => api().bot(id()!),
-    enabled: !!id(),
-    retry: false,
-  }));
-
   return (
     <Column gap="lg">
       <Section title={<Trans>Waiting for a check</Trans>} plain>
@@ -79,7 +70,7 @@ export function TeamBots() {
       </Section>
 
       <Section
-        title={<Trans>Look up any bot</Trans>}
+        title={<Trans>All bots</Trans>}
         description={
           <Trans>
             For example when somebody reports a bot that raids servers.
@@ -88,18 +79,49 @@ export function TeamBots() {
         plain
       >
         <Column>
-          <Search label={t`Id of the bot`} onSearch={setId} />
-          <Show when={found.isError}>
-            <Empty>
-              <Trans>There is no bot with this id.</Trans>
-            </Empty>
-          </Show>
-          <Show when={id() ? found.data : undefined}>
-            {(bot) => <BotCard bot={bot()} />}
-          </Show>
+          <PagedList
+            name="bots"
+            label={t`Name or id of the bot`}
+            load={(text, page) => api().listBots(text, page)}
+            empty={<Trans>No bot has this name or id.</Trans>}
+          >
+            {(bot) => (
+              <Fold bot={bot}>
+                <BotCard bot={bot} />
+              </Fold>
+            )}
+          </PagedList>
         </Column>
       </Section>
     </Column>
+  );
+}
+
+/** Bot in the list, opened for its details */
+function Fold(props: { bot: TeamBot; children: JSX.Element }) {
+  const [open, setOpen] = createSignal(false);
+  return (
+    <Show
+      when={open()}
+      fallback={
+        <Card>
+          <Person
+            person={props.bot.person}
+            end={
+              <Button size="sm" variant="tonal" onPress={() => setOpen(true)}>
+                <Trans>Manage</Trans>
+              </Button>
+            }
+          >
+            <small>
+              <Trans>Servers: {props.bot.servers}</Trans>
+            </small>
+          </Person>
+        </Card>
+      }
+    >
+      {props.children}
+    </Show>
   );
 }
 

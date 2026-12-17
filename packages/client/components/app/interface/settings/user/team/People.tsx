@@ -8,14 +8,13 @@ import type { TeamPerson } from "@murphy/lib/team";
 import { Button, CircularProgress, Column, Symbol } from "@murphy/ui";
 
 import { LogList } from "./LogList";
+import { PagedList } from "./PagedList";
 import {
   allowed,
   Buttons,
   Card,
-  Empty,
   Facts,
   Person,
-  Search,
   timeOf,
   useTeamAccess,
   useTeamAction,
@@ -48,68 +47,44 @@ function useBadgeNames() {
 export function TeamPeople() {
   const { t } = useLingui();
   const api = useTeamApi();
-  const [text, setText] = createSignal<string>();
   const [open, setOpen] = createSignal<string>();
-
-  const query = useQuery(() => ({
-    queryKey: ["team-people", text()],
-    queryFn: () => api().searchPeople(text()!),
-    enabled: !!text(),
-  }));
 
   return (
     <Column gap="lg">
-      <Search
+      <PagedList
+        name="people"
         label={t`Name, name#1234, id here or id on Discord`}
-        onSearch={(text) => {
-          setOpen(undefined);
-          setText(text);
-        }}
-      />
-      <Show when={text()}>
-        <Show when={query.data} fallback={<CircularProgress />}>
-          {(people) => (
-            <Column>
-              <For
-                each={people()}
-                fallback={
-                  <Empty>
-                    <Trans>Nobody has this name or id.</Trans>
-                  </Empty>
-                }
-              >
-                {(person) => (
-                  <Card>
-                    <Person
-                      person={person}
-                      end={
-                        <Button
-                          size="sm"
-                          variant="tonal"
-                          onPress={() =>
-                            setOpen((id) =>
-                              id === person._id ? undefined : person._id,
-                            )
-                          }
-                        >
-                          {open() === person._id ? (
-                            <Trans>Close</Trans>
-                          ) : (
-                            <Trans>Manage</Trans>
-                          )}
-                        </Button>
-                      }
-                    />
-                    <Show when={open() === person._id}>
-                      <Manage person={person} />
-                    </Show>
-                  </Card>
-                )}
-              </For>
-            </Column>
-          )}
-        </Show>
-      </Show>
+        load={(text, page) => api().listPeople(text, page)}
+        empty={<Trans>Nobody has this name or id.</Trans>}
+      >
+        {(person) => (
+          <Card>
+            <Person
+              person={person}
+              end={
+                <Button
+                  size="sm"
+                  variant="tonal"
+                  onPress={() =>
+                    setOpen((id) =>
+                      id === person._id ? undefined : person._id,
+                    )
+                  }
+                >
+                  {open() === person._id ? (
+                    <Trans>Close</Trans>
+                  ) : (
+                    <Trans>Manage</Trans>
+                  )}
+                </Button>
+              }
+            />
+            <Show when={open() === person._id}>
+              <Manage person={person} />
+            </Show>
+          </Card>
+        )}
+      </PagedList>
     </Column>
   );
 }
