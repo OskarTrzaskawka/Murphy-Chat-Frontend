@@ -99,7 +99,10 @@ const Page = styled("main", {
     backgroundSize: "cover",
     backgroundPosition: "70% 40%",
 
-    "& header svg": { width: "150px", height: "auto", color: "#fff1e8" },
+    // the theme isn't loaded on this page
+    fontFamily: '"Figtree Variable", system-ui, sans-serif',
+
+    "& header svg": { width: "150px", height: "auto", fill: "#fff1e8" },
     "& section": {
       maxWidth: "1080px",
       marginInline: "auto",
