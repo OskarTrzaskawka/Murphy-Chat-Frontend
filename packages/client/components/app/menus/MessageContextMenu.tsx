@@ -10,6 +10,7 @@ import {
   WebsiteEmbed,
 } from "@murphy/lib";
 
+import { voiceMessageIn } from "@murphy/lib/voiceMessage";
 import { CustomEmoji, UnicodeEmoji } from "@murphy/markdown/emoji";
 import { isCustomEmoji, Symbol } from "@murphy/ui";
 import { MediaPickerProps } from "@murphy/ui/components/features/messaging/composition/picker/CompositionMediaPicker";
@@ -40,6 +41,10 @@ export function MessageContextMenu(props: {
   const {
     state,
     reply,
+    canTranslate,
+    translateText,
+    canStartThread,
+    startThread,
     markAsUnread,
     copyText,
     report,
@@ -142,18 +147,49 @@ export function MessageContextMenu(props: {
             <Trans>Reply</Trans>
           </ContextMenuButton>
         </Show>
+        <Show when={canTranslate()}>
+          <ContextMenuButton
+            icon={<Symbol size={16}>translate</Symbol>}
+            onClick={translateText}
+          >
+            <Trans>Translate</Trans>
+          </ContextMenuButton>
+        </Show>
+        <Show when={canStartThread()}>
+          <ContextMenuButton
+            icon={<Symbol size={16}>chat_bubble</Symbol>}
+            onClick={startThread}
+          >
+            <Trans>Start a thread</Trans>
+          </ContextMenuButton>
+        </Show>
         <ContextMenuButton
           icon={<Symbol size={16}>mark_chat_unread</Symbol>}
           onClick={markAsUnread}
         >
           <Trans>Mark as unread</Trans>
         </ContextMenuButton>
-        <ContextMenuButton
-          icon={<Symbol size={16}>content_copy</Symbol>}
-          onClick={copyText}
+        <Show
+          when={voiceMessageIn(props.message!)}
+          fallback={
+            <ContextMenuButton
+              icon={<Symbol size={16}>content_copy</Symbol>}
+              onClick={copyText}
+            >
+              <Trans>Copy text</Trans>
+            </ContextMenuButton>
+          }
         >
-          <Trans>Copy text</Trans>
-        </ContextMenuButton>
+          <a
+            target="_blank"
+            download={props.message!.attachments![0].filename}
+            href={props.message!.attachments![0].originalUrl}
+          >
+            <ContextMenuButton icon={<Symbol size={16}>download</Symbol>}>
+              <Trans>Save file</Trans>
+            </ContextMenuButton>
+          </a>
+        </Show>
 
         <ContextMenuDivider />
 
@@ -173,6 +209,7 @@ export function MessageContextMenu(props: {
         <Show
           when={
             props.message!.author?.self &&
+            !voiceMessageIn(props.message!) &&
             props.message!.channel?.havePermission("SendMessage")
           }
         >

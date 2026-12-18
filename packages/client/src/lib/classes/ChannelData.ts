@@ -344,6 +344,20 @@ export class ChannelData {
   }
 
   /**
+   * Whether this channel only holds threads
+   */
+  get isForum(): boolean {
+    return this._collection.getUnderlyingObject(this.id).forum;
+  }
+
+  /**
+   * Where this belongs to if it is a thread
+   */
+  get thread() {
+    return this._collection.getUnderlyingObject(this.id).thread;
+  }
+
+  /**
    * URL to the channel icon
    */
   get iconURL(): string | undefined {

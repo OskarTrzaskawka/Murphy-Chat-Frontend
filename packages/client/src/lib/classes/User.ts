@@ -5,6 +5,7 @@ import type {
   Presence,
   UserAward,
   UserLook,
+  UserPrivacy,
 } from "@murphy/api";
 import { decodeTime } from "ulid";
 
@@ -18,7 +19,18 @@ import type { File } from "./File.js";
 import { UserProfile } from "./UserProfile.js";
 
 export type UserLimits = APIUserLimits;
-export type { UserAward, UserLook };
+export type { UserAward, UserLook, UserPrivacy };
+
+/** Account of the chat itself, it only sends messages */
+export const SYSTEM_USER_ID = "00000000000000000000000000";
+
+/**
+ * Whether it makes sense to offer writing to somebody. Their privacy settings
+ * decide in the end, only the server knows them.
+ */
+export const canWriteTo = (user: User) =>
+  user.id !== SYSTEM_USER_ID &&
+  !["User", "Blocked", "BlockedOther"].includes(user.relationship);
 
 /** UserBadges.ActiveSupporter, which everyone with Murphy Premium has */
 const PREMIUM_BADGE = 64;
@@ -133,6 +145,13 @@ export class User {
    */
   get tag(): UserTag | undefined {
     return this.#collection.getUnderlyingObject(this.id).tag;
+  }
+
+  /**
+   * Who may get in touch, only known for ourselves
+   */
+  get privacy(): UserPrivacy | undefined {
+    return this.#collection.getUnderlyingObject(this.id).privacy;
   }
 
   /**

@@ -1,18 +1,20 @@
 import { createMemo, For, Show } from "solid-js";
 
-import { Trans } from "@lingui/solid/macro";
+import { Trans, useLingui } from "@lingui/solid/macro";
 
 import { useClient } from "@murphy/client";
 import { useInstance } from "@murphy/instance";
+import type { UserPrivacy } from "@murphy/lib";
 import { useModals } from "@murphy/modal";
 import { Avatar, Button, CategoryButton, Symbol } from "@murphy/ui";
 
 import { Section } from "../_layout/Section";
 
 /**
- * Blocked people and documents about personal data
+ * Who may get in touch, blocked people and documents about personal data
  */
 export function Privacy() {
+  const { t } = useLingui();
   const client = useClient();
   const { showError } = useModals();
   const { config } = useInstance();
@@ -24,8 +26,58 @@ export function Privacy() {
       .sort((a, b) => a.displayName.localeCompare(b.displayName)),
   );
 
+  const privacy = (): Required<UserPrivacy> => ({
+    messages: "Friends",
+    requests: "Everyone",
+    ...client().user?.privacy,
+  });
+
+  function change(changes: Partial<UserPrivacy>) {
+    const next = { ...privacy(), ...changes };
+    if (
+      next.messages === privacy().messages &&
+      next.requests === privacy().requests
+    )
+      return;
+    client().user!.edit({ privacy: next }).catch(showError);
+  }
+
   return (
     <div>
+      <Section
+        title={<Trans>Private messages</Trans>}
+        description={
+          <Trans>
+            Who may write to you? Whoever you write to first may always answer.
+          </Trans>
+        }
+      >
+        <Choice
+          value={privacy().messages}
+          onChoose={(messages) => change({ messages })}
+          options={[
+            ["Friends", t`Only friends`],
+            ["Mutual", t`Friends and people from your servers`],
+            ["Everyone", t`Everyone`],
+          ]}
+        />
+      </Section>
+
+      <Section
+        title={<Trans>Friend requests</Trans>}
+        description={<Trans>Who may ask to be your friend?</Trans>}
+      >
+        <Choice
+          value={privacy().requests}
+          onChoose={(requests) => change({ requests })}
+          options={[
+            ["Everyone", t`Everyone`],
+            ["Mutual", t`Friends of friends and people from your servers`],
+            ["Nobody", t`Nobody`],
+          ]}
+        />
+      </Section>
+
       <Section
         title={<Trans>Blocked people</Trans>}
         description={
@@ -91,5 +143,32 @@ export function Privacy() {
         </Section>
       </Show>
     </div>
+  );
+}
+
+/** Rows of which one is chosen */
+function Choice<T extends string>(props: {
+  value: T;
+  options: [T, string][];
+  onChoose: (value: T) => void;
+}) {
+  return (
+    <For each={props.options}>
+      {([value, label]) => (
+        <CategoryButton
+          checked={value === props.value}
+          icon={
+            <Symbol fill={value === props.value}>
+              {value === props.value
+                ? "radio_button_checked"
+                : "radio_button_unchecked"}
+            </Symbol>
+          }
+          onClick={() => props.onChoose(value)}
+        >
+          {label}
+        </CategoryButton>
+      )}
+    </For>
   );
 }

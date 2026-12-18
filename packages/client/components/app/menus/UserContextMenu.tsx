@@ -1,6 +1,12 @@
 import { Trans } from "@lingui/solid/macro";
 import { BRAND } from "@murphy/common/lib/brand";
-import type { Channel, Message, ServerMember, User } from "@murphy/lib";
+import {
+  type Channel,
+  type Message,
+  type ServerMember,
+  type User,
+  canWriteTo,
+} from "@murphy/lib";
 import { Slider, Symbol, Text } from "@murphy/ui";
 import { type JSX, Match, Show, Switch } from "solid-js";
 import { styled } from "styled-system/jsx";
@@ -182,7 +188,7 @@ export function UserContextMenu(props: {
           <Trans>Profile</Trans>
         </ContextMenuButton>
       </Show>
-      <Show when={props.user.relationship === "Friend" || props.user.bot}>
+      <Show when={canWriteTo(props.user)}>
         <ContextMenuButton
           icon={
             <IconSlot>

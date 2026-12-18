@@ -1,3 +1,4 @@
+import type { DeepFilterNetAudioWorkletHandle } from "@workadventure/noise-suppression/deepfilternet";
 import { AudioProcessorOptions, Track, TrackProcessor } from "livekit-client";
 import { RNNoiseNode } from "livekit-rnnoise-processor";
 import { createEffect, createRoot, on } from "solid-js";
@@ -15,7 +16,11 @@ export class VoiceProcessor implements TrackProcessor<
   private audioContext?: AudioContext;
   private settings: Voice;
 
-  private noiseSuppressionNode?: RNNoiseNode;
+  private noiseSuppressionNode?: AudioNode;
+  private strongFilter?: DeepFilterNetAudioWorkletHandle;
+
+  /** Set once this device turned out to be too slow for the strong filter */
+  private tooSlow = false;
   private sourceNode?: MediaStreamAudioSourceNode;
   private highpassNode?: BiquadFilterNode;
   private compressorNode?: DynamicsCompressorNode;
@@ -43,8 +48,9 @@ export class VoiceProcessor implements TrackProcessor<
             if (
               oldNoiseSuppression &&
               oldNoiseSuppression !== newNoiseSuppresion &&
-              (newNoiseSuppresion === "enhanced" ||
-                oldNoiseSuppression === "enhanced")
+              [newNoiseSuppresion, oldNoiseSuppression].some(
+                (state) => state === "enhanced" || state === "strong",
+              )
             ) {
               this.rebuild();
             }
@@ -68,7 +74,30 @@ export class VoiceProcessor implements TrackProcessor<
   }
 
   private rebuild() {
-    this.updateNoiseSuppression(this.audioContext!);
+    if (this.audioContext) void this.updateNoiseSuppression(this.audioContext);
+  }
+
+  /**
+   * Download and start the strong filter, only once somebody wants it
+   * @returns Nothing if it can't run here
+   */
+  private async createStrongFilter(context: AudioContext) {
+    if (this.tooSlow || context.sampleRate !== 48_000) return;
+    try {
+      const { createDeepFilterNetAudioWorklet } =
+        await import("@workadventure/noise-suppression/deepfilternet");
+      return await createDeepFilterNetAudioWorklet(context, {
+        // keys of a keyboard don't count as speech
+        minSpeechFrames: 2,
+        onOverload: () => {
+          this.tooSlow = true;
+          this.rebuild();
+        },
+      });
+    } catch (error) {
+      console.error("The strong noise filter can't run", error);
+      this.tooSlow = true;
+    }
   }
 
   async init(opts: AudioProcessorOptions): Promise<void> {
@@ -90,22 +119,33 @@ export class VoiceProcessor implements TrackProcessor<
     return this.teardown();
   }
 
-  private updateNoiseSuppression(context: AudioContext) {
-    if (this.noiseSuppressionNode) {
-      this.compressorNode?.disconnect();
-      this.noiseSuppressionNode.disconnect();
-      this.highpassNode?.disconnect();
-      this.sourceNode?.disconnect();
-    }
+  private async updateNoiseSuppression(context: AudioContext): Promise<void> {
+    const wanted = this.settings.noiseSupression;
+    const strong =
+      wanted === "strong" ? await this.createStrongFilter(context) : undefined;
+    // the microphone was stopped or something else was chosen in the meantime
+    if (
+      !this.gainNode ||
+      this.audioContext !== context ||
+      this.settings.noiseSupression !== wanted
+    )
+      return strong?.dispose();
 
-    if (this.settings.noiseSupression === "enhanced") {
+    this.sourceNode?.disconnect();
+    this.highpassNode?.disconnect();
+    this.noiseSuppressionNode?.disconnect();
+    this.compressorNode?.disconnect();
+    this.strongFilter?.dispose();
+    this.strongFilter = strong;
+
+    if (wanted === "enhanced" || wanted === "strong") {
       // Create a new highpass filter
       this.highpassNode = context.createBiquadFilter();
       this.highpassNode.type = "highpass";
       this.highpassNode.frequency.value = 50;
       this.highpassNode.Q.value = Math.SQRT1_2;
 
-      this.noiseSuppressionNode = new RNNoiseNode(this.audioContext!);
+      this.noiseSuppressionNode = strong?.node ?? new RNNoiseNode(context);
       this.highpassNode.connect(this.noiseSuppressionNode);
 
       // Create a new dynamics compressor
@@ -151,7 +191,9 @@ export class VoiceProcessor implements TrackProcessor<
     this.gainNode = context.createGain();
     this.gainNode.gain.value = this.settings.inputVolume;
 
-    this.updateNoiseSuppression(context);
+    // heard without a filter until it is ready
+    this.sourceNode.connect(this.gainNode);
+    void this.updateNoiseSuppression(context);
 
     // Create the destination node, connect the gain node and send it off to livekit
     this.destinationNode = context.createMediaStreamDestination();
@@ -163,6 +205,8 @@ export class VoiceProcessor implements TrackProcessor<
     this.sourceNode?.disconnect();
     this.highpassNode?.disconnect();
     this.noiseSuppressionNode?.disconnect();
+    this.strongFilter?.dispose();
+    this.strongFilter = undefined;
     this.compressorNode?.disconnect();
     this.gainNode?.disconnect();
     this.destinationNode?.disconnect();

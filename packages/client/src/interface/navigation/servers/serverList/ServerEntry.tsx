@@ -28,7 +28,7 @@ export function ServerEntry(props: {
 
   // Mention count for the server badge, excluding channel-muted channels
   const mentions = () =>
-    props.server.channels.reduce(
+    [...props.server.channels, ...props.server.threads].reduce(
       (count, channel) =>
         count +
         (state.notifications.isChannelMuted(channel)

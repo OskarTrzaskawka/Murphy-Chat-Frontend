@@ -22,6 +22,7 @@ import { VoiceCallCardContext } from "@murphy/ui/components/features/voice/callC
 import { useDevice } from "@murphy/common";
 import { CallSounds } from "./components/CallSounds";
 import { InRoom } from "./components/InRoom";
+import { OverlayFeed } from "./components/OverlayFeed";
 import { RoomAudioManager } from "./components/RoomAudioManager";
 import { VoiceKeybinds } from "./components/VoiceKeybinds";
 import { VoiceCall } from "./VoiceCall";
@@ -349,6 +350,7 @@ export function VoiceContext(props: { children: JSX.Element }) {
         <InRoom>
           <RoomAudioManager />
           <VoiceKeybinds />
+          <OverlayFeed />
         </InRoom>
       </RoomContext.Provider>
     </voiceContext.Provider>

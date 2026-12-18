@@ -52,7 +52,11 @@ export function Category(
         props.category.id === "default" ||
         isOpen() ||
         channel.unread ||
-        channel.id === props.channelId,
+        channel.id === props.channelId ||
+        props.server.threads.some(
+          ({ id, thread }) =>
+            id === props.channelId && thread!.channel === channel.id,
+        ),
     ),
   );
 
@@ -99,6 +103,7 @@ export function Category(
           <Entry
             channel={entry.item}
             active={entry.item.id === props.channelId}
+            channelId={props.channelId}
             menuGenerator={props.menuGenerator}
           />
         )}

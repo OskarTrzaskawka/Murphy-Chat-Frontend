@@ -1,7 +1,7 @@
 import { Show, createResource } from "solid-js";
 
 import { Trans } from "@lingui/solid/macro";
-import { PublicBot, ServerMember, User } from "@murphy/lib";
+import { PublicBot, ServerMember, User, canWriteTo } from "@murphy/lib";
 import { useNavigate } from "@solidjs/router";
 import { styled } from "styled-system/jsx";
 
@@ -22,7 +22,7 @@ export function ProfileActions(props: {
 }) {
   const navigate = useNavigate();
   const client = useClient();
-  const { openModal } = useModals();
+  const { openModal, showError } = useModals();
 
   const [publicBot] = createResource(
     () => props.user.bot && props.user.id,
@@ -37,7 +37,10 @@ export function ProfileActions(props: {
    * Open direct message channel
    */
   function openDm() {
-    props.user.openDM().then((channel) => navigate(channel.path));
+    props.user
+      .openDM()
+      .then((channel) => navigate(channel.path))
+      .catch(showError);
     props.onClose();
   }
 
@@ -56,7 +59,7 @@ export function ProfileActions(props: {
   return (
     <Actions>
       <Show when={props.user.relationship === "None" && !props.user.bot}>
-        <Button onPress={() => props.user.addFriend()}>
+        <Button onPress={() => void props.user.addFriend().catch(showError)}>
           <Trans>Add Friend</Trans>
         </Button>
       </Show>
@@ -73,8 +76,11 @@ export function ProfileActions(props: {
           <Trans>Cancel friend request</Trans>
         </Button>
       </Show>
-      <Show when={props.user.relationship === "Friend"}>
-        <Button onPress={openDm}>
+      <Show when={canWriteTo(props.user)}>
+        <Button
+          variant={props.user.relationship === "Friend" ? "filled" : "tonal"}
+          onPress={openDm}
+        >
           <Trans>Message</Trans>
         </Button>
       </Show>

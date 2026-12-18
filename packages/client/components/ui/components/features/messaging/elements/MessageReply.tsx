@@ -7,10 +7,12 @@ import { cva } from "styled-system/css";
 import { styled } from "styled-system/jsx";
 
 import { floatingUserMenusFromMessage } from "@murphy/app/menus/UserContextMenu";
+import { voiceMessageIn } from "@murphy/lib/voiceMessage";
 import { renderSimpleMarkdown } from "@murphy/markdown";
 import { truncateKeepingEmoji } from "@murphy/markdown/emoji/util";
 import { Avatar, typography } from "@murphy/ui/components/design";
 import { NonBreakingText } from "@murphy/ui/components/utils";
+import { Symbol } from "@murphy/ui/components/utils/Symbol";
 
 import { Username } from "../../profiles/Username";
 
@@ -156,20 +158,30 @@ export function MessageReply(props: Props) {
             </NonBreakingText>
           </div>
           <Link href={props.message!.path}>
-            <Show when={props.message!.attachments}>
-              <Attachments>
-                <BiSolidFile size={16} />
-                <Switch fallback={<Trans>Sent an attachment</Trans>}>
-                  <Match when={props.message!.attachments!.length > 1}>
-                    <Trans>Sent multiple attachments</Trans>
-                  </Match>
-                </Switch>
-              </Attachments>
-            </Show>
-            <Show when={props.message!.content}>
-              <ReplyContent>
-                {renderReplyContent(props.message!.content!)}
-              </ReplyContent>
+            <Show
+              when={!voiceMessageIn(props.message!)}
+              fallback={
+                <Attachments>
+                  <Symbol size={16}>mic</Symbol>
+                  <Trans>Voice message</Trans>
+                </Attachments>
+              }
+            >
+              <Show when={props.message!.attachments}>
+                <Attachments>
+                  <BiSolidFile size={16} />
+                  <Switch fallback={<Trans>Sent an attachment</Trans>}>
+                    <Match when={props.message!.attachments!.length > 1}>
+                      <Trans>Sent multiple attachments</Trans>
+                    </Match>
+                  </Switch>
+                </Attachments>
+              </Show>
+              <Show when={props.message!.content}>
+                <ReplyContent>
+                  {renderReplyContent(props.message!.content!)}
+                </ReplyContent>
+              </Show>
             </Show>
           </Link>
         </Match>

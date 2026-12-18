@@ -281,7 +281,9 @@ export class NotificationOptions extends AbstractSyncedStore<
    * @returns Whether this channel is muted
    */
   isChannelMuted(channel: Channel): boolean {
-    const value = this.get().channel_mutes[channel.id];
+    const { channel_mutes } = this.get();
+    const value =
+      channel_mutes[channel.id] ?? channel_mutes[channel.thread?.channel ?? ""];
     return !!value && (!value.until || value.until > this.#now());
   }
 }

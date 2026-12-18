@@ -4,7 +4,9 @@ import { Show } from "solid-js";
 import { Trans } from "@lingui/solid/macro";
 import { Channel } from "@murphy/lib";
 
+import { useClient } from "@murphy/client";
 import { useInstance } from "@murphy/instance";
+import { canTend, setThreadClosed } from "@murphy/lib/threads";
 import { useModals } from "@murphy/modal";
 import { useState } from "@murphy/state";
 import { Symbol } from "@murphy/ui";
@@ -21,7 +23,8 @@ import { NotificationContextMenu } from "./shared/NotificationContextMenu";
 export function ChannelContextMenu(props: { channel: Channel }) {
   const state = useState();
   const instance = useInstance();
-  const { openModal } = useModals();
+  const client = useClient();
+  const { openModal, showError } = useModals();
 
   /**
    * Mark channel as read
@@ -160,6 +163,43 @@ export function ChannelContextMenu(props: { channel: Channel }) {
           onClick={createCategory}
         >
           <Trans>Create category</Trans>
+        </ContextMenuButton>
+      </Show>
+      <Show when={props.channel.thread && canTend(client(), props.channel)}>
+        <ContextMenuButton
+          icon={
+            <Symbol size={16}>
+              {props.channel.thread!.closed_by ? "lock_open" : "lock"}
+            </Symbol>
+          }
+          onClick={() =>
+            void setThreadClosed(
+              client(),
+              props.channel,
+              !props.channel.thread!.closed_by,
+            ).catch(showError)
+          }
+        >
+          <Show
+            when={props.channel.thread!.closed_by}
+            fallback={<Trans>Close thread</Trans>}
+          >
+            <Trans>Open thread again</Trans>
+          </Show>
+        </ContextMenuButton>
+      </Show>
+      <Show
+        when={
+          props.channel.thread?.author === client().user?.id &&
+          !props.channel.havePermission("ManageChannel")
+        }
+      >
+        <ContextMenuButton
+          icon={<Symbol size={16}>delete</Symbol>}
+          onClick={deleteChannel}
+          destructive
+        >
+          <Trans>Delete thread</Trans>
         </ContextMenuButton>
       </Show>
       <Show when={props.channel.havePermission("ManageChannel")}>

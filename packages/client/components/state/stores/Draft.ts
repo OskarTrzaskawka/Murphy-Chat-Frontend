@@ -1,5 +1,5 @@
 import { insecureUniqueId } from "@murphy/common";
-import { Message } from "@murphy/lib";
+import { Channel, Client, Message } from "@murphy/lib";
 import { batch, createSignal } from "solid-js";
 import { DraftMessages } from "./DraftMessages";
 import { LAYOUT_SECTIONS } from "./Layout";
@@ -145,6 +145,37 @@ export class Draft extends DraftMessages {
    * @param file File to add
    */
   async addFile(channelId: string, file: File) {
+    const id = await this.cacheFile(file);
+    this.setDraft(channelId, (data) => ({
+      files: [...(data.files ?? []), id],
+    }));
+  }
+
+  /**
+   * Send a file right away, with the replies that were chosen but not the rest of the draft
+   * @param client Client
+   * @param channel Channel
+   * @param file File to send
+   * @param content Text of the message
+   */
+  async sendFile(
+    client: Client,
+    channel: Channel,
+    file: File,
+    content: string,
+  ) {
+    const id = await this.cacheFile(file);
+    const { replies } = this.getDraft(channel.id);
+    this.setDraft(channel.id, { replies: undefined });
+    return this.sendDraft(client, channel, { content, replies, files: [id] });
+  }
+
+  /**
+   * Keep a file until it is sent
+   * @param file File
+   * @returns Its ID
+   */
+  private async cacheFile(file: File) {
     const id = insecureUniqueId();
     this.fileCache[id] = {
       file,
@@ -174,9 +205,7 @@ export class Draft extends DraftMessages {
         .catch(() => {});
     }
 
-    this.setDraft(channelId, (data) => ({
-      files: [...(data.files ?? []), id],
-    }));
+    return id;
   }
 
   /**

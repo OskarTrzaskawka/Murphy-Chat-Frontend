@@ -167,7 +167,7 @@ export class Server extends ServerData {
    */
   async ack(): Promise<void> {
     batch(() => {
-      for (const channel of this.channels) {
+      for (const channel of [...this.channels, ...this.threads]) {
         channel.ack(undefined, false, true);
       }
     });

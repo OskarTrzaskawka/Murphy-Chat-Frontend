@@ -38,7 +38,7 @@ export function FolderEntry(props: {
     props.entry.servers.reduce(
       (count, server) =>
         count +
-        server.channels.reduce(
+        [...server.channels, ...server.threads].reduce(
           (n, channel) =>
             n +
             (state.notifications.isChannelMuted(channel)

@@ -191,7 +191,12 @@ function Details(props: { action: AuditAction }) {
 
   return (
     <>
-      <Show when={props.action.type === "MessageDelete"}>
+      <Show
+        when={
+          props.action.type === "MessageDelete" ||
+          props.action.type === "Automod"
+        }
+      >
         <Show when={props.action.content}>
           <blockquote>{props.action.content}</blockquote>
         </Show>

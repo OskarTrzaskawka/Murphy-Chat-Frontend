@@ -125,7 +125,7 @@ export default function ChannelOverview(props: ChannelSettingsProps) {
           />
           <Form2.TextField
             minlength={1}
-            maxlength={32}
+            maxlength={props.channel.thread ? 100 : 32}
             counter
             name="name"
             control={editGroup.controls.name}

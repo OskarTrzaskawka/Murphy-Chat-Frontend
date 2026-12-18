@@ -11,6 +11,7 @@ import { Navigate, useParams } from "@murphy/routing";
 import { ViewAsBanner } from "../navigation/channels/ViewAsBanner";
 import { AgeGate } from "./AgeGate";
 import { TextChannel } from "./text/TextChannel";
+import { ForumChannel } from "./threads/ForumChannel";
 
 /**
  * Channel layout
@@ -64,7 +65,12 @@ export const ChannelPage: Component = () => {
             contentName={"#" + channel().name}
             contentType="channel"
           >
-            <TextChannel channel={channel()} />
+            <Show
+              when={channel().isForum}
+              fallback={<TextChannel channel={channel()} />}
+            >
+              <ForumChannel channel={channel()} />
+            </Show>
           </AgeGate>
         </Match>
         {/* <Match when={channel()!.type === "VoiceChannel"}>

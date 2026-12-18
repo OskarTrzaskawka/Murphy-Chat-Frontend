@@ -250,6 +250,7 @@ export function Form(props: Props) {
   const [error, setError] = createSignal();
   const bubble = useFlowBubble();
   let challenge!: HTMLDivElement;
+  let submitting = false;
   // the key is part of the server configuration and stays the same
   const solveCaptcha = props.captcha
     ? createCaptcha(() => challenge, props.captcha)
@@ -261,6 +262,10 @@ export function Form(props: Props) {
    */
   async function onSubmit(event: Event) {
     event.preventDefault();
+
+    // A code works only once. Sent twice, the second answer would be an error
+    // although the first one was fine.
+    if (submitting) return;
 
     const form = event.currentTarget as HTMLFormElement;
 
@@ -279,6 +284,8 @@ export function Form(props: Props) {
 
     const formData = new FormData(form);
     const finishSubmit = bubble?.beginSubmit();
+    submitting = true;
+    setError();
 
     try {
       try {
@@ -290,6 +297,7 @@ export function Form(props: Props) {
         bubble?.flashError();
       }
     } finally {
+      submitting = false;
       finishSubmit?.();
     }
   }

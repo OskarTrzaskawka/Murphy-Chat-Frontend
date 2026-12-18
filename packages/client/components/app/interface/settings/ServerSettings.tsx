@@ -9,6 +9,7 @@ import { Symbol } from "@murphy/ui/components/utils/Symbol";
 import { SettingsConfiguration } from ".";
 import { ChannelPermissionsEditor } from "./channel/permissions/ChannelPermissionsEditor";
 import Overview from "./server/Overview";
+import { AutomodPage } from "./server/automod/AutomodPage";
 import { ListServerBans } from "./server/bans/ListBans";
 import { EmojiList } from "./server/emojis/EmojiList";
 import { ListServerInvites } from "./server/invites/ListServerInvites";
@@ -16,7 +17,9 @@ import { PublicList } from "./server/listing/PublicList";
 import { ServerLog } from "./server/log/ServerLog";
 import { ServerRoleEditor } from "./server/roles/ServerRoleEditor";
 import { ServerRoleOverview } from "./server/roles/ServerRoleOverview";
+import { SoundsPage } from "./server/sounds/SoundsPage";
 import { ServerTagPage } from "./server/tag/ServerTagPage";
+import { WelcomePage } from "./server/welcome/WelcomePage";
 import { BackCard } from "./user/_AccountCard";
 
 const Config: SettingsConfiguration<Server> = {
@@ -76,6 +79,12 @@ const Config: SettingsConfiguration<Server> = {
         return <PublicList server={server} />;
       case "tag":
         return <ServerTagPage server={server} />;
+      case "sounds":
+        return <SoundsPage server={server} />;
+      case "automod":
+        return <AutomodPage server={server} />;
+      case "welcome":
+        return <WelcomePage server={server} />;
       case "log":
         return <ServerLog server={server} />;
       case "bans":
@@ -117,6 +126,24 @@ const Config: SettingsConfiguration<Server> = {
               id: "tag",
               icon: <Symbol size={20}>sell</Symbol>,
               title: <Trans>Server tag</Trans>,
+            },
+            {
+              hidden: !server.havePermission("ManageCustomisation"),
+              id: "sounds",
+              icon: <Symbol size={20}>music_note</Symbol>,
+              title: <Trans>Sounds for calls</Trans>,
+            },
+            {
+              hidden: !server.havePermission("ManageServer"),
+              id: "welcome",
+              icon: <Symbol size={20}>waving_hand</Symbol>,
+              title: <Trans>Welcome screen and roles</Trans>,
+            },
+            {
+              hidden: !server.havePermission("ManageServer"),
+              id: "automod",
+              icon: <Symbol size={20}>shield</Symbol>,
+              title: <Trans>AutoMod</Trans>,
             },
             {
               hidden: !server.havePermission("ViewAuditLogs"),

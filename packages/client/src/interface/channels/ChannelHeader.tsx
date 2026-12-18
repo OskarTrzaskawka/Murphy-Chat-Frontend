@@ -7,6 +7,7 @@ import { styled } from "styled-system/jsx";
 
 import { useClient } from "@murphy/client";
 import { getChannelIcon, useDevice } from "@murphy/common";
+import { canTend, setThreadClosed } from "@murphy/lib/threads";
 import { TextWithEmoji } from "@murphy/markdown";
 import { useModals } from "@murphy/modal";
 import { useVoice } from "@murphy/rtc";
@@ -48,12 +49,15 @@ interface Props {
  * Common channel header component
  */
 export function ChannelHeader(props: Props) {
-  const { openModal } = useModals();
+  const { openModal, showError } = useModals();
   const client = useClient();
   const { t } = useLingui();
   const state = useState();
   const voice = useVoice();
   const { layout } = useDevice();
+
+  const parent = () =>
+    client().channels.get(props.channel.thread?.channel ?? "");
 
   const searchValue = () => {
     if (!props.sidebarState) return null;
@@ -75,6 +79,14 @@ export function ChannelHeader(props: Props) {
           <HeaderIcon>
             <Symbol>{getChannelIcon(props.channel)}</Symbol>
           </HeaderIcon>
+          <Show when={parent()}>
+            {(parent) => (
+              <a class={parentLink} href={parent().path}>
+                <TextWithEmoji content={parent().name} />
+                <Symbol size={16}>chevron_right</Symbol>
+              </a>
+            )}
+          </Show>
           <NonBreakingText
             class={
               typography({ class: "title", size: "medium" }) +
@@ -147,6 +159,52 @@ export function ChannelHeader(props: Props) {
           }}
         >
           <Symbol>call</Symbol>
+        </IconButton>
+      </Show>
+
+      <Show when={props.channel.thread && canTend(client(), props.channel)}>
+        <IconButton
+          onPress={() =>
+            setThreadClosed(
+              client(),
+              props.channel,
+              !props.channel.thread!.closed_by,
+            ).catch(showError)
+          }
+          use:floating={{
+            tooltip: {
+              placement: "bottom",
+              content: props.channel.thread!.closed_by
+                ? t`Open again`
+                : t`Close`,
+            },
+          }}
+        >
+          <Symbol>
+            {props.channel.thread!.closed_by ? "lock_open" : "lock"}
+          </Symbol>
+        </IconButton>
+      </Show>
+
+      <Show
+        when={
+          props.sidebarState && props.channel.serverId && !props.channel.thread
+        }
+      >
+        <IconButton
+          onPress={() =>
+            props.setSidebarState!({
+              state:
+                props.sidebarState!().state === "threads"
+                  ? "default"
+                  : "threads",
+            })
+          }
+          use:floating={{
+            tooltip: { placement: "bottom", content: t`Threads` },
+          }}
+        >
+          <Symbol>forum</Symbol>
         </IconButton>
       </Show>
 
@@ -271,18 +329,30 @@ export function ChannelHeader(props: Props) {
             </IconButton>
           }
         >
+          <Show when={props.sidebarState!().state === "search"}>
+            <IconButton
+              onPress={() => props.setSidebarState!({ state: "default" })}
+              aria-label={t`Close`}
+            >
+              <Symbol>close</Symbol>
+            </IconButton>
+          </Show>
           <SearchBox
             placeholder={t`Search messages...`}
             value={searchValue()!}
+            // the filters can be used without any words
+            onFocus={() =>
+              props.sidebarState!().state !== "search" &&
+              props.setSidebarState!({ state: "search", query: "" })
+            }
+            onKeyDown={(e) =>
+              e.key === "Escape" && props.setSidebarState!({ state: "default" })
+            }
             onChange={(e) =>
-              e.currentTarget.value
-                ? props.setSidebarState!({
-                    state: "search",
-                    query: e.currentTarget.value,
-                  })
-                : props.setSidebarState!({
-                    state: "default",
-                  })
+              props.setSidebarState!({
+                state: "search",
+                query: e.currentTarget.value,
+              })
             }
           />
         </Show>
@@ -311,6 +381,17 @@ const Divider = styled("div", {
     paddingLeft: "1px",
     backgroundColor: "var(--md-sys-color-outline-variant)",
   },
+});
+
+const parentLink = css({
+  flexShrink: 1,
+  minWidth: 0,
+  display: "flex",
+  alignItems: "center",
+  overflow: "hidden",
+  whiteSpace: "nowrap",
+  color: "var(--md-sys-color-on-surface-variant)",
+  _phone: { maxWidth: "30%" },
 });
 
 /**

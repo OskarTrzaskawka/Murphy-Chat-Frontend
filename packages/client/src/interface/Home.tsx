@@ -63,7 +63,7 @@ export function HomePage() {
       .filter((channel) => channel.unread && channel.type !== "SavedMessages"),
     ...state.ordering
       .orderedServers(client())
-      .flatMap((server) => server.channels)
+      .flatMap((server) => [...server.channels, ...server.threads])
       .filter(
         (channel) =>
           channel.mentions?.size &&

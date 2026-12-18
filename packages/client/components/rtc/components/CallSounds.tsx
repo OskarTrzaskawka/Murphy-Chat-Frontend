@@ -4,6 +4,8 @@ import { useLingui } from "@lingui/solid/macro";
 import { Channel } from "@murphy/lib";
 
 import { useClient, useSound } from "@murphy/client";
+import { useInstance } from "@murphy/instance";
+import { onSoundPlayed } from "@murphy/lib/planned";
 import { useState } from "@murphy/state";
 import { useSnackbar } from "@murphy/ui";
 
@@ -13,6 +15,12 @@ import { canAnnounce, speak } from "../speech";
 /** How long an unanswered call rings */
 const RING_FOR = 30_000;
 
+/** How much of a sound of the server is played */
+const LONGEST_SOUND = 10_000;
+
+/** Set if somebody doesn't want to hear the sounds of servers */
+export const SOUNDS_MUTED = "soundboard:muted";
+
 /**
  * Rings for direct and group calls, and says who joins or leaves
  */
@@ -21,6 +29,7 @@ export function CallSounds() {
   const state = useState();
   const sound = useSound();
   const voice = useVoice();
+  const instance = useInstance();
   const snackbar = useSnackbar();
   const { t, i18n } = useLingui();
 
@@ -97,6 +106,28 @@ export function CallSounds() {
       stop();
     });
   });
+
+  // sounds of the server
+  onCleanup(
+    onSoundPlayed(({ id, sound }) => {
+      if (
+        id !== voice.channel()?.id ||
+        voice.deafen() ||
+        localStorage.getItem(SOUNDS_MUTED) !== null
+      )
+        return;
+      const audio = new Audio(
+        `${instance.mediaUrl}/attachments/${sound.file}/original`,
+      );
+      audio.volume = Math.min(1, state.voice.outputVolume * 0.6);
+      const device = state.voice.preferredAudioOutputDevice;
+      if (device && "setSinkId" in audio)
+        void audio.setSinkId(device).catch(() => {});
+      audio.play().catch(() => {});
+      // nobody can fill the call with a whole song
+      setTimeout(() => audio.pause(), LONGEST_SOUND);
+    }),
+  );
 
   // say names
   createEffect(() => {

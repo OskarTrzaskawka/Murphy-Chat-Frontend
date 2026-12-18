@@ -105,7 +105,13 @@ export default function FlowCreate() {
     <Show
       when={!pending()}
       fallback={
-        <CodeStep sent email={pending()!} onBack={() => setPending()} />
+        <CodeStep
+          sent
+          email={pending()!}
+          onBack={() => setPending()}
+          // the login page shows the progress and opens the app
+          onDone={() => navigate("/login/auth", { replace: true })}
+        />
       }
     >
       <FlowTitle

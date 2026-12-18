@@ -1,6 +1,7 @@
 import { useLingui } from "@lingui/solid/macro";
 import { getChannelIcon, useDevice } from "@murphy/common";
 import type { Channel } from "@murphy/lib";
+import { threadsInList } from "@murphy/lib/threads";
 import { TextWithEmoji } from "@murphy/markdown";
 import { useModals } from "@murphy/modal";
 import {
@@ -11,7 +12,7 @@ import {
 import { useState } from "@murphy/state";
 import { Column, MenuButton, OverflowingText, Symbol } from "@murphy/ui";
 import { VoiceChannelPreview } from "@murphy/ui/components/features/voice/VoiceChannelPreview";
-import { Show, createMemo } from "solid-js";
+import { For, Show, createMemo } from "solid-js";
 import { styled } from "styled-system/jsx";
 import { type Props } from "../ServerSidebar";
 
@@ -19,7 +20,11 @@ import { type Props } from "../ServerSidebar";
  * Server channel entry
  */
 export function Entry(
-  props: { channel: Channel; active: boolean } & Pick<Props, "menuGenerator">,
+  props: {
+    channel: Channel;
+    active: boolean;
+    channelId: string | undefined;
+  } & Pick<Props, "menuGenerator">,
 ) {
   const state = useState();
   const voice = useVoice();
@@ -153,9 +158,49 @@ export function Entry(
       </MenuButton>
 
       <VoiceChannelPreview channel={props.channel} />
+
+      <For each={threadsInList(props.channel, props.channelId)}>
+        {(thread) => (
+          <ThreadRow>
+            <MenuButton
+              href={thread.path}
+              use:floating={props.menuGenerator(thread)}
+              size="thin"
+              data-unread={thread.unread ? "" : undefined}
+              data-mentions={thread.mentions?.size || undefined}
+              alert={
+                thread.id !== props.channelId &&
+                thread.unread &&
+                (thread.mentions?.size || true)
+              }
+              attention={
+                thread.id === props.channelId
+                  ? "selected"
+                  : state.notifications.isChannelMuted(thread)
+                    ? "muted"
+                    : thread.unread
+                      ? "active"
+                      : "normal"
+              }
+              icon={<Symbol size={18}>{getChannelIcon(thread)}</Symbol>}
+            >
+              <OverflowingText>
+                <TextWithEmoji content={thread.name} />
+              </OverflowingText>
+            </MenuButton>
+          </ThreadRow>
+        )}
+      </For>
     </Column>
   );
 }
+
+const ThreadRow = styled("div", {
+  base: {
+    marginInlineStart: "24px",
+    "& > *": { width: "auto" },
+  },
+});
 
 /**
  * Channel icon styling

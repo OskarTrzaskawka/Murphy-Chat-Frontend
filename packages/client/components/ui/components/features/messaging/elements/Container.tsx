@@ -88,6 +88,11 @@ type Props = CommonProps & {
   onHover?: (hovering: boolean) => void;
 
   /**
+   * Two quick taps with a finger
+   */
+  onDoubleTap?: () => void;
+
+  /**
    * Component to render message context menu
    */
   contextMenu?: () => JSX.Element;
@@ -105,6 +110,9 @@ type Props = CommonProps & {
   _referenceTime?: number;
 };
 
+/** Kept outside, a message may be drawn again between two taps */
+let lastTap: { id?: string; time: number; x: number; y: number } | undefined;
+
 /**
  * Component to show avatar, username, timestamp and content
  */
@@ -113,10 +121,34 @@ export function MessageContainer(props: Props) {
   const { message } = useMessage();
   const { isMobile, isIOSTouch } = useDevice();
 
+  function onPointerUp(event: PointerEvent) {
+    if (event.pointerType !== "touch" || !props.onDoubleTap) return;
+    // links, pictures, names and reactions do something on their own
+    const target = event.target as HTMLElement;
+    if (target.closest("a,button,img,video,audio,input,textarea,[role=button]"))
+      return;
+    const tap = {
+      id: message?.id,
+      time: event.timeStamp,
+      x: event.clientX,
+      y: event.clientY,
+    };
+    if (
+      lastTap &&
+      tap.id === lastTap.id &&
+      tap.time - lastTap.time < 320 &&
+      Math.hypot(tap.x - lastTap.x, tap.y - lastTap.y) < 30
+    ) {
+      lastTap = undefined;
+      props.onDoubleTap();
+    } else lastTap = tap;
+  }
+
   return (
     <div
       id={message?.id}
       ref={props.ref}
+      onPointerUp={onPointerUp}
       onMouseEnter={() => props.onHover && props.onHover(true)}
       onMouseLeave={() => props.onHover && props.onHover(false)}
       class={

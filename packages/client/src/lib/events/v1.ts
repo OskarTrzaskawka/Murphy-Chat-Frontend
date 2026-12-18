@@ -2,6 +2,7 @@ import type { Setter } from "solid-js";
 import { batch } from "solid-js";
 import type { Client } from "../Client.js";
 import { VoiceParticipant } from "../classes/VoiceParticipant.js";
+import { soundPlayed } from "../planned";
 import { handleChannelEvent } from "./channelEvents";
 import { handleMessageEvent } from "./messageEvents";
 import { handleServerEvent } from "./serverEvents";
@@ -153,6 +154,8 @@ export async function handleEvent(
     case "UserRelationship":
     case "UserPresence":
     case "EntitlementsUpdate":
+    case "SoundPlayed" as never:
+      return soundPlayed(event as never);
     case "UserSettingsUpdate":
     case "UserPlatformWipe":
     case "UserSlowmodes":

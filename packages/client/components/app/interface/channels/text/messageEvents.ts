@@ -1,5 +1,6 @@
 import { State } from "@murphy/client/Controller";
 import { Message as MessageInterface } from "@murphy/lib";
+import { voiceMessageIn } from "@murphy/lib/voiceMessage";
 import { createEffect, on, onCleanup, onMount } from "solid-js";
 import type { useMessageEntries } from "./messageEntries";
 import type { useMessageLoader } from "./messageLoader";
@@ -217,7 +218,7 @@ export function useMessageEvents(
       (shouldSetEditingMessageId) => {
         if (shouldSetEditingMessageId === true) {
           const chosenMessage = messages().find(
-            (message) => message.author?.self,
+            (message) => message.author?.self && !voiceMessageIn(message),
           );
           state.draft.setEditingMessage(chosenMessage);
           if (chosenMessage) {

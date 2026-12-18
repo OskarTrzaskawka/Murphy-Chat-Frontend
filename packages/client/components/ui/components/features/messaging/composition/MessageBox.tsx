@@ -82,6 +82,11 @@ interface Props {
   timeoutActive?: boolean;
 
   /**
+   * Whether this is a thread that was closed
+   */
+  closed?: boolean;
+
+  /**
    * Whether the server is being previewed as a role
    */
   previewActive?: boolean;
@@ -277,6 +282,11 @@ export function MessageBox(props: Props) {
               <Trans>
                 You are timed out and can't send messages right now.
               </Trans>
+            </Blocked>
+          </Match>
+          <Match when={props.closed}>
+            <Blocked align noPad>
+              <Trans>This thread is closed.</Trans>
             </Blocked>
           </Match>
           <Match when={!props.sendingAllowed}>

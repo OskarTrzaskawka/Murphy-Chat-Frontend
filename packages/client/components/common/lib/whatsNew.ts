@@ -1,7 +1,7 @@
 import type { Client } from "@murphy/lib";
 
 /** Change this together with the texts in the modal, then everybody sees it once */
-export const WHATS_NEW = "2026-12-17";
+export const WHATS_NEW = "2026-12-18";
 
 /** Stored with the account, so it doesn't come back on another device */
 const KEY = "whats_new";

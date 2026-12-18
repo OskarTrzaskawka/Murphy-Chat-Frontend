@@ -111,6 +111,8 @@ const Config: SettingsConfiguration<Channel> = {
             {
               hidden:
                 channel.type === "SavedMessages" ||
+                // it has those of its channel
+                !!channel.thread ||
                 !channel.havePermission("ManagePermissions"),
               id: "permissions",
               icon: <Symbol size={20}>page_info</Symbol>,
@@ -118,8 +120,9 @@ const Config: SettingsConfiguration<Channel> = {
             },
             {
               hidden:
-                !channel.havePermission("ManageWebhooks") &&
-                import.meta.env.DEV,
+                channel.isForum ||
+                (!channel.havePermission("ManageWebhooks") &&
+                  import.meta.env.DEV),
               id: "webhooks",
               icon: <Symbol size={20}>webhook</Symbol>,
               title: <Trans>Webhooks</Trans>,

@@ -26,6 +26,16 @@ export function VoiceProcessingOptions() {
               description: <Trans>Powered by RNNoise</Trans>,
               shortDesc: <Trans>Enhanced (RNNoise)</Trans>,
             },
+            strong: {
+              title: <Trans>Strongest</Trans>,
+              description: (
+                <Trans>
+                  Removes keyboards, fans and music too. Downloads 11 MB once
+                  and needs a faster computer.
+                </Trans>
+              ),
+              shortDesc: <Trans>Strongest (DeepFilterNet)</Trans>,
+            },
           }}
           value={voice.noiseSupression}
           onUpdate={(ns) => (voice.noiseSupression = ns)}

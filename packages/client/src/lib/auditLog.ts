@@ -14,6 +14,8 @@ export type LoggedMessage = {
 /** What happened, with everything that any of the types may have */
 export type AuditAction = {
   type: string;
+  /** Rule of the automatic moderation */
+  rule?: string;
   author?: string;
   channel?: string;
   user?: string;
@@ -42,6 +44,7 @@ export type AuditEntry = {
 /** What somebody may want to look for in the log */
 export const AUDIT_GROUPS = {
   messages: [
+    "Automod",
     "MessageDelete",
     "MessageEdit",
     "MessageBulkDelete",

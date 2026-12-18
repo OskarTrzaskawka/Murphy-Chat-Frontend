@@ -8,8 +8,10 @@ import {
   Show,
 } from "solid-js";
 
-import { useLingui } from "@lingui/solid/macro";
+import { Plural, useLingui } from "@lingui/solid/macro";
 import { Channel } from "@murphy/lib";
+import { useQuery } from "@tanstack/solid-query";
+import { styled } from "styled-system/jsx";
 
 import { useClient } from "@murphy/client";
 import { debounce, useDevice } from "@murphy/common";
@@ -17,6 +19,12 @@ import { createIsTimedOut } from "@murphy/common/lib/createIsTimedOut";
 import { useInstance } from "@murphy/instance";
 import { createKeybind, Keybind, KeybindAction } from "@murphy/keybinds";
 import { limitsIn } from "@murphy/lib/limits";
+import { fetchScheduled } from "@murphy/lib/planned";
+import {
+  type Recording,
+  canRecord,
+  describeVoiceMessage,
+} from "@murphy/lib/voiceMessage";
 import { useModals } from "@murphy/modal";
 import { useState } from "@murphy/state";
 import {
@@ -30,10 +38,11 @@ import {
   MessageReplyPreview,
 } from "@murphy/ui";
 import type { MediaPickerProps } from "@murphy/ui/components/features/messaging/composition/picker/CompositionMediaPicker";
-import { Symbol } from "@murphy/ui/components/utils/Symbol";
 import { useSearchSpace } from "@murphy/ui/components/utils/autoComplete";
+import { Symbol } from "@murphy/ui/components/utils/Symbol";
 
 import { useSlashCommands } from "./slashCommands";
+import { VoiceRecorder } from "./VoiceRecorder";
 
 interface Props {
   /**
@@ -57,7 +66,7 @@ export function MessageComposition(props: Props) {
   const instance = useInstance();
   const { limits } = useInstance();
   const { layout } = useDevice();
-  const { showError } = useModals();
+  const { openModal, showError } = useModals();
 
   const isTimedOut = createIsTimedOut(
     () => props.channel.server?.member?.timeout,
@@ -93,11 +102,32 @@ export function MessageComposition(props: Props) {
     forceEnableSendButton() ||
     (state.settings.getValue("accessibility:show_send_button") ?? false);
 
+  const scheduled = useQuery(() => ({
+    queryKey: ["scheduled"],
+    queryFn: () => fetchScheduled(client()),
+    retry: false,
+    staleTime: 5 * 60_000,
+  }));
+  /** Messages of this channel that are sent later */
+  const waiting = () =>
+    scheduled.isSuccess
+      ? scheduled.data.filter(
+          ({ channel, at, error }) =>
+            channel === props.channel.id && (error || at > Date.now()),
+        ).length
+      : 0;
+
+  /** Only staff can write in a closed thread */
+  const closed = () =>
+    !!props.channel.thread?.closed_by &&
+    !props.channel.havePermission("ManageChannel");
+
   // Can the user upload files here?
   const canUploadFiles = createMemo(() => {
     return (
       props.channel.havePermission("SendMessage") &&
       props.channel.havePermission("UploadFiles") &&
+      !closed() &&
       !readOnly()
     );
   });
@@ -249,6 +279,29 @@ export function MessageComposition(props: Props) {
     state.draft.sendDraft(client(), props.channel);
   }
 
+  const [recording, setRecording] = createSignal(false);
+  createEffect(
+    on(
+      () => props.channel.id,
+      () => setRecording(false),
+    ),
+  );
+
+  /**
+   * Send a recording that was just made
+   */
+  function sendRecording(voice?: Recording) {
+    setRecording(false);
+    if (!voice || !canUploadFiles() || props.channel.userSlowmode()) return;
+    props.onMessageSend?.();
+    void state.draft.sendFile(
+      client(),
+      props.channel,
+      voice.file,
+      describeVoiceMessage(voice),
+    );
+  }
+
   /**
    * Shorthand for updating the draft
    */
@@ -384,6 +437,23 @@ export function MessageComposition(props: Props) {
         isSpoiler={isSpoiler}
         toggleSpoiler={toggleSpoiler}
       />
+      <Show when={waiting()}>
+        {(count) => (
+          <Waiting
+            type="button"
+            onClick={() =>
+              openModal({ type: "schedule_message", channel: props.channel })
+            }
+          >
+            <Symbol size={18}>schedule_send</Symbol>
+            <Plural
+              value={count()}
+              one="# message will be sent later"
+              other="# messages will be sent later"
+            />
+          </Waiting>
+        )}
+      </Show>
       <For each={draft().replies ?? []}>
         {(reply) => {
           const message = client()!.messages.get(reply.id);
@@ -413,114 +483,156 @@ export function MessageComposition(props: Props) {
           );
         }}
       </For>
-      <MessageBox
-        initialValue={initialValue()}
-        nodeReplacement={nodeReplacement()}
-        onSendMessage={() => sendMessage()}
-        onTyping={delayedStopTyping}
-        onEditLastMessage={() => state.draft.setEditingMessage(true)}
-        content={draft()?.content ?? ""}
-        setContent={setContent}
-        actionsStart={
-          <Show
-            when={props.channel.havePermission("UploadFiles")}
-            fallback={<MessageBox.InlineIcon size="short" />}
-          >
-            <MessageBox.InlineIcon>
-              <IconButton onPress={addFile}>
-                <Symbol>add</Symbol>
-              </IconButton>
-            </MessageBox.InlineIcon>
-          </Show>
-        }
-        actionsEnd={
-          <MessageBox.ActionContainer column>
-            <Show when={isAlmostTooLong()}>
-              <MessageBox.FloatingAction
-                size="normal"
-                error={messageLength() > maxMessageLength()}
-              >
-                {wayTooLong()
-                  ? t`Too long`
-                  : maxMessageLength() - messageLength()}
-              </MessageBox.FloatingAction>
+      <Show when={recording()}>
+        <VoiceRecorder onDone={sendRecording} />
+      </Show>
+      <Show when={!recording()}>
+        <MessageBox
+          initialValue={initialValue()}
+          nodeReplacement={nodeReplacement()}
+          onSendMessage={() => sendMessage()}
+          onTyping={delayedStopTyping}
+          onEditLastMessage={() => state.draft.setEditingMessage(true)}
+          content={draft()?.content ?? ""}
+          setContent={setContent}
+          actionsStart={
+            <Show
+              when={props.channel.havePermission("UploadFiles")}
+              fallback={<MessageBox.InlineIcon size="short" />}
+            >
+              <MessageBox.InlineIcon>
+                <IconButton onPress={addFile}>
+                  <Symbol>add</Symbol>
+                </IconButton>
+              </MessageBox.InlineIcon>
             </Show>
-            <MessageBox.ActionContainer>
-              <CompositionMediaPicker
-                onMessage={sendMessage}
-                onTextReplacement={(text) => setNodeReplacement([text])}
-                channel={props.channel}
-                stickers
-              >
-                {(triggerProps) => (
-                  <>
-                    <Show
-                      when={
-                        instance.gifboxApiKey &&
-                        !canSend() &&
-                        props.channel.havePermission("SendEmbeds")
-                      }
-                    >
+          }
+          actionsEnd={
+            <MessageBox.ActionContainer column>
+              <Show when={isAlmostTooLong()}>
+                <MessageBox.FloatingAction
+                  size="normal"
+                  error={messageLength() > maxMessageLength()}
+                >
+                  {wayTooLong()
+                    ? t`Too long`
+                    : maxMessageLength() - messageLength()}
+                </MessageBox.FloatingAction>
+              </Show>
+              <MessageBox.ActionContainer>
+                <CompositionMediaPicker
+                  onMessage={sendMessage}
+                  onTextReplacement={(text) => setNodeReplacement([text])}
+                  channel={props.channel}
+                  stickers
+                >
+                  {(triggerProps) => (
+                    <>
+                      <Show
+                        when={
+                          instance.gifboxApiKey &&
+                          !canSend() &&
+                          props.channel.havePermission("SendEmbeds")
+                        }
+                      >
+                        <MessageBox.InlineIcon>
+                          <IconButton onPress={triggerProps.onClickGif}>
+                            <Symbol>gif</Symbol>
+                          </IconButton>
+                        </MessageBox.InlineIcon>
+                      </Show>
                       <MessageBox.InlineIcon>
-                        <IconButton onPress={triggerProps.onClickGif}>
-                          <Symbol>gif</Symbol>
+                        <IconButton onPress={triggerProps.onClickEmoji}>
+                          <Symbol>mood</Symbol>
                         </IconButton>
                       </MessageBox.InlineIcon>
-                    </Show>
-                    <MessageBox.InlineIcon>
-                      <IconButton onPress={triggerProps.onClickEmoji}>
-                        <Symbol>mood</Symbol>
-                      </IconButton>
-                    </MessageBox.InlineIcon>
-                    <div
-                      ref={(element) => {
-                        triggerProps.ref(element);
-                        openPicker = triggerProps.open;
-                      }}
-                    />
-                  </>
-                )}
-              </CompositionMediaPicker>
+                      <Show when={draft()?.content?.trim() && canSend()}>
+                        <MessageBox.InlineIcon>
+                          <IconButton
+                            onPress={() =>
+                              openModal({
+                                type: "schedule_message",
+                                channel: props.channel,
+                              })
+                            }
+                            isDisabled={!!draft().files?.length}
+                            aria-label={t`Send later`}
+                            use:floating={{
+                              tooltip: {
+                                placement: "top",
+                                content: t`Send later`,
+                              },
+                            }}
+                          >
+                            <Symbol>schedule_send</Symbol>
+                          </IconButton>
+                        </MessageBox.InlineIcon>
+                      </Show>
+                      <Show
+                        when={canRecord() && canUploadFiles() && !canSend()}
+                      >
+                        <MessageBox.InlineIcon>
+                          <IconButton
+                            onPress={() => setRecording(true)}
+                            isDisabled={!!props.channel.userSlowmode()}
+                            aria-label={t`Record a voice message`}
+                          >
+                            <Symbol>mic</Symbol>
+                          </IconButton>
+                        </MessageBox.InlineIcon>
+                      </Show>
+                      <div
+                        ref={(element) => {
+                          triggerProps.ref(element);
+                          openPicker = triggerProps.open;
+                        }}
+                      />
+                    </>
+                  )}
+                </CompositionMediaPicker>
+              </MessageBox.ActionContainer>
             </MessageBox.ActionContainer>
-          </MessageBox.ActionContainer>
-        }
-        placeholder={
-          props.channel.type === "SavedMessages"
-            ? t`Save to your notes`
-            : props.channel.type === "DirectMessage"
-              ? t`Message ${props.channel.recipient?.username}`
-              : t`Message ${props.channel.name}`
-        }
-        sendingAllowed={
-          props.channel.havePermission("SendMessage") &&
-          !isTimedOut() &&
-          !readOnly()
-        }
-        timeoutActive={isTimedOut()}
-        previewActive={
-          readOnly() && props.channel.havePermission("SendMessage")
-        }
-        autoCompleteSearchSpace={searchSpace}
-        updateDraftSelection={(start, end) =>
-          state.draft.setSelection(props.channel.id, start, end)
-        }
-        hasActionsAppend={sendButtonEnabled()}
-        actionsAppend={
-          <Show when={sendButtonEnabled()}>
-            <IconButton
-              _compositionSendMessage
-              size="sm"
-              variant="filled"
-              selected={canSend()}
-              shape="square"
-              isDisabled={!canSend()}
-              onPress={sendMessage}
-            >
-              <Symbol fill={true}>send</Symbol>
-            </IconButton>
-          </Show>
-        }
-      />
+          }
+          placeholder={
+            props.channel.type === "SavedMessages"
+              ? t`Save to your notes`
+              : props.channel.type === "DirectMessage"
+                ? t`Message ${props.channel.recipient?.username}`
+                : t`Message ${props.channel.name}`
+          }
+          closed={closed()}
+          sendingAllowed={
+            !closed() &&
+            props.channel.havePermission("SendMessage") &&
+            !isTimedOut() &&
+            !readOnly()
+          }
+          timeoutActive={isTimedOut()}
+          previewActive={
+            readOnly() && props.channel.havePermission("SendMessage")
+          }
+          autoCompleteSearchSpace={searchSpace}
+          updateDraftSelection={(start, end) =>
+            state.draft.setSelection(props.channel.id, start, end)
+          }
+          hasActionsAppend={sendButtonEnabled()}
+          actionsAppend={
+            <Show when={sendButtonEnabled()}>
+              <IconButton
+                _compositionSendMessage
+                size="sm"
+                variant="filled"
+                selected={canSend()}
+                shape="square"
+                isDisabled={!canSend()}
+                onPress={sendMessage}
+              >
+                <Symbol fill={true}>send</Symbol>
+              </IconButton>
+            </Show>
+          }
+        />
+      </Show>
       <Show when={canUploadFiles()}>
         <FilePasteCollector onFiles={onFiles} />
         <FileDropAnywhereCollector onFiles={onFiles} />
@@ -528,3 +640,17 @@ export function MessageComposition(props: Props) {
     </>
   );
 }
+
+const Waiting = styled("button", {
+  base: {
+    display: "flex",
+    alignItems: "center",
+    gap: "8px",
+    minHeight: "32px",
+    marginBottom: "4px",
+    paddingInline: "16px",
+    fontSize: "0.85rem",
+    cursor: "pointer",
+    color: "var(--md-sys-color-on-surface-variant)",
+  },
+});

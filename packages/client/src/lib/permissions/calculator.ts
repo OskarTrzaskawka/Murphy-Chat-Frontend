@@ -1,11 +1,11 @@
 import { Channel, Client, Server, ServerMember } from "../index.js";
 
+import { SYSTEM_USER_ID } from "../classes/User.js";
 import {
   ALLOW_IN_TIMEOUT,
   DEFAULT_PERMISSION_DIRECT_MESSAGE,
   DEFAULT_PERMISSION_VIEW_ONLY,
   Permission,
-  UserPermission,
 } from "./definitions.js";
 
 /**
@@ -100,14 +100,17 @@ export function calculatePermission(
       case "SavedMessages":
         return Permission.GrantAllSafe;
       case "DirectMessage": {
-        // 2. Determine user permissions.
-        const user_permissions = target.recipient?.permission || 0;
-
-        // 3. Check if the user can send messages.
-        if (user_permissions & UserPermission.SendMessage) {
-          return DEFAULT_PERMISSION_DIRECT_MESSAGE;
-        } else {
-          return DEFAULT_PERMISSION_VIEW_ONLY;
+        // 2. People decide themselves who may write to them, and only the
+        //    server knows about it. It refuses the message if needed.
+        switch (target.recipient?.relationship) {
+          case undefined:
+          case "Blocked":
+          case "BlockedOther":
+            return DEFAULT_PERMISSION_VIEW_ONLY;
+          default:
+            return target.recipient?.id === SYSTEM_USER_ID
+              ? DEFAULT_PERMISSION_VIEW_ONLY
+              : DEFAULT_PERMISSION_DIRECT_MESSAGE;
         }
       }
       case "Group": {

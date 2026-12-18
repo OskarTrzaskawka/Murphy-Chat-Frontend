@@ -4,6 +4,8 @@ const CHANNEL_ICONS = {
   TEXT_SIDEBAR: "grid_3x3",
   TEXT_MENTION: "tag",
   VOICE: "headset_mic",
+  FORUM: "forum",
+  THREAD: "chat_bubble",
 } as const;
 
 /**
@@ -17,6 +19,9 @@ export function getChannelIcon(
 ): string {
   if (channel?.type === "TextChannel" && channel?.isVoice)
     return CHANNEL_ICONS.VOICE;
+
+  if (channel?.isForum) return CHANNEL_ICONS.FORUM;
+  if (channel?.thread) return CHANNEL_ICONS.THREAD;
 
   return context === "mention"
     ? CHANNEL_ICONS.TEXT_MENTION

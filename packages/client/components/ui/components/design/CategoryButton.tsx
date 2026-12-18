@@ -42,6 +42,9 @@ export interface Props {
   readonly variant?: "filled" | "tonal" | "tertiary" | "tertiaryAlt";
 
   readonly ignoreClick?: boolean;
+
+  /** Whether this one is chosen, for a list where only one can be */
+  readonly checked?: boolean;
 }
 
 /**
@@ -54,7 +57,14 @@ export function CategoryButton(props: Props) {
       isLink={!!props.onClick}
       disabled={props.disabled}
       aria-disabled={props.disabled}
-      role={props.onClick ? "button" : undefined}
+      role={
+        props.checked !== undefined
+          ? "radio"
+          : props.onClick
+            ? "button"
+            : undefined
+      }
+      aria-checked={props.checked}
       tabIndex={props.onClick && !props.disabled ? 0 : undefined}
       onKeyDown={(e: KeyboardEvent) => {
         if (

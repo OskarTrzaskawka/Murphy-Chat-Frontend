@@ -18,6 +18,7 @@ export type RelationshipStatus = components['schemas']['RelationshipStatus'];
 export type UserStatus = components['schemas']['UserStatus'];
 export type UserAward = components['schemas']['UserAward'];
 export type UserLook = components['schemas']['UserLook'];
+export type UserPrivacy = components['schemas']['UserPrivacy'];
 export type Presence = components['schemas']['Presence'];
 export type BotInformation = components['schemas']['BotInformation'];
 export type Id = components['schemas']['Id'];

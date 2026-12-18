@@ -205,6 +205,12 @@ export function floating(element: HTMLElement, accessor: Accessor<Props>) {
     document.addEventListener("pointerdown", dismissLongPress, true);
   }
 
+  function showFromClick(event: MouseEvent) {
+    // whatever is below it, like the profile, stays closed
+    event.stopPropagation();
+    showFromLongPress();
+  }
+
   function dismissLongPress() {
     trigger("tooltip", false);
     document.removeEventListener("pointerdown", dismissLongPress, true);
@@ -255,6 +261,19 @@ export function floating(element: HTMLElement, accessor: Accessor<Props>) {
             element.removeEventListener("pointerenter", onPointerEnter);
             element.removeEventListener("pointerleave", onPointerLeave);
           });
+
+          if (tooltip.click) {
+            element.style.cursor = "pointer";
+            element.addEventListener("click", showFromClick);
+            onCleanup(() => {
+              element.removeEventListener("click", showFromClick);
+              document.removeEventListener(
+                "pointerdown",
+                dismissLongPress,
+                true,
+              );
+            });
+          }
 
           if (tooltip.longPress) {
             element.addEventListener("pointerdown", onTouchDown);

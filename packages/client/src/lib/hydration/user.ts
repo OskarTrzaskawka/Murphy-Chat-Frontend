@@ -4,6 +4,7 @@ import type {
   RelationshipStatus,
   UserAward,
   UserLook,
+  UserPrivacy,
   UserStatus,
 } from "@murphy/api";
 
@@ -36,6 +37,8 @@ export type HydratedUser = {
   look?: UserLook;
   /** Tag of a server that they wear */
   tag?: UserTag;
+  /** Who may get in touch, only known for ourselves */
+  privacy?: UserPrivacy;
 };
 
 export const userHydration: Hydrate<APIUser, HydratedUser> = {
@@ -65,6 +68,7 @@ export const userHydration: Hydrate<APIUser, HydratedUser> = {
     awards: (user) => user.awards ?? [],
     look: (user) => user.look ?? undefined,
     tag: (user) => (user as { tag?: UserTag }).tag,
+    privacy: (user) => user.privacy ?? undefined,
   },
   initialHydration: () => ({
     relationship: "None",

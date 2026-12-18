@@ -294,7 +294,10 @@ export class DraftMessages extends AbstractStore<"draft", TypeDraft> {
           xhr.send(body);
         });
 
-        if (!success) throw "Upload Error";
+        if (!success) {
+          this.failDraft(client, channel, idempotencyKey, response);
+          return;
+        }
 
         attachments.push(response.id);
         this.fileCache[fileId].autumnId = response.id;
@@ -323,21 +326,31 @@ export class DraftMessages extends AbstractStore<"draft", TypeDraft> {
           (entry) => entry.idempotencyKey !== idempotencyKey,
         ),
       );
-    } catch {
-      client.emit("messageFailed", channel);
-      this.set(
-        "outbox",
-        channel.id,
-        this.getPendingMessages(channel.id).map((entry) =>
-          entry.idempotencyKey === idempotencyKey
-            ? {
-                ...entry,
-                status: "failed",
-              }
-            : entry,
-        ),
-      );
+    } catch (error) {
+      this.failDraft(client, channel, idempotencyKey, error);
     }
+  }
+
+  /**
+   * Mark a message as not sent, so that it can be tried again
+   */
+  private failDraft(
+    client: Client,
+    channel: Channel,
+    idempotencyKey: string,
+    error: unknown,
+  ) {
+    const reason = (error as { type?: string } | undefined)?.type;
+    client.emit("messageFailed", channel);
+    this.set(
+      "outbox",
+      channel.id,
+      this.getPendingMessages(channel.id).map((entry) =>
+        entry.idempotencyKey === idempotencyKey
+          ? { ...entry, status: "failed", error: reason }
+          : entry,
+      ),
+    );
   }
 
   /**

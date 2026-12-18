@@ -116,9 +116,20 @@ export class ServerData {
   }
 
   /**
-   * Channels
+   * Channels, without threads
    */
   get channels(): Channel[] {
+    return this.#visible().filter((channel) => !channel.thread);
+  }
+
+  /**
+   * Threads of all channels
+   */
+  get threads(): Channel[] {
+    return this.#visible().filter((channel) => channel.thread);
+  }
+
+  #visible(): Channel[] {
     const channelIds = this._collection.getUnderlyingObject(this.id).channelIds;
     if (!channelIds) return [];
 
@@ -281,7 +292,7 @@ export class ServerData {
    * @returns Array of message IDs which are unread
    */
   get mentions(): string[] {
-    const arr = this.channels.map((channel) =>
+    const arr = [...this.channels, ...this.threads].map((channel) =>
       Array.from(channel.mentions?.values() ?? []),
     );
 
@@ -314,6 +325,20 @@ export class ServerData {
    */
   get listing() {
     return this._collection.getUnderlyingObject(this.id).listing;
+  }
+
+  /**
+   * Short sounds that members can play in calls
+   */
+  get sounds() {
+    return this._collection.getUnderlyingObject(this.id).sounds ?? [];
+  }
+
+  /**
+   * What new members see first, and roles that they can choose
+   */
+  get welcome() {
+    return this._collection.getUnderlyingObject(this.id).welcome;
   }
 
   /**

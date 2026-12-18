@@ -5,6 +5,8 @@ import type { Channel } from "@murphy/lib";
 import { styled } from "styled-system/jsx";
 
 import { useClient, useUser } from "@murphy/client";
+import { useError } from "@murphy/i18n";
+import { parseVoiceMessage } from "@murphy/lib/voiceMessage";
 import { Markdown } from "@murphy/markdown";
 import { userInformation } from "@murphy/markdown/users";
 import { useState } from "@murphy/state";
@@ -33,6 +35,7 @@ export function DraftMessage(props: Props) {
   const user = useUser();
   const state = useState();
   const client = useClient();
+  const translateError = useError();
   const userInfo = () => userInformation(user(), props.channel.server?.member);
 
   return (
@@ -45,7 +48,14 @@ export function DraftMessage(props: Props) {
         props.draft.status === "sending" ? (
           <Trans>Sending...</Trans>
         ) : props.draft.status === "failed" ? (
-          <Trans>Failed to send</Trans>
+          props.channel.recipient &&
+          props.channel.recipient.relationship !== "Friend" ? (
+            <Trans>
+              Failed to send. This person may only take messages from friends.
+            </Trans>
+          ) : (
+            <Trans>Failed to send</Trans>
+          )
         ) : (
           <Trans>Unsent message</Trans>
         )
@@ -68,8 +78,18 @@ export function DraftMessage(props: Props) {
       compact={state.settings.getValue("appearance:compact_mode")}
     >
       <BreakText>
-        <Markdown content={props.draft.content!} />
+        <Show
+          when={parseVoiceMessage(props.draft.content)}
+          fallback={<Markdown content={props.draft.content!} />}
+        >
+          <Trans>Voice message</Trans>
+        </Show>
       </BreakText>
+      <Show when={props.draft.status === "failed" && props.draft.error}>
+        {(type) => (
+          <Reason role="alert">{translateError({ type: type() })}</Reason>
+        )}
+      </Show>
       <For each={props.draft.files}>
         {(id) => {
           const file = state.draft.getFile(id);
@@ -176,5 +196,13 @@ const SpoilerLabel = styled("div", {
     background: "var(--md-sys-color-surface)",
 
     textTransform: "uppercase",
+  },
+});
+
+const Reason = styled("p", {
+  base: {
+    margin: "2px 0 0",
+    fontSize: "0.85rem",
+    color: "var(--md-sys-color-error)",
   },
 });

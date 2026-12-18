@@ -5,6 +5,7 @@ import type { AuditAction } from "@murphy/lib/auditLog";
 
 /** Symbol for each thing in the log */
 export const AUDIT_ICONS: Record<string, string> = {
+  Automod: "shield",
   MessageDelete: "delete",
   MessageEdit: "edit",
   MessageBulkDelete: "delete_sweep",
@@ -59,6 +60,21 @@ export function useAuditSentences() {
         return action.author === by
           ? t`deleted their own message in ${channel(action.channel)}`
           : t`deleted a message by ${person(action.author)} in ${channel(action.channel)}`;
+      case "Automod":
+        switch (action.rule) {
+          case "Spam":
+            return t`was stopped for spam in ${channel(action.channel)}`;
+          case "Invites":
+            return t`tried to send an invite in ${channel(action.channel)}`;
+          case "Links":
+            return t`tried to send a link in ${channel(action.channel)}`;
+          case "Words":
+            return t`used a forbidden word in ${channel(action.channel)}`;
+          case "Mentions":
+            return t`mentioned too many people in ${channel(action.channel)}`;
+          default:
+            return t`joined together with many others, so joining was paused for 10 minutes`;
+        }
       case "MessageEdit":
         return t`edited their message in ${channel(action.channel)}`;
       case "MessageBulkDelete":
@@ -134,6 +150,7 @@ export function useAuditSentences() {
       categories: t`Categories`,
       system_messages: t`System messages`,
       tag: t`Server tag`,
+      welcome: t`Welcome screen`,
       owner: t`Owner`,
       discoverable: t`Public list`,
     };

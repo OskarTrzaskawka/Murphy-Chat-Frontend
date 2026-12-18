@@ -13,6 +13,7 @@ import {
   UserSystemMessage,
 } from "@murphy/lib";
 import { hasPremium } from "@murphy/lib/premium";
+import { voiceMessageIn } from "@murphy/lib/voiceMessage";
 
 import { useNavigate, useSmartParams } from "@murphy/routing";
 import { useState } from "@murphy/state";
@@ -108,7 +109,7 @@ export function NotificationsWorker() {
     // Find body/icon
     let body, icon;
     if (message.content) {
-      body = message.contentPlain;
+      body = voiceMessageIn(message) ? t`Voice message` : message.contentPlain;
       icon = message.avatarURL;
     } else if (message.systemMessage) {
       switch (message.systemMessage.type) {
@@ -215,6 +216,12 @@ export function NotificationsWorker() {
       state.settings.desktopNotificationsState !== "allowed"
     )
       return;
+
+    window.native?.overlay?.setMessage({
+      title: title!,
+      body: body ?? "",
+      icon,
+    });
 
     const notification = new Notification(title!, {
       icon,

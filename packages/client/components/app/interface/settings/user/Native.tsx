@@ -1,4 +1,4 @@
-import { createSignal, onMount } from "solid-js";
+import { createSignal, onMount, Show } from "solid-js";
 
 import { Trans, useLingui } from "@lingui/solid/macro";
 
@@ -17,6 +17,9 @@ declare type DesktopConfig = {
   discordRpc: boolean;
   /** Missing in versions before 1.0.5 */
   discordRpcNames?: boolean;
+  /** Missing in versions before 1.1.0 */
+  overlay?: boolean;
+  overlayCorner?: "top-left" | "top-right" | "bottom-left" | "bottom-right";
   windowState: {
     isMaximised: boolean;
   };
@@ -49,6 +52,28 @@ declare global {
       voiceKeys?: NativeVoiceKeys;
       /** Say on Discord what somebody is doing */
       setActivity?(activity: DesktopActivityText | null): void;
+      /** Window over games, missing in versions before 1.1.0 */
+      overlay?: {
+        setPeople(
+          people: {
+            id: string;
+            name: string;
+            avatar?: string;
+            speaking: boolean;
+            muted: boolean;
+          }[],
+        ): void;
+        setMessage(message: {
+          title: string;
+          body: string;
+          icon?: string;
+        }): void;
+      };
+      /** Keys that save a clip while a game is open */
+      clips?: {
+        setActive(active: boolean): void;
+        onSave(callback: () => void): () => void;
+      };
       /** Follow links that start with murphy:// */
       onNavigate?(callback: (path: string) => void): void;
     };
@@ -95,6 +120,7 @@ export default function Native() {
     startMinimisedToTray: () =>
       set({ startMinimisedToTray: !config().startMinimisedToTray }),
     customFrame: () => set({ customFrame: !config().customFrame }),
+    overlay: () => set({ overlay: !config().overlay }),
     discordRpc: () => set({ discordRpc: !config().discordRpc }),
     discordRpcNames: () => set({ discordRpcNames: !config().discordRpcNames }),
     spellchecker: () => set({ spellchecker: !config().spellchecker }),
@@ -153,6 +179,31 @@ export default function Native() {
           t`Let Murphy Chat use its own custom titlebar.`,
         )}
       </CategoryButton.Group>
+
+      <Show when={window.native.overlay}>
+        <CategoryButton.Group>
+          {CheckboxButton(
+            "overlay",
+            "picture_in_picture",
+            t`Overlay in games`,
+            t`During a call you see who is speaking, and new messages, over your game. Doesn't work in exclusive fullscreen, choose borderless window in the game.`,
+          )}
+          <Show when={config().overlay}>
+            <CategoryButton.Select
+              icon={<Symbol>grid_view</Symbol>}
+              title={<Trans>Where the overlay is</Trans>}
+              options={{
+                "top-left": { title: <Trans>Top left</Trans> },
+                "top-right": { title: <Trans>Top right</Trans> },
+                "bottom-left": { title: <Trans>Bottom left</Trans> },
+                "bottom-right": { title: <Trans>Bottom right</Trans> },
+              }}
+              value={config().overlayCorner ?? "top-left"}
+              onUpdate={(overlayCorner) => set({ overlayCorner })}
+            />
+          </Show>
+        </CategoryButton.Group>
+      </Show>
 
       <CategoryButton.Group>
         {CheckboxButton(

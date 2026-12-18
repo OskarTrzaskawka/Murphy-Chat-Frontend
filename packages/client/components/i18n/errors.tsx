@@ -167,6 +167,12 @@ export function useError() {
           return t`This user has blocked you.`;
         case "TagTaken" as never:
           return t`This tag is taken by another server.`;
+        case "JoiningPaused" as never:
+          return t`Too many people joined this server at once. Try again in a few minutes.`;
+        case "BlockedByAutomod" as never:
+          return t`The rules of this server don't allow this message.`;
+        case "FriendRequestsClosed":
+          return t`This person doesn't accept friend requests from you.`;
         case "BotNotVerified":
           return t`This bot has to be checked by our team before more servers can add it.`;
         case "BotIsPrivate":
@@ -209,8 +215,9 @@ export function useError() {
           return t`Your session ended, possibly because you logged out on another device. Log in again to continue.`;
         case "InvalidUsername":
           return t`This username is not allowed.`;
-        case "MissingPermission":
         case "MissingUserPermission":
+          return t`This person only takes messages from friends.`;
+        case "MissingPermission":
           return t`You do not have permission to do this.`;
         case "NoEffect":
           return t`That action had no effect.`;

@@ -60,6 +60,34 @@ export type Modals =
       channel: Channel;
     }
   | {
+      type: "server_welcome";
+      server: Server;
+    }
+  | {
+      type: "server_events";
+      server: Server;
+    }
+  | {
+      type: "schedule_message";
+      channel: Channel;
+    }
+  | {
+      type: "clip";
+      file: File;
+      /** Channel of the call */
+      channel?: Channel;
+    }
+  | {
+      type: "soundboard";
+      channel: Channel;
+    }
+  | {
+      type: "start_thread";
+      channel: Channel;
+      /** What it is about */
+      message?: Message;
+    }
+  | {
       type: "create_bot";
       client: Client;
       onCreate: (bot: Bot) => void;

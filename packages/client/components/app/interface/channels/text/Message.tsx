@@ -1,9 +1,10 @@
-import { useLingui } from "@lingui/solid/macro";
+import { Trans, useLingui } from "@lingui/solid/macro";
 import { useClient } from "@murphy/client";
 import { createIsTimedOut } from "@murphy/common/lib/createIsTimedOut";
 import { isGif } from "@murphy/common/lib/gifs";
 import { useTime } from "@murphy/i18n";
 import { Message as MessageInterface } from "@murphy/lib";
+import { voiceMessageIn } from "@murphy/lib/voiceMessage";
 import { Markdown } from "@murphy/markdown";
 import { startsWithPackPUA } from "@murphy/markdown/emoji/UnicodeEmoji";
 import { useModals } from "@murphy/modal";
@@ -20,6 +21,7 @@ import {
   SystemMessageIcon,
   Tooltip,
   Username,
+  VoiceMessagePlayer,
   WornTag,
 } from "@murphy/ui";
 import { MediaPickerProps } from "@murphy/ui/components/features/messaging/composition/picker/CompositionMediaPicker";
@@ -43,6 +45,8 @@ import {
 } from "../../../menus/UserContextMenu";
 import { EditMessage } from "./EditMessage";
 import { MessageContext } from "./messageContext";
+import { isSelecting } from "./selection";
+import { hideTranslation, translationOf } from "./translation";
 export { useMessage } from "./messageContext";
 
 /**
@@ -50,6 +54,9 @@ export { useMessage } from "./messageContext";
  */
 const RE_URL =
   /[(http(s)?)://(www.)?a-zA-Z0-9@:%._+~#=]{2,256}\.[a-z]{2,6}\b([-a-zA-Z0-9@:%_+.~#?&//=]*)/;
+
+/** What two taps on a message mean */
+const QUICK_REACTION = "❤️";
 
 interface Props {
   /**
@@ -84,7 +91,7 @@ interface Props {
 export function Message(props: Props) {
   const dayjs = useTime();
   const state = useState();
-  const { t } = useLingui();
+  const { t, i18n } = useLingui();
   const client = useClient();
   const { showError } = useModals();
 
@@ -125,6 +132,47 @@ export function Message(props: Props) {
   const pronouns = () =>
     props.message.member?.pronouns ?? props.message.author?.pronouns;
 
+  /** Two taps on a message react to it, a computer has the buttons for that */
+  function quickReaction() {
+    const { channel, interactions, reactions } = props.message;
+    const allowed = interactions?.reactions as string[] | undefined;
+    if (
+      props.editing ||
+      props.isLink ||
+      props.message.systemMessage ||
+      isSelecting(props.message.channelId) ||
+      !channel?.havePermission("React") ||
+      (interactions?.restrict_reactions && !allowed?.includes(QUICK_REACTION))
+    )
+      return;
+    const own = (reactions as never as Map<string, Set<string>>)
+      ?.get(QUICK_REACTION)
+      ?.has(client().user!.id);
+    void (own ? unreact(QUICK_REACTION) : react(QUICK_REACTION, false));
+  }
+
+  const translated = () => {
+    const translation = translationOf(props.message);
+    return typeof translation === "object" ? translation.text : undefined;
+  };
+  /** Name of the language that the message was written in */
+  const languageName = () => {
+    const translation = translationOf(props.message);
+    if (typeof translation !== "object" || !translation.from) return "?";
+    return new Intl.DisplayNames([i18n().locale], { type: "language" }).of(
+      translation.from,
+    );
+  };
+
+  /** Thread about this message */
+  const thread = createMemo(() =>
+    props.message.server?.threads.find(
+      ({ thread }) => thread!.message === props.message.id,
+    ),
+  );
+
+  const voice = createMemo(() => voiceMessageIn(props.message));
+
   const timedOut = createIsTimedOut(() => props.message.member?.timeout);
 
   const moderationPerms = createMemo(() =>
@@ -142,6 +190,7 @@ export function Message(props: Props) {
     <MessageContext message={props.message} reactPicker={reactPicker}>
       <MessageContainer
         ref={msgRef}
+        onDoubleTap={quickReaction}
         onHover={setIsHovering}
         username={
           <div
@@ -227,7 +276,11 @@ export function Message(props: Props) {
         info={
           <Switch fallback={<div />}>
             <Match when={props.message.iconRole}>
-              <Tooltip content={props.message.iconRole!.name} placement="top">
+              <Tooltip
+                content={t`Role: ${props.message.iconRole!.name}`}
+                placement="top"
+                click
+              >
                 <Avatar
                   size={16}
                   shape="rounded-square"
@@ -374,20 +427,65 @@ export function Message(props: Props) {
           <Match when={props.editing}>
             <EditMessage message={props.message} />
           </Match>
-          <Match when={props.message.content && !isOnlyGIF()}>
+          <Match when={props.message.content && !voice() && !isOnlyGIF()}>
             <BreakText>
               <Markdown content={props.message.content!} />
+              <Show when={translationOf(props.message)}>
+                {(translation) => (
+                  <Translation>
+                    <small>
+                      <Symbol size={14}>translate</Symbol>
+                      <Show
+                        when={translation() !== "busy"}
+                        fallback={<Trans>Translating…</Trans>}
+                      >
+                        <Trans>Translated from {languageName()}</Trans>
+                        <button
+                          type="button"
+                          onClick={() => hideTranslation(props.message)}
+                        >
+                          <Trans>Hide</Trans>
+                        </button>
+                      </Show>
+                    </small>
+                    <Show when={translated()}>
+                      {(text) => <Markdown content={text()} />}
+                    </Show>
+                  </Translation>
+                )}
+              </Show>
             </BreakText>
           </Match>
         </Switch>
-        <For each={props.message.attachments}>
-          {(attachment) => (
-            <Attachment message={props.message} file={attachment} />
+        <Show
+          when={voice()}
+          fallback={
+            <For each={props.message.attachments}>
+              {(attachment) => (
+                <Attachment message={props.message} file={attachment} />
+              )}
+            </For>
+          }
+        >
+          {(voice) => (
+            <VoiceMessagePlayer
+              src={props.message.attachments![0].originalUrl}
+              voice={voice()}
+            />
           )}
-        </For>
+        </Show>
         <For each={props.message.embeds}>
           {(embed) => <Embed embed={embed} />}
         </For>
+        <Show when={!props.isLink && thread()}>
+          {(thread) => (
+            <ThreadLink href={thread().path}>
+              <Symbol size={18}>chat_bubble</Symbol>
+              <span>{thread().name}</span>
+              <Symbol size={18}>chevron_right</Symbol>
+            </ThreadLink>
+          )}
+        </Show>
         <Reactions
           reactions={
             props.message.reactions as never as Map<string, Set<string>>
@@ -437,6 +535,46 @@ const BreakText = styled("div", {
       overflowX: "auto",
       overflowY: "hidden",
       maxHeight: "100vh",
+    },
+  },
+});
+
+const ThreadLink = styled("a", {
+  base: {
+    display: "flex",
+    alignItems: "center",
+    gap: "8px",
+    width: "fit-content",
+    maxWidth: "100%",
+    minHeight: "36px",
+    marginTop: "4px",
+    paddingInline: "12px",
+    fontWeight: 600,
+    borderRadius: "var(--borderRadius-full)",
+    color: "var(--md-sys-color-on-secondary-container)",
+    background: "var(--md-sys-color-secondary-container)",
+    "& span:nth-child(2)": {
+      overflow: "hidden",
+      whiteSpace: "nowrap",
+      textOverflow: "ellipsis",
+    },
+  },
+});
+
+const Translation = styled("div", {
+  base: {
+    marginTop: "4px",
+    paddingInlineStart: "10px",
+    borderInlineStart: "2px solid var(--md-sys-color-primary)",
+    "& small": {
+      display: "flex",
+      alignItems: "center",
+      gap: "6px",
+      color: "var(--md-sys-color-on-surface-variant)",
+    },
+    "& button": {
+      cursor: "pointer",
+      color: "var(--md-sys-color-primary)",
     },
   },
 });

@@ -77,6 +77,11 @@ declare module "solid-js" {
            * Show the tooltip on touch long press instead of the parent's context menu
            */
           longPress?: boolean;
+
+          /**
+           * Show the tooltip after a click or tap too, until the next one
+           */
+          click?: boolean;
         } & (
           | {
               /**

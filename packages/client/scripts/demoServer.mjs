@@ -6,8 +6,10 @@
  * It only listens on this computer and must never be deployed.
  */
 import { createServer } from "node:http";
+import { Readable } from "node:stream";
 import { WebSocketServer } from "ws";
 
+import { plannedRoutes } from "./demoPlanned.mjs";
 import { serverToolRoutes } from "./demoServerTools.mjs";
 import { teamRoutes } from "./demoTeam.mjs";
 
@@ -177,6 +179,21 @@ games.roles = {
     rank: 1,
   },
 };
+games.welcome = {
+  text: "Cześć! Gramy w **piątki** o 20:00.",
+  channels: [
+    {
+      id: [...channels.values()].find(({ name }) => name === "ogólny")._id,
+      emoji: "👋",
+      text: "Przedstaw się",
+    },
+  ],
+  roles: Object.keys(games.roles).map((id, index) => ({
+    id,
+    emoji: ["🎲", "🗺️"][index],
+    text: ["Prowadzę gry", "Rysuję mapy"][index],
+  })),
+};
 for (const member of members) {
   if (member._id.server !== games._id) continue;
   const [host, maker] = Object.keys(games.roles);
@@ -201,6 +218,33 @@ const dm = (user) =>
     recipients: [me._id, user._id],
   });
 addChannel({ channel_type: "SavedMessages", user: me._id });
+
+/** Rules of the automatic moderation, one set for all servers */
+const automod = {
+  spam: true,
+  invites: true,
+  links: false,
+  allowed_links: ["youtube.com"],
+  words: ["brzydkie*", "słowo"],
+  mentions: 5,
+  raid: true,
+  timeout: 5,
+  exempt_roles: [],
+  exempt_channels: [],
+};
+
+/** The demo keeps no files, so every one of them is just a name */
+/** Uploaded files, only until the demo is closed */
+const uploads = new Map();
+const demoFile = (id) =>
+  uploads.get(id)?.file ?? {
+    _id: id,
+    tag: "attachments",
+    filename: `plik-${id.slice(-4)}.txt`,
+    metadata: { type: "File" },
+    content_type: "text/plain",
+    size: 12,
+  };
 
 function post(channel, author, content, time = Date.now(), extra = {}) {
   const message = {
@@ -332,6 +376,7 @@ const config = {
     captcha: { enabled: false, key: "" },
     email: true,
     invite_only: false,
+    translate: true,
     autumn: { enabled: true, url: `${BASE}/autumn` },
     january: { enabled: true, url: `${BASE}/january` },
     livekit: { enabled: true, nodes: [] },
@@ -524,6 +569,17 @@ const messageOf = (channel, id) => {
 };
 
 const routes = [
+  ...plannedRoutes({
+    me,
+    users,
+    servers,
+    channels,
+    messages,
+    ulid,
+    post,
+    publish,
+    emit: (event) => emit(event),
+  }),
   ...serverToolRoutes({
     me,
     users,
@@ -705,6 +761,7 @@ const routes = [
           ? { display_name: body.display_name }
           : {},
         body.status ? { status: { ...me.status, ...body.status } } : {},
+        body.privacy ? { privacy: body.privacy } : {},
       );
       emit({ type: "UserUpdate", id: me._id, data: me, clear: [] });
       return me;
@@ -897,6 +954,7 @@ const routes = [
             ...embed,
           })),
           replies: body.replies?.map((r) => r.id),
+          attachments: body.attachments?.map(demoFile),
         }),
       );
       if (channel.channel_type !== "SavedMessages") {
@@ -922,18 +980,64 @@ const routes = [
     "/channels/:id/messages/:message",
     ([id, message]) => messageOf(id, message),
   ],
+  ["GET", "/servers/:id/automod", () => automod],
+  ["PUT", "/servers/:id/automod", (_, body) => Object.assign(automod, body)],
+  [
+    "PUT",
+    "/servers/:id/welcome",
+    ([id], body) => {
+      const server = servers.get(id);
+      server.welcome = body;
+      emit({ type: "ServerUpdate", id, data: { welcome: body }, clear: [] });
+      return server;
+    },
+  ],
+  [
+    "DELETE",
+    "/servers/:id/welcome",
+    ([id]) => {
+      const server = servers.get(id);
+      delete server.welcome;
+      emit({ type: "ServerUpdate", id, data: {}, clear: ["Welcome"] });
+      return server;
+    },
+  ],
+  ...["PUT", "DELETE"].map((method) => [
+    method,
+    "/servers/:id/welcome/roles/:role",
+    ([id, role]) => {
+      const member = members.find(
+        ({ _id }) => _id.server === id && _id.user === me._id,
+      );
+      member.roles = member.roles.filter((entry) => entry !== role);
+      if (method === "PUT") member.roles.push(role);
+      const data = { roles: member.roles };
+      emit({ type: "ServerMemberUpdate", id: member._id, data, clear: [] });
+      return member;
+    },
+  ]),
   [
     "PATCH",
     "/channels/:id/messages/:message",
     ([id, messageId], body) => {
       const message = messageOf(id, messageId);
-      message.content = body.content;
+      message.content = body.content ?? message.content;
+      if (body.attachments)
+        message.attachments = body.attachments.map(
+          (id) =>
+            message.attachments?.find((file) => file._id === id) ??
+            demoFile(id),
+        );
       message.edited = new Date().toISOString();
       emit({
         type: "MessageUpdate",
         id: messageId,
         channel: id,
-        data: { content: message.content, edited: message.edited },
+        data: {
+          content: message.content,
+          attachments: message.attachments,
+          edited: message.edited,
+        },
       });
       return message;
     },
@@ -1048,6 +1152,34 @@ const server = createServer(async (req, res) => {
           .end(JSON.stringify(data));
 
   try {
+    if (req.method === "POST" && url.pathname.endsWith("/attachments")) {
+      const form = await new globalThis.Response(Readable.toWeb(req), {
+        headers: { "Content-Type": req.headers["content-type"] },
+      }).formData();
+      const upload = form.get("file");
+      const kind = upload.type.split("/")[0];
+      const file = {
+        _id: ulid(),
+        tag: "attachments",
+        filename: upload.name,
+        metadata: { type: kind === "audio" ? "Audio" : "File" },
+        content_type: upload.type,
+        size: upload.size,
+      };
+      uploads.set(file._id, {
+        file,
+        data: Buffer.from(await upload.arrayBuffer()),
+      });
+      return reply(200, { id: file._id });
+    }
+    const upload = uploads.get(
+      url.pathname.match(/\/attachments\/([^/]+)/)?.[1],
+    );
+    if (upload)
+      return res
+        .writeHead(200, { "Content-Type": upload.file.content_type })
+        .end(upload.data);
+
     let raw = "";
     for await (const chunk of req) raw += chunk;
     for (const route of routes) {

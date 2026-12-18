@@ -11,6 +11,7 @@ import { BanMemberModal } from "./modals/BanMember";
 import { BanNonMemberModal } from "./modals/BanNonMember";
 import { ChannelInfoModal } from "./modals/ChannelInfo";
 import { ChannelToggleMatureModal } from "./modals/ChannelToggleMature";
+import { ClipModal } from "./modals/Clip";
 import { CreateBotModal } from "./modals/CreateBot";
 import { CreateCategoryModal } from "./modals/CreateCategory";
 import { CreateChannelModal } from "./modals/CreateChannel";
@@ -58,12 +59,17 @@ import { RemoveTimeoutModal } from "./modals/RemoveTimeout";
 import { RenameSessionModal } from "./modals/RenameSession";
 import { ReportContentModal } from "./modals/ReportContent";
 import { ResetBotTokenModal } from "./modals/ResetBotToken";
+import { ScheduleMessageModal } from "./modals/ScheduleMessage";
 import { ScreenSharePickerModal } from "./modals/ScreenSharePicker";
 import { ScreenShareSettingsModal } from "./modals/ScreenShareSettings";
+import { ServerEventsModal } from "./modals/ServerEvents";
 import { ServerIdentityModal } from "./modals/ServerIdentity";
 import { ServerInfoModal } from "./modals/ServerInfo";
+import { ServerWelcomeModal } from "./modals/ServerWelcome";
 import { SignOutSessionsModal } from "./modals/SignOutSessions";
 import { SignedOutModal } from "./modals/SignedOut";
+import { SoundboardModal } from "./modals/Soundboard";
+import { StartThreadModal } from "./modals/StartThread";
 import { SwapUserModal } from "./modals/SwapUser";
 import { TimeoutMemberModal } from "./modals/TimeoutMember";
 import { TransferOwnershipModal } from "./modals/TransferGroup";
@@ -119,6 +125,18 @@ export function RenderModal(props: ActiveModal & { onClose: () => void }) {
       return <ChannelInfoModal {...modalProps} />;
     case "channel_toggle_mature":
       return <ChannelToggleMatureModal {...modalProps} />;
+    case "server_events":
+      return <ServerEventsModal {...modalProps} />;
+    case "schedule_message":
+      return <ScheduleMessageModal {...modalProps} />;
+    case "clip":
+      return <ClipModal {...modalProps} />;
+    case "soundboard":
+      return <SoundboardModal {...modalProps} />;
+    case "start_thread":
+      return <StartThreadModal {...modalProps} />;
+    case "server_welcome":
+      return <ServerWelcomeModal {...modalProps} />;
     case "create_bot":
       return <CreateBotModal {...modalProps} />;
     case "create_category":

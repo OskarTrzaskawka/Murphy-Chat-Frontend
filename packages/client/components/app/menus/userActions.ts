@@ -23,7 +23,7 @@ export function useUserActions(props: {
   const state = useState();
   const client = useClient();
   const navigate = useNavigate();
-  const { openModal, modals } = useModals();
+  const { openModal, modals, showError } = useModals();
 
   // server context
   const params = useSmartParams();
@@ -32,7 +32,10 @@ export function useUserActions(props: {
    * Open direct message channel
    */
   function openDm() {
-    props.user.openDM().then((channel) => navigate(channel.path));
+    props.user
+      .openDM()
+      .then((channel) => navigate(channel.path))
+      .catch(showError);
     props.onClose?.();
   }
 

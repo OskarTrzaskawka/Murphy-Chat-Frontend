@@ -42,6 +42,12 @@ for (const file of readdirSync(next, { recursive: true })) {
   rmSync(join(next, file + ".br"), { force: true });
   changed.push(file);
 }
+// The phone app asks for these, the key is in the website as well
+const key = env.VITE_GIFBOX_API_KEY;
+writeFileSync(
+  join(next, "app.json"),
+  JSON.stringify({ gifbox: key ? { url: env.VITE_DEV_GIFBOX_URL || "https://rpc.gifbox.me", key } : null }),
+);
 await compress(next, changed);
 
 // The swap takes no time, visitors never see half of a version

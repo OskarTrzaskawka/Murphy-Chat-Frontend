@@ -16,13 +16,16 @@ import { decodeTime, ulid } from "ulid";
 import { DraftMessages, Messages } from "@murphy/app";
 import { useClient } from "@murphy/client";
 import { Keybind, KeybindAction, createKeybind } from "@murphy/keybinds";
+import { useModals } from "@murphy/modal";
 import { useNavigate, useSmartParams } from "@murphy/routing";
 import { useState } from "@murphy/state";
 import { LAYOUT_SECTIONS } from "@murphy/state/stores/Layout";
 import {
   BelowFloatingHeader,
+  Button,
   Header,
   NewMessages,
+  Row,
   Text,
   main,
 } from "@murphy/ui";
@@ -32,6 +35,7 @@ import { ChannelHeader } from "../ChannelHeader";
 import { ChannelPageProps } from "../ChannelPage";
 
 import { Channel } from "@murphy/lib";
+import { ThreadList } from "../threads/ThreadList";
 import { MessageComposition } from "./Composition";
 import { isLargeServer } from "./largeServer";
 import { MemberSidebar } from "./MemberSidebar";
@@ -49,6 +53,9 @@ export type SidebarState =
       state: "pins";
     }
   | {
+      state: "threads";
+    }
+  | {
       state: "default";
     };
 
@@ -62,6 +69,7 @@ export function canIHasSidebar(ch: Channel) {
 export function TextChannel(props: ChannelPageProps) {
   const state = useState();
   const client = useClient();
+  const { openModal } = useModals();
 
   // Last unread message id
   const [lastId, setLastId] = createSignal<string>();
@@ -302,6 +310,31 @@ export function TextChannel(props: ChannelPageProps) {
                       }}
                     />
                   </Show>
+                </WideSidebarContainer>
+              </Match>
+              <Match when={sidebarState().state === "threads"}>
+                <WideSidebarContainer>
+                  <SidebarTitle>
+                    <Row align justify="stretch">
+                      <Text class="label" size="large">
+                        <Trans>Threads</Trans>
+                      </Text>
+                      <Show when={props.channel.havePermission("SendMessage")}>
+                        <Button
+                          size="sm"
+                          onPress={() =>
+                            openModal({
+                              type: "start_thread",
+                              channel: props.channel,
+                            })
+                          }
+                        >
+                          <Trans>Start a thread</Trans>
+                        </Button>
+                      </Show>
+                    </Row>
+                  </SidebarTitle>
+                  <ThreadList channel={props.channel} />
                 </WideSidebarContainer>
               </Match>
               <Match when={sidebarState().state === "pins"}>

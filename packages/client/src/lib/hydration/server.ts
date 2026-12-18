@@ -10,6 +10,8 @@ import { File } from "../classes/File.js";
 import { ServerRole } from "../classes/ServerRole.js";
 import type { Client } from "../Client.js";
 import type { ServerListing } from "../discover.js";
+import type { ServerSound } from "../planned";
+import type { ServerWelcome } from "../serverCare.js";
 import type { ServerTag } from "../serverTag.js";
 
 import type { Hydrate } from "./index.js";
@@ -42,6 +44,9 @@ export type HydratedServer = {
   listing?: ServerListing;
   /** Tag that members can wear, while there is Premium */
   tag?: ServerTag;
+  /** What new members see first */
+  welcome?: ServerWelcome;
+  sounds: ServerSound[];
   approximateMemberCount: number;
 };
 
@@ -81,6 +86,8 @@ export const serverHydration: Hydrate<APIServer, HydratedServer> = {
     address: (server) => (server as { address?: string }).address,
     listing: (server) => (server as { listing?: ServerListing }).listing,
     tag: (server) => (server as { tag?: ServerTag }).tag,
+    sounds: (server) => (server as { sounds?: ServerSound[] }).sounds ?? [],
+    welcome: (server) => (server as { welcome?: ServerWelcome }).welcome,
     approximateMemberCount: (server) => server.approximate_member_count ?? 0,
   },
   initialHydration: () => ({

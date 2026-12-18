@@ -4,6 +4,7 @@ import { ReactiveSet } from "@solid-primitives/set";
 import type { Client } from "../Client.js";
 import { File } from "../classes/File.js";
 import type { Merge } from "../lib/merge.js";
+import type { Thread } from "../threads";
 
 import type { Hydrate } from "./index.js";
 
@@ -32,6 +33,8 @@ export type HydratedChannel = {
   lastMessageId?: string;
 
   voice?: { maxUsers?: number };
+  forum: boolean;
+  thread?: Thread;
 };
 
 export const channelHydration: Hydrate<Merge<APIChannel>, HydratedChannel> = {
@@ -77,6 +80,8 @@ export const channelHydration: Hydrate<Merge<APIChannel>, HydratedChannel> = {
     nsfw: (channel) => channel.nsfw || false,
     lastMessageId: (channel) => channel.last_message_id!,
     slowmode: (channel) => channel.slowmode ?? 0,
+    forum: (channel) => !!(channel as { forum?: boolean }).forum,
+    thread: (channel) => (channel as { thread?: Thread }).thread,
     voice: (channel) =>
       !!channel.voice ||
       channel.channel_type === "DirectMessage" ||

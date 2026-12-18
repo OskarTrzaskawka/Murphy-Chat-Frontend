@@ -5,6 +5,7 @@ import { styled } from "styled-system/jsx";
 
 import { MessageContextMenu, useMessage } from "@murphy/app";
 import { useUser } from "@murphy/client";
+import { voiceMessageIn } from "@murphy/lib/voiceMessage";
 import { useModals } from "@murphy/modal";
 import { useState } from "@murphy/state";
 import { Ripple } from "@murphy/ui/components/design";
@@ -55,7 +56,7 @@ export function MessageToolbar() {
           <Symbol size={20}>mood</Symbol>
         </div>
       </Show>
-      <Show when={message?.author?.self}>
+      <Show when={message?.author?.self && !voiceMessageIn(message)}>
         <div
           class={tool()}
           onClick={() => state.draft.setEditingMessage(message)}

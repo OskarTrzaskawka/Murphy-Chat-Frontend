@@ -28,6 +28,11 @@ interface Props {
   sent: boolean;
 
   onBack: () => void;
+
+  /**
+   * Called after logging in, for pages that don't go on by themselves
+   */
+  onDone?: () => void;
 }
 
 /**
@@ -60,11 +65,21 @@ export function CodeStep(props: Props) {
       .catch((error) => {
         setCode("");
         throw errorType(error) === "InvalidToken"
-          ? new Error(t`This code is wrong or has expired.`)
+          ? new Error(
+              t`This code is wrong or has expired. If you got several emails, use the newest one. If you have already confirmed your email, go back and log in.`,
+            )
           : error;
       })) as { ticket: { token: string } };
 
-    await login({ mfa_ticket: ticket.token }, modals);
+    // the code is used up now, so trying it again could never work
+    await login({ mfa_ticket: ticket.token }, modals).catch((error) => {
+      console.error("Confirmed, but could not log in:", error);
+      setCode("");
+      throw new Error(
+        t`Your email is confirmed. Go back and log in with your password.`,
+      );
+    });
+    props.onDone?.();
   }
 
   async function send(data: FormData) {

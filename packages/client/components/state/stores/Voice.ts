@@ -5,12 +5,14 @@ import { AbstractStore } from ".";
 /**
  * Possible noise suppresion states. Browser is browser noise suppresion and enhanced is machine learning suppression via RNNoise.
  */
-export type NoiseSuppresionState = "disabled" | "browser" | "enhanced";
+export type NoiseSuppresionState =
+  "disabled" | "browser" | "enhanced" | "strong";
 
 const NoiseSuppresionStates: NoiseSuppresionState[] = [
   "disabled",
   "browser",
   "enhanced",
+  "strong",
 ];
 
 /**
@@ -91,7 +93,9 @@ export class Voice extends AbstractStore<"voice", TypeVoice> {
   default(): TypeVoice {
     return {
       echoCancellation: true,
-      noiseSupression: "enhanced",
+      // the PC app always runs where there is power for it
+      noiseSupression:
+        typeof window !== "undefined" && window.native ? "strong" : "enhanced",
       autoGainControl: true,
       screenShareQuality: "low",
       screenShareQualityAsk: true,

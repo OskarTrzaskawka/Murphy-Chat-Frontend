@@ -38,6 +38,7 @@ export function ProfileBadges(props: { user: User }) {
             use:floating={{
               tooltip: {
                 placement: "top",
+                click: true,
                 content: t`Murphy Chat Founder`,
               },
             }}
@@ -49,6 +50,7 @@ export function ProfileBadges(props: { user: User }) {
             use:floating={{
               tooltip: {
                 placement: "top",
+                click: true,
                 content: t`Murphy Chat Developer`,
               },
             }}
@@ -60,6 +62,7 @@ export function ProfileBadges(props: { user: User }) {
             use:floating={{
               tooltip: {
                 placement: "top",
+                click: true,
                 content: t`Supports Murphy Chat`,
               },
             }}
@@ -75,7 +78,11 @@ export function ProfileBadges(props: { user: User }) {
           <span
             data-premium
             use:floating={{
-              tooltip: { placement: "top", content: "Murphy Premium" },
+              tooltip: {
+                placement: "top",
+                click: true,
+                content: "Murphy Premium",
+              },
             }}
           >
             <Symbol size={18} fill>
@@ -88,6 +95,7 @@ export function ProfileBadges(props: { user: User }) {
             use:floating={{
               tooltip: {
                 placement: "top",
+                click: true,
                 content: t`Helped translate Murphy Chat`,
               },
             }}
@@ -99,6 +107,7 @@ export function ProfileBadges(props: { user: User }) {
             use:floating={{
               tooltip: {
                 placement: "top",
+                click: true,
                 content: t`One of the first 1000 users!`,
               },
             }}
@@ -110,6 +119,7 @@ export function ProfileBadges(props: { user: User }) {
             use:floating={{
               tooltip: {
                 placement: "top",
+                click: true,
                 content: t`Platform Moderator`,
               },
             }}
@@ -122,6 +132,7 @@ export function ProfileBadges(props: { user: User }) {
             use:floating={{
               tooltip: {
                 placement: "top",
+                click: true,
                 content: t`Responsibly disclosed security issues`,
               },
             }}
@@ -134,6 +145,7 @@ export function ProfileBadges(props: { user: User }) {
             use:floating={{
               tooltip: {
                 placement: "top",
+                click: true,
                 content: t`Friendly ghost`,
               },
             }}
@@ -145,6 +157,7 @@ export function ProfileBadges(props: { user: User }) {
             use:floating={{
               tooltip: {
                 placement: "top",
+                click: true,
                 content: t`Lucky roll`,
               },
             }}
@@ -156,6 +169,7 @@ export function ProfileBadges(props: { user: User }) {
             use:floating={{
               tooltip: {
                 placement: "top",
+                click: true,
                 content: "🦊",
               },
             }}
@@ -168,7 +182,17 @@ export function ProfileBadges(props: { user: User }) {
               use:floating={{
                 tooltip: {
                   placement: "top",
-                  content: `${text.name(award.id)} · ${text.step(award.id, award.level)}`,
+                  click: true,
+                  content: () => (
+                    <Info>
+                      <strong>
+                        {text.name(award.id)} ·{" "}
+                        {text.step(award.id, award.level)}
+                      </strong>
+                      <span>{text.about(award.id)}</span>
+                    </Info>
+                  ),
+                  aria: text.name(award.id),
                 },
               }}
             >
@@ -180,6 +204,10 @@ export function ProfileBadges(props: { user: User }) {
     </Show>
   );
 }
+
+const Info = styled("div", {
+  base: { display: "flex", flexDirection: "column", maxWidth: "220px" },
+});
 
 const BadgeRow = styled("div", {
   base: {

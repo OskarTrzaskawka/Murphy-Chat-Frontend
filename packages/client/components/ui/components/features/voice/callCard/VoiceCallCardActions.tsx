@@ -4,8 +4,11 @@ import { Show } from "solid-js";
 import { useLingui } from "@lingui/solid/macro";
 import { styled } from "styled-system/jsx";
 
+import { useDevice } from "@murphy/common";
 import { useInstance } from "@murphy/instance";
+import { useModals } from "@murphy/modal";
 import { useVoice } from "@murphy/rtc";
+import { useClips } from "@murphy/rtc/useClips";
 import { useState } from "@murphy/state";
 import { Button, IconButton } from "@murphy/ui/components/design";
 import { Symbol } from "@murphy/ui/components/utils/Symbol";
@@ -16,6 +19,9 @@ export function VoiceCallCardActions(props: { size: "xs" | "sm" }) {
   const navigate = useNavigate();
   const { t } = useLingui();
   const { limits } = useInstance();
+  const { openModal } = useModals();
+  const { isMobile } = useDevice();
+  const clips = useClips(voice);
 
   return (
     <Actions>
@@ -144,6 +150,40 @@ export function VoiceCallCardActions(props: { size: "xs" | "sm" }) {
           <Symbol>screen_share</Symbol>
         </Show>
       </IconButton>
+      <Show when={props.size !== "xs" && clips.canClip() && !isMobile}>
+        <IconButton
+          size={props.size}
+          variant="filled"
+          selected={clips.isClipping()}
+          onPress={() =>
+            void (clips.isClipping() ? clips.save() : clips.start())
+          }
+          use:floating={{
+            tooltip: {
+              placement: "top",
+              content: clips.isClipping()
+                ? t`Save the last 30 seconds`
+                : t`Clips: remember the last 30 seconds of a game`,
+            },
+          }}
+        >
+          <Symbol>movie</Symbol>
+        </IconButton>
+      </Show>
+      <Show when={props.size !== "xs" && voice.channel()?.serverId}>
+        <IconButton
+          size={props.size}
+          variant="filled"
+          onPress={() =>
+            openModal({ type: "soundboard", channel: voice.channel()! })
+          }
+          use:floating={{
+            tooltip: { placement: "top", content: t`Sounds` },
+          }}
+        >
+          <Symbol>music_note</Symbol>
+        </IconButton>
+      </Show>
       <Button
         size={props.size}
         variant="_error"

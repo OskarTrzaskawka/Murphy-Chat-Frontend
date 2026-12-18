@@ -27,6 +27,11 @@ export type UnsentMessage = {
    * Status
    */
   status: "sending" | "unsent" | "failed";
+
+  /**
+   * Why the server refused it
+   */
+  error?: string;
 } & DraftData;
 
 export interface TextSelection {

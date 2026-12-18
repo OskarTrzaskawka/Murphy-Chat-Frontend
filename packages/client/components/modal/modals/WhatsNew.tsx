@@ -20,34 +20,44 @@ export function WhatsNewModal(
 
   const news = () => [
     {
-      icon: "sell",
-      title: t`Server tags`,
-      text: t`Servers with Premium have a tag that you can wear next to your name. Click somebody's tag to see their server.`,
+      icon: "forum",
+      title: t`Threads and forums`,
+      text: t`Every topic gets its own place. Start one from a message, or create a forum channel.`,
     },
     {
-      icon: "switch_account",
-      title: t`Switch accounts quickly`,
-      text: t`Click your name at the bottom and choose another account, or add one.`,
+      icon: "mic",
+      title: t`Voice messages`,
+      text: t`Press the microphone next to the message box and talk.`,
     },
     {
-      icon: "smart_toy",
-      title: t`Public list of bots`,
-      text: t`Find bots under Discover. Our team checks each of them first.`,
+      icon: "event",
+      title: t`Events and messages for later`,
+      text: t`Plan something and get a reminder, or write now and send tomorrow.`,
     },
     {
-      icon: "history",
-      title: t`Server log`,
-      text: t`See who did what on your server, with deleted and edited messages.`,
+      icon: "manage_search",
+      title: t`Better search`,
+      text: t`By person, with files or links, in the whole server.`,
     },
     {
-      icon: "delete_sweep",
-      title: t`Delete many messages`,
-      text: t`Select them from the menu of a message, or write /clear 50.`,
+      icon: "music_note",
+      title: t`Sounds and clips in calls`,
+      text: t`Play sounds of your server. On a computer you can save the last 30 seconds of a game.`,
     },
     {
-      icon: "install_desktop",
-      title: t`Apps for Windows and Android`,
-      text: t`Light and fast, and your friends can see what you are doing on Discord.`,
+      icon: "shield",
+      title: t`AutoMod and a welcome screen`,
+      text: t`Keeps out spam, links and raids. New members choose their roles themselves.`,
+    },
+    {
+      icon: "shield_person",
+      title: t`Your privacy`,
+      text: t`Choose under Privacy in the settings who may write to you.`,
+    },
+    {
+      icon: "mobile_arrow_down",
+      title: t`New apps`,
+      text: t`Everything here is also in the apps for Android and Windows, which find new versions themselves.`,
     },
   ];
 

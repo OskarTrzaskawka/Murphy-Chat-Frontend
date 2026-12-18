@@ -43,6 +43,9 @@ export async function handleServerEvent(
               case "Address" as never:
                 changes["address"] = undefined;
                 break;
+              case "Welcome" as never:
+                changes["welcome"] = undefined;
+                break;
               case "Tag" as never:
                 changes["tag"] = undefined;
                 break;

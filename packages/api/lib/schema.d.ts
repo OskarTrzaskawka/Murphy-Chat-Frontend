@@ -724,6 +724,9 @@ export interface components {
             type: "NotFriends";
         } | {
             /** @enum {string} */
+            type: "FriendRequestsClosed";
+        } | {
+            /** @enum {string} */
             type: "TooManyPendingFriendRequests";
             /** Format: uint */
             max: number;
@@ -1050,6 +1053,8 @@ export interface components {
             awards?: components["schemas"]["UserAward"][];
             /** @description Colours and effects, only present with Murphy Premium */
             look?: components["schemas"]["UserLook"] | null;
+            /** @description Who may write to them, only present on ourselves */
+            privacy?: components["schemas"]["UserPrivacy"] | null;
             /** @description Current session user's relationship with this user */
             relationship: components["schemas"]["RelationshipStatus"];
             /** @description Whether this user is currently online */
@@ -1159,6 +1164,8 @@ export interface components {
             profile?: components["schemas"]["DataUserProfile"] | null;
             /** @description New colours and effects, needs Murphy Premium */
             look?: components["schemas"]["UserLook"] | null;
+            /** @description Who may get in touch, replaces all of the old settings */
+            privacy?: components["schemas"]["UserPrivacy"] | null;
             /**
              * Format: int32
              * @description Bitfield of user badges
@@ -2054,6 +2061,12 @@ export interface components {
             content?: string | null;
             /** @description Embeds to include in the message */
             embeds?: components["schemas"]["SendableEmbed"][] | null;
+            /**
+             * @description Ids of all attachments that the message should have from now on
+             *
+             * Those that it has already stay if they are in here, all others are removed.
+             */
+            attachments?: string[] | null;
         };
         /** @description Options for bulk deleting messages */
         OptionsBulkDelete: {
@@ -2847,6 +2860,19 @@ export interface components {
              * @description How far it has grown, starting at 1
              */
             level: number;
+        };
+        /** @description Who may get in touch with a user */
+        UserPrivacy: {
+            /**
+             * @description Who may send private messages without being a friend
+             * @enum {string}
+             */
+            messages: "Friends" | "Mutual" | "Everyone";
+            /**
+             * @description Who may send friend requests
+             * @enum {string}
+             */
+            requests: "Everyone" | "Mutual" | "Nobody";
         };
         /** @description Colours and effects of a user */
         UserLook: {

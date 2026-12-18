@@ -10,11 +10,16 @@ import {
   VideoEmbed,
   WebsiteEmbed,
 } from "@murphy/lib";
+import { voiceMessageIn } from "@murphy/lib/voiceMessage";
 import { useModals } from "@murphy/modal";
 import { useState } from "@murphy/state";
 import { useSnackbar } from "@murphy/ui";
 import { MediaPickerProps } from "@murphy/ui/components/features/messaging/composition/picker/CompositionMediaPicker";
 import { Accessor } from "solid-js";
+import {
+  translate,
+  translationOf,
+} from "../interface/channels/text/translation";
 
 /**
  * What can be done with a message
@@ -31,7 +36,7 @@ export function useMessageActions(props: {
   const instance = useInstance();
   const client = useClient();
   const snackbar = useSnackbar();
-  const { t } = useLingui();
+  const { t, i18n } = useLingui();
   const { openModal, showError } = useModals();
 
   /**
@@ -39,6 +44,43 @@ export function useMessageActions(props: {
    */
   function reply() {
     state.draft.addReply(props.message!, user()!.id);
+  }
+
+  /** Whether there is text that could be in another language */
+  const canTranslate = () =>
+    !!(instance.config.features as { translate?: boolean }).translate &&
+    !!props.message!.content &&
+    !props.message!.author?.self &&
+    !voiceMessageIn(props.message!) &&
+    !translationOf(props.message!);
+
+  function translateText() {
+    translate(client(), props.message!, i18n().locale.split(/[-_]/)[0]).catch(
+      showError,
+    );
+  }
+
+  /** Threads only exist in servers, and not inside of other threads */
+  function canStartThread() {
+    const { channel, systemMessage, id } = props.message!;
+    return (
+      !systemMessage &&
+      !!channel?.server &&
+      !channel.thread &&
+      channel.havePermission("SendMessage") &&
+      !channel.server.threads.some(({ thread }) => thread!.message === id)
+    );
+  }
+
+  /**
+   * Start a thread about this message
+   */
+  function startThread() {
+    openModal({
+      type: "start_thread",
+      channel: props.message!.channel!,
+      message: props.message!,
+    });
   }
 
   /**
@@ -246,6 +288,10 @@ export function useMessageActions(props: {
   return {
     state,
     reply,
+    canTranslate,
+    translateText,
+    canStartThread,
+    startThread,
     markAsUnread,
     copyText,
     report,

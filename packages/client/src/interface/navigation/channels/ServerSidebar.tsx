@@ -14,7 +14,9 @@ import {
   type OrderingEvent,
   Category,
 } from "./serverSidebar/Category";
+import { EventsEntry } from "./serverSidebar/EventsEntry";
 import { ServerInfo } from "./serverSidebar/ServerInfo";
+import { WelcomeEntry } from "./serverSidebar/WelcomeEntry";
 import { ViewAsBanner } from "./ViewAsBanner";
 
 export interface Props {
@@ -214,6 +216,8 @@ export const ServerSidebar = (props: Props) => {
           style={{ height: "100%" }}
           use:floating={props.menuGenerator(props.server)}
         >
+          <WelcomeEntry server={props.server} />
+          <EventsEntry server={props.server} />
           <Show
             when={categories().find((category) => category.id === "default")}
           >
