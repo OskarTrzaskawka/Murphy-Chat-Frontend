@@ -125,7 +125,7 @@
     "remark-parse": "^11.0.0",
     "remark-rehype": "^11.1.2",
     "solid-dnd-directive": "^0.2.0",
-    "solid-floating-ui": "^0.3.1",
+    "solid-floating-ui": "^2.0.0",
     "solid-forms": "^0.5.2",
     "solid-icons": "^2.0.0",
     "solid-js": "1.9.21",
