@@ -28,6 +28,8 @@ type EmojiUsage = {
 };
 
 export type TypeFavourites = {
+  /** Emoji for a double tap on a message, or the id of one of a server */
+  quickReaction?: string;
   gifs: FavouriteGif[];
   emojis: {
     favourites: FavouriteEmoji[];
@@ -168,6 +170,12 @@ export class Favourites extends AbstractSyncedStore<
     }
 
     return {
+      quickReaction:
+        typeof input.quickReaction === "string" &&
+        input.quickReaction.length > 0 &&
+        input.quickReaction.length <= 64
+          ? input.quickReaction
+          : undefined,
       gifs,
       emojis: {
         favourites: emojiFavourites,
@@ -182,7 +190,21 @@ export class Favourites extends AbstractSyncedStore<
    */
   hasGif(gif: WebsiteEmbed): boolean {
     const f = websiteEmbedToFavouriteGif(gif);
-    return !!f && !!this.get().gifs.find((g) => g.url === f.url);
+    return !!f && this.hasMedia(f.url);
+  }
+
+  /** Whether the GIF or picture with this address is a favourite */
+  hasMedia(url: string): boolean {
+    return this.get().gifs.some((gif) => gif.url === url);
+  }
+
+  /** What two taps on a message react with */
+  get quickReaction(): string {
+    return this.get().quickReaction ?? "❤️";
+  }
+
+  set quickReaction(emoji: string) {
+    this.set("quickReaction", emoji);
   }
 
   private getScore(score: number, elapsed: number): number {
@@ -196,8 +218,11 @@ export class Favourites extends AbstractSyncedStore<
   toggleGif(gif: WebsiteEmbed) {
     const f = websiteEmbedToFavouriteGif(gif);
     // If the gif failed to parse, ignore it
-    if (!f) return;
+    if (f) this.toggleMedia(f);
+  }
 
+  /** Toggle a GIF or a picture, the address is what gets sent */
+  toggleMedia(f: Omit<FavouriteGif, "favouritedAt">) {
     // Check for favourability
     const i = this.get().gifs.findIndex((g) => g.url === f.url);
     if (i >= 0) {

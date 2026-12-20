@@ -9,6 +9,7 @@ import { remarkChannels } from "./plugins/channels";
 import { customEmojiHandler, remarkCustomEmoji } from "./plugins/customEmoji";
 import { remarkHtmlToText } from "./plugins/htmlToText";
 import { mentionHandler, remarkMentions } from "./plugins/mentions";
+import { noIndentedCode } from "./plugins/noIndentedCode";
 import { remarkLinkify } from "./plugins/remarkLinkify";
 import { remarkSpoiler, spoilerHandler } from "./plugins/spoiler";
 import { remarkTimestamps, timestampHandler } from "./plugins/timestamps";
@@ -23,6 +24,7 @@ import { remarkInsertBreaks } from "./sanitise";
  */
 const unifiedPipeline = unified()
   .use(remarkParse)
+  .use(noIndentedCode)
   .use(remarkBreaks)
   .use(remarkGfm)
   .use(remarkMath, {
@@ -78,6 +80,7 @@ export function loadRichPipeline() {
 
 export const replyPipeline = unified()
   .use(remarkParse)
+  .use(noIndentedCode)
   .use(remarkBreaks)
   .use(remarkGfm)
   .use(remarkMentions)

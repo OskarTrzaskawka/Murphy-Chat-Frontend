@@ -67,6 +67,11 @@ interface Props {
    * Whether stickers can be sent from here
    */
   stickers?: boolean;
+
+  /**
+   * Whether only emoji can be chosen
+   */
+  emojiOnly?: boolean;
 }
 
 export const CompositionMediaPickerContext = createContext(
@@ -117,6 +122,7 @@ export function CompositionMediaPicker(props: Props) {
               <Picker
                 channel={props.channel}
                 stickers={props.stickers}
+                emojiOnly={props.emojiOnly}
                 anchor={() => altRef || anchor()}
                 show={show}
                 setShow={setShow}
@@ -134,7 +140,7 @@ export function CompositionMediaPicker(props: Props) {
 function Picker(
   props: Pick<
     Props,
-    "onMessage" | "onTextReplacement" | "channel" | "stickers"
+    "onMessage" | "onTextReplacement" | "channel" | "stickers" | "emojiOnly"
   > & {
     anchor: Accessor<HTMLElement | undefined>;
     show: Accessor<"gif" | "emoji" | "sticker" | undefined>;
@@ -192,6 +198,7 @@ function Picker(
               bottom: 0,
               right: 0,
               width: device.layout() === "phone" ? "100%" : undefined,
+              height: device.layout() === "phone" ? "70dvh" : undefined,
             }
           : {
               position: position.strategy,
@@ -208,6 +215,7 @@ function Picker(
             gif: {
               title: t`GIFs`,
               hidden:
+                props.emojiOnly ||
                 !instance.gifboxApiKey ||
                 (props.channel && !props.channel?.havePermission("SendEmbeds")),
               children: () => <GifPicker />,
@@ -233,6 +241,8 @@ function Picker(
  */
 const Base = styled("div", {
   base: {
+    // also used in the settings, which lie over the app
+    zIndex: 110,
     width: "400px",
     height: "400px",
     maxWidth: "100%",

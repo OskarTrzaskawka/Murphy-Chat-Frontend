@@ -29,6 +29,8 @@ export function StyledName(props: {
         style={{
           "--name-1": lookColours(props.look)[0],
           "--name-2": lookColours(props.look)[1],
+          // slanted letters and outlines go over the end of the text
+          "padding-inline-end": "0.15em",
         }}
       >
         {props.children}

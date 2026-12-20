@@ -60,6 +60,23 @@ export function MessageContextMenu(props: {
     copyLink,
   } = useMessageActions(props);
 
+  /** Pictures can be kept like GIFs, what gets sent again is their address */
+  const picture = () => {
+    const { file, gif } = props;
+    if (gif) return;
+    if (file instanceof File && file.metadata.type === "Image") {
+      const url = file.originalUrl;
+      return { url, name: file.filename || url, preview: url, image: true };
+    }
+    if (file instanceof ImageEmbed)
+      return {
+        url: file.url,
+        name: file.url,
+        preview: file.proxiedURL ?? file.url,
+        image: true,
+      };
+  };
+
   return (
     <ContextMenu>
       <Show when={props.file}>
@@ -82,6 +99,31 @@ export function MessageContextMenu(props: {
                   fallback={<Trans>Favourite GIF</Trans>}
                 >
                   <Trans>Unfavourite GIF</Trans>
+                </Show>
+              </ContextMenuButton>
+              <ContextMenuDivider />
+            </>
+          )}
+        </Show>
+        <Show when={picture()}>
+          {(media) => (
+            <>
+              <ContextMenuButton
+                icon={
+                  <Symbol
+                    size={16}
+                    fill={!state.favourites.hasMedia(media().url)}
+                  >
+                    star
+                  </Symbol>
+                }
+                onClick={() => state.favourites.toggleMedia(media())}
+              >
+                <Show
+                  when={state.favourites.hasMedia(media().url)}
+                  fallback={<Trans>Add to favourites</Trans>}
+                >
+                  <Trans>Remove from favourites</Trans>
                 </Show>
               </ContextMenuButton>
               <ContextMenuDivider />

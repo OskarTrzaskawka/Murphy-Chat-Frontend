@@ -274,7 +274,7 @@ export function MessageContainer(props: Props) {
                     />
                   }
                 >
-                  <Trans>(edited)</Trans>
+                  <Symbol size={14}>edit</Symbol>
                 </Show>
               </div>
             </Match>

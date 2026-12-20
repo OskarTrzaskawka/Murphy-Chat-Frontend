@@ -55,9 +55,6 @@ export { useMessage } from "./messageContext";
 const RE_URL =
   /[(http(s)?)://(www.)?a-zA-Z0-9@:%._+~#=]{2,256}\.[a-z]{2,6}\b([-a-zA-Z0-9@:%_+.~#?&//=]*)/;
 
-/** What two taps on a message mean */
-const QUICK_REACTION = "❤️";
-
 interface Props {
   /**
    * Message
@@ -136,19 +133,20 @@ export function Message(props: Props) {
   function quickReaction() {
     const { channel, interactions, reactions } = props.message;
     const allowed = interactions?.reactions as string[] | undefined;
+    const emoji = state.favourites.quickReaction;
     if (
       props.editing ||
       props.isLink ||
       props.message.systemMessage ||
       isSelecting(props.message.channelId) ||
       !channel?.havePermission("React") ||
-      (interactions?.restrict_reactions && !allowed?.includes(QUICK_REACTION))
+      (interactions?.restrict_reactions && !allowed?.includes(emoji))
     )
       return;
     const own = (reactions as never as Map<string, Set<string>>)
-      ?.get(QUICK_REACTION)
+      ?.get(emoji)
       ?.has(client().user!.id);
-    void (own ? unreact(QUICK_REACTION) : react(QUICK_REACTION, false));
+    void (own ? unreact(emoji) : react(emoji, false));
   }
 
   const translated = () => {

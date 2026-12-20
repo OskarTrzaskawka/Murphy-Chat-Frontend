@@ -5,6 +5,8 @@ import { css } from "styled-system/css";
 import { styled } from "styled-system/jsx";
 
 import { useUser } from "@murphy/client";
+import { CustomEmoji, UnicodeEmoji } from "@murphy/markdown/emoji";
+import { startsWithPackPUA } from "@murphy/markdown/emoji/UnicodeEmoji";
 import { useModals } from "@murphy/modal";
 import { useState } from "@murphy/state";
 import {
@@ -14,6 +16,7 @@ import {
   Column,
   FloatingSelect,
   IconButton,
+  isCustomEmoji,
   MenuItem,
   MessageContainer,
   Row,
@@ -22,6 +25,7 @@ import {
   Text,
   Toggle,
 } from "@murphy/ui";
+import { CompositionMediaPicker } from "@murphy/ui/components/features/messaging/composition/picker/CompositionMediaPicker";
 import {
   FONT_KEYS,
   FONTS,
@@ -355,6 +359,43 @@ export function AppearanceMenu() {
           >
             <Trans>Unread people on the server bar</Trans>
           </CategoryButton>
+          <CompositionMediaPicker
+            emojiOnly
+            onMessage={() => {}}
+            onTextReplacement={(emoji) =>
+              (state.favourites.quickReaction = emoji.startsWith(":")
+                ? emoji.slice(1, -1)
+                : startsWithPackPUA(emoji)
+                  ? emoji.slice(1)
+                  : emoji)
+            }
+          >
+            {(picker) => (
+              <div ref={picker.ref}>
+                <CategoryButton
+                  icon={<Symbol>touch_app</Symbol>}
+                  description={
+                    <Trans>
+                      What two taps on a message react with on a phone.
+                    </Trans>
+                  }
+                  action={
+                    <Show
+                      when={isCustomEmoji(state.favourites.quickReaction)}
+                      fallback={
+                        <UnicodeEmoji emoji={state.favourites.quickReaction} />
+                      }
+                    >
+                      <CustomEmoji id={state.favourites.quickReaction} />
+                    </Show>
+                  }
+                  onClick={() => picker.open("emoji")}
+                >
+                  <Trans>Quick reaction</Trans>
+                </CategoryButton>
+              </div>
+            )}
+          </CompositionMediaPicker>
         </CategoryButton.Group>
 
         <Preview>
