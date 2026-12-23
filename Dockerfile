@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 # The result is the same for every kind of server, so it is built only once
-FROM --platform=$BUILDPLATFORM node:24-alpine AS build
+FROM --platform=$BUILDPLATFORM node:26-alpine AS build
 WORKDIR /build
 RUN corepack enable
 
@@ -34,7 +34,7 @@ COPY docker/compress.mjs ./
 RUN find packages/client/dist -name "*.woff" -delete && node compress.mjs packages/client/dist
 
 # Copies the website to /site and stops, the web server is in murphy-chat-backend
-FROM node:24-alpine
+FROM node:26-alpine
 WORKDIR /app
 COPY docker ./
 COPY --from=build /build/packages/client/dist dist
